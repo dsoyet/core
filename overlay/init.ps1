@@ -11,5 +11,10 @@ try {
         New-NetFirewallRule -Name $rule -DisplayName 'OpenSSH Server' -Direction Inbound -Protocol TCP -LocalPort 22 -Action Allow -RemoteAddress 10.0.2.2
     }
     Set-Service sshd -StartupType Automatic
+    $profileConfig = Get-Content C:\Core\m1.json -Raw | ConvertFrom-Json
+    foreach ($task in $profileConfig.disabledTasks) {
+        $split = $task.LastIndexOf('\') + 1
+        Disable-ScheduledTask -TaskPath $task.Substring(0,$split) -TaskName $task.Substring($split) | Out-Null
+    }
     Remove-Item -LiteralPath $PSCommandPath
 } finally { Stop-Transcript }

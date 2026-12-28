@@ -1,6 +1,6 @@
 # Monitor reset events only. A process exit always ends the in-place series.
 $report = @{build=$id;clone=$clone;host=$env:COMPUTERNAME;boots=@();resets=@();passed=$false
-    limitations=@('VGA headless','CPU sampled for five seconds');unverified=@('M1 and later');previousStage=$null}
+    limitations=@('VGA headless','CPU sampled for five seconds');unverified=@('M2 and later');previousStage='M0';stage='M1'}
 $report.binary = Get-FileHash $qemu | Select-Object Path,Hash
 $report.version = (& $qemu --version)[0]
 $path = "build-$id\$clone\test"
@@ -62,7 +62,10 @@ try {
         ConfirmGuest $i $p $watch test
         $report.boots[$i].pid = $p.Id
         $report.boots[$i].ticks = $p.StartTime.Ticks
-        if ($i -eq 7) { $report.counts = Audit }
+        if ($i -eq 7) {
+            $report.counts = Audit
+            . "$root\tests\m1.ps1"
+        }
         StopGuest $p
         $report.boots[$i].shutdown = $true
         SaveJson $report $path

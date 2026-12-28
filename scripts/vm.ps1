@@ -82,6 +82,9 @@ function Audit {
     $result = Remote audit
     if (!$result.counts.drivers -or !$result.counts.capabilities -or !$result.counts.features) { throw 'Empty inventory' }
     SaveJson $result "build-$id\$clone\audit"
+    $inventory = Remote inventory
+    if (!$inventory.packages -or !$inventory.services -or !$inventory.tasks) { throw 'Incomplete inventory' }
+    SaveJson $inventory "build-$id\$clone\inventory"
     $result.counts
 }
 function ConfirmGuest($i,$p,$watch,$file) {
@@ -97,7 +100,7 @@ function ConfirmGuest($i,$p,$watch,$file) {
     } until ($ok)
     $elapsed = $watch.Elapsed.TotalSeconds
     Write-Host "Boot $i SSH ready after $elapsed s on $name"
-    if ($name -ne 'CORE-M0' -or $name -eq $env:COMPUTERNAME) { throw 'Wrong host' }
+    if ($name -ne 'CORE-M1' -or $name -eq $env:COMPUTERNAME) { throw 'Wrong host' }
     do {
         $probe = Remote probe
         if ($probe.imageState -eq 'IMAGE_STATE_COMPLETE') { break }

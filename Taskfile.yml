@@ -5,8 +5,12 @@ tasks:
   build: pwsh -NoProfile -File scripts/elevate.ps1 build
   clone: pwsh -NoProfile -File scripts/vm.ps1 clone
   boot: pwsh -NoProfile -File scripts/vm.ps1 boot {{.CLI_ARGS}}
-  ssh: pwsh -NoProfile -File scripts/vm.ps1 ssh
+  ssh:
+    interactive: true
+    cmds:
+      - pwsh -NoProfile -File scripts/vm.ps1 ssh
   stop: pwsh -NoProfile -File scripts/vm.ps1 stop
   audit: pwsh -NoProfile -File scripts/vm.ps1 audit
   test: pwsh -NoProfile -File scripts/vm.ps1 test
   clean: pwsh -NoProfile -File scripts/vm.ps1 clean
+  compare: pwsh -NoProfile -File scripts/compare.ps1 {{.CLI_ARGS}}

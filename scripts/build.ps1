@@ -7,6 +7,16 @@ if (Test-Path "$out\vm.json") {
 }
 $timer = [Diagnostics.Stopwatch]::StartNew()
 $key = PublicKey
+$profile = Get-Content config/m1.json -Raw | ConvertFrom-Json
+$nu = $profile.nushell
+$archive = "$out\nu-$($nu.version)-x86_64-pc-windows-msvc.zip"
+if (!(Test-Path $archive)) {
+    $url = "https://github.com/nushell/nushell/releases/download/$($nu.version)/$(Split-Path $archive -Leaf)"
+    curl.exe --fail --location --silent --show-error --retry 2 -o "$archive.part" $url
+    if ((Get-FileHash "$archive.part").Hash -ne $nu.sha256) { throw 'Nushell download verification failed' }
+    Move-Item -LiteralPath "$archive.part" -Destination $archive
+}
+if ((Get-FileHash $archive).Hash -ne $nu.sha256) { throw 'Invalid Nushell archive' }
 $id = [guid]::NewGuid().ToString('N')
 $work = "$out\build-$id"
 New-Item -ItemType Directory $work | Out-Null
@@ -17,8 +27,9 @@ $mounted = [Collections.Generic.Stack[string]]::new()
 $report = @{
     id = $id
     tools = Toolchain
-    customFeatures = @()
-    sources = Get-FileHash scripts/*.ps1,overlay/*,Taskfile.yml | Select-Object Path,Hash
+    stage = "M1"
+    profile = $profile
+    sources = Get-FileHash scripts/*.ps1,config/*.json,overlay/*,Taskfile.yml | Select-Object Path,Hash
 }
 function Media($path) {
     if (!(Get-DiskImage -ImagePath $path).Attached) {
@@ -56,7 +67,35 @@ function OfflineReg {
     try {
         Verify $os
         reg.exe add "$hive\ControlSet001\Services\sshd" /v Start /t REG_DWORD /d 2 /f
+        Verify $os
+        $environment = [Microsoft.Win32.Registry]::LocalMachine.OpenSubKey(
+            "Core$id\ControlSet001\Control\Session Manager\Environment", $true)
+        try {
+            $rawPath = $environment.GetValue('Path', $null, 'DoNotExpandEnvironmentNames')
+            if (!$rawPath) { throw 'Missing guest PATH' }
+            $environment.SetValue('Path', $rawPath.TrimEnd(';') + ';C:\Core', $environment.GetValueKind('Path'))
+        } finally { $environment.Dispose() }
+        foreach ($service in $profile.disabledServices) {
+            Verify $os
+            $path = "$hive\ControlSet001\Services\$service"
+            reg.exe query $path /v Start | Out-Null
+            reg.exe add $path /v Start /t REG_DWORD /d 4 /f
+        }
     } finally { reg.exe unload $hive }
+    Verify $os
+    reg.exe load $hive "$win\Windows\System32\config\SOFTWARE"
+    try {
+        Verify $os
+        reg.exe add "$hive\OpenSSH" /v DefaultShell /t REG_SZ /d 'C:\Core\nu.exe' /f
+        Verify $os
+        reg.exe add "$hive\OpenSSH" /v DefaultShellCommandOption /t REG_SZ /d '-c' /f
+    } finally { reg.exe unload $hive }
+}
+function ServiceImage([string[]]$options) {
+    Verify $os
+    $PSNativeCommandUseErrorActionPreference = $false
+    dism.exe /English /Image:$win\ /LogPath:$work\dism.log /NoRestart @options
+    if ($LASTEXITCODE -notin 0,3010) { throw "DISM $options failed: $LASTEXITCODE" }
 }
 try {
     $wim = "$(Media $windows)\sources\install.wim"
@@ -137,10 +176,25 @@ try {
     }
     if (!(Test-Path "$win\Windows\System32\OpenSSH\sshd.exe")) { throw 'Missing OpenSSH server' }
     $report.ssh = $cap
+    foreach ($feature in $profile.removeFeatures) {
+        ServiceImage @('/Disable-Feature',"/FeatureName:$feature",'/Remove')
+    }
+    foreach ($capability in $profile.removeCapabilities) {
+        ServiceImage @('/Remove-Capability',"/CapabilityName:$capability")
+    }
     OfflineReg
     Verify $os
     $sshDir = "$win\ProgramData\ssh"
     New-Item -ItemType Directory -Force $sshDir,"$win\Core","$win\Windows\Panther" | Out-Null
+    # Only administrators and SYSTEM may write to the guest executable directory.
+    Verify $os
+    icacls.exe "$win\Core" /inheritance:r /grant:r '*S-1-5-18:(OI)(CI)F' '*S-1-5-32-544:(OI)(CI)F' '*S-1-5-32-545:(OI)(CI)RX'
+    $nuConfig = "$win\Users\Default\AppData\Roaming\nushell"
+    New-Item -ItemType Directory -Force $nuConfig | Out-Null
+    Copy-Item overlay/config.nu $nuConfig
+    tar.exe -xf $archive -C "$win\Core" nu.exe LICENSE
+    $report.nuBinary = (Get-FileHash "$win\Core\nu.exe").Hash
+    Copy-Item config/m1.json "$win\Core"
     Copy-Item overlay/init.ps1 "$win\Core"
     Copy-Item overlay/sshd_config $sshDir
     Set-Content "$sshDir\administrators_authorized_keys" $key -Encoding ascii

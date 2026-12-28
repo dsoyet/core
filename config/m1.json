@@ -1,0 +1,31 @@
+{
+  "nushell": {
+    "version": "0.118.0",
+    "sha256": "6ba22579b3c2c9a4a7754b195f83469b2dc2106642f5cc9d880d26300a8978b0"
+  },
+  "removeFeatures": [
+    "WCF-TCP-PortSharing45",
+    "WCF-Services45",
+    "SystemDataArchiver",
+    "SmbDirect"
+  ],
+  "removeCapabilities": [
+    "Language.Speech~~~en-US~0.0.1.0",
+    "Language.TextToSpeech~~~en-US~0.0.1.0",
+    "Microsoft.Windows.Notepad~~~~0.0.1.0",
+    "WMIC~~~~"
+  ],
+  "disabledServices": [
+    "LanmanServer",
+    "RemoteRegistry",
+    "SysMain",
+    "DiagTrack",
+    "UALSVC"
+  ],
+  "disabledTasks": [
+    "\\Microsoft\\Windows\\Customer Experience Improvement Program\\Consolidator",
+    "\\Microsoft\\Windows\\PI\\Sqm-Tasks",
+    "\\Microsoft\\Windows\\Shell\\UpdateUserPictureTask",
+    "\\Microsoft\\Windows\\Shell\\UpdateUserPictureTaskContained"
+  ]
+}
