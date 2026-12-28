@@ -1,0 +1,14 @@
+[package]
+name = "gui"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+pollster = "0.4"
+wgpu = { version = "26", default-features = false, features = ["std", "vulkan", "dx12"] }
+windows = { version = "0.58", features = ["Win32_UI_WindowsAndMessaging"] }
+winit = { version = "0.30", default-features = false, features = ["rwh_06"] }
+
+[profile.dev]
+debug = 0
