@@ -6,7 +6,7 @@
 
 ### 两条协议路径
 
-- Venera 的 viogpu_device.h 将 capset 4 识别为 Venus。WDDM Flip 从分配取资源 ID、format、stride 和 offset。viogpu_command.cpp 发 SET_SCANOUT_BLOB 再发 RESOURCE_FLUSH，完成回调挂在后者。viogpu_vidpn.cpp 还会抑制重复刷新。收到命令、完成渲染和屏幕像素是三个不同的观测点。
+- Venera 的 viogpu_device.h 将 capset 4 识别为 Venus。WDDM Flip 从分配取资源 ID、format、stride 和 offset。viogpu_command.cpp 发 SET_SCANOUT_BLOB 再发 RESOURCE_FLUSH，完成回调挂在后者。viogpu_vidpn.cpp 还会抑制重复刷新。收到命令、完成渲染和屏幕像素是三个不同的观测点。另有 [旧式 Blt 分支](https://github.com/Aleksanaa/Venera/blob/c71bd5dab85817490aac7e2b1ff83b3b2af72beb/kmd/yttrium/viogpu/viogpu3d/viogpu_device.cpp#L383)，在 Venus 上下文或 blob 源上会安排 CPU 复制。Core 的 DXGI 探针选 FLIP_DISCARD。仅凭宿主 GPU 复制不能断定整个客体合成过程没有 CPU 复制。
 - QEMU meson.build 按 pkg-config 探测 rutabaga_gfx_ffi。Rutabaga 的 build.rs 可从 GFXSTREAM_PATH 链接 Windows 导入库，ffi/src/lib.rs 实现非 Unix iovec，其 rutabaga_init 显式关闭 external blob。QEMU 的 [rutabaga 设备](https://github.com/dsoyet/winq-emu-qemu/blob/6da210f0bc4863e38c8e52d7c1bb2a373e7eace9/hw/display/virtio-gpu-rutabaga.c) 选择 surfaceless。gfxstream-vulkan 是 capset 3，命令编码与 Venus 不兼容。该设备未分派 SET_SCANOUT_BLOB，显示模式的 FLUSH 通过 rutabaga_resource_transfer_read 读整帧到 pixman，headless 直接返回。因此切换设备还需要匹配的客体编码器、显示和同步适配。
 
 ### 跨 API 资源
