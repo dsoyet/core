@@ -1,1 +1,2 @@
-- [ ] M2 定位 WINQ-EMU 11.0.0 在 CS64 上重启出现的 WHPX Unexpected VP exit code 4，评估向 QEMU 11.2.0 移植图形补丁并验证已有 Linux 和 Windows GPU 功能。
+- [ ] 复现并定位 Windows 宿主 WHPX 下 Linux 在 /sbin/init 后偶发的登录超时，对照集成版和官方 11.2.0 的串口及计时器状态。
+- [ ] M2.1 使用 Venera 0.2.5 专用差分盘定位 Vulkan 枚举 -3 和 D3D11/12 创建设备 0x887A0004，恢复硬件离屏读回。

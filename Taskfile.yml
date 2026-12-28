@@ -14,3 +14,7 @@ tasks:
   test: pwsh -NoProfile -File scripts/vm.ps1 test
   clean: pwsh -NoProfile -File scripts/vm.ps1 clean
   compare: pwsh -NoProfile -File scripts/compare.ps1 {{.CLI_ARGS}}
+  qemu:test-windows: pwsh -NoProfile -File scripts/vm.ps1 test -Backend {{.BACKEND | default "base"}}
+  qemu:build: pwsh -NoProfile -File scripts/qemu.ps1 {{.BACKEND | default "base"}}
+  qemu:test-linux: uv run --no-project python tests/linux.py
+  qemu:test-venera: pwsh -NoProfile -File tests/venera.ps1

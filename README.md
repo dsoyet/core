@@ -64,3 +64,47 @@ CS64，构建 311062a72a0c41b4bc2f96d84a6cc89a，验收差分盘 55106a454771400
 M1 系统分区少用 229.31 MiB，验收后基础盘少用 113.75 MiB。转换结束时的分配量记录在 build.json，可能与验收后不同。最终分配量由 qemu-img 和 Windows GetCompressedFileSizeW 交叉核对。M1 两次冷启动分别为 9.46 和 9.62 秒，平均比 M0 慢 3.24 秒。时间和资源为本轮样本，受后台维护和主机负载影响，不能据此断定长期性能变化。
 
 PID 30548 内完成首次配置重启和连续五次正常重启，每轮 SSH、公钥、DHCP 和两个 VirtIO 设备检查通过。两次冷启动通过。真实 SSH PTY 确认 Nushell 0.118.0 交互模式、代码页 65001 和表达式求值。nu 脚本验证 UTF-8 文件往返、结构化数据和循环。DISM CheckHealth 未报告损坏，NetFx4 查询、PowerShell、cmd、服务及 NTFS 检查通过。图形验证限于基础文件保留，未执行 M2 GPU 测试。
+
+## M2.0 — Windows x64 QEMU
+
+在 CS64 上使用 Git Bash、PowerShell 7、Task、uv 和相邻 Buildroot 已验收的 M2.3 缓存。从 Core 根目录执行，所有新文件写入 `dist/m20`，不需要更新 Scoop 或 Buildroot。以下顺序先测官方版，再测集成版。每次运行保留独立测试盘和报告，官方版使用回环端口 22202 和 44202，集成版使用 2201 和 44201。请与日常 Core VM 串行使用。
+
+```powershell
+task qemu:build
+task qemu:test-windows
+task qemu:build BACKEND=winq
+task qemu:test-linux
+task qemu:test-windows BACKEND=winq
+```
+
+- 官方 [v11.2.0](https://gitlab.com/qemu-project/qemu/-/commit/88504569ca0b866453260fbc01f7990bbbf40b47) 对应 `88504569ca0b866453260fbc01f7990bbbf40b47`。Scoop 自报 `v11.2.0-12142-g6a538989ad`，仅作既有运行对照。
+- [WINQ-EMU](https://github.com/cmspam/winq-emu-qemu/commit/596dd7dd79870ff9eedc260cc7c800243da0ee16) 与官方 v11.0.0 的共同基点为 `98b060da3a4f92b2a994ead5b16a87e783baf77c`。60 个文件有差异。提取 SDL 的 EGL 可用性判断和鼠标模式切换逻辑，使用原子标志在事件线程处理 SDL 调用。保留官方 11.2 的 WHPX、CPU、SDL swap interval、VirtIO GPU、VirGL 和 Venus 实现。排除旧 WHPX 的 MSR、PAT、退出循环及嵌套虚拟化修改，排除 9p、视频解码、EDID、定时调优、未使用的 win32-gl 后端及诊断代码。
+- Windows 共享句柄、内存类型、跨设备资源导入、线性图像 PBO 和 fence 锁修复由 [renderer f6b2373b275eb7554d5ede1b898df338920066b3](https://github.com/dsoyet/winq-emu-virglrenderer/commit/f6b2373b275eb7554d5ede1b898df338920066b3) 提供。复用 `../buildroot/dist/m23/host/bin/bin/libvirglrenderer-1.dll`，SHA-256 为 `D5C4C48FB4EAED34BE421C9E1237DE8F27C426284FA52F08E898E122286E8F88`。M2.3 的 [67fc0008](https://github.com/dsoyet/winq-emu-qemu/commit/67fc0008da2d6d8816f8cf347456423d42dc98bc) 尝试从共享 PBO 上传 Windows blob scanout，源缓冲仍黑，未纳入。
+- `scripts/qemu.ps1` 校验相邻项目的 `m23.sha256`、56 个 UCRT64 包和 renderer，复用 `dist/m23` 的归档、keycodemapdb、vr、头文件及导入库。GCC 16.2.0、binutils 2.47、Python 3.14.11、Meson 1.13.1、Ninja 1.13.2、GLib 2.90.3、slirp 4.9.9、pixman 0.46.4、epoxy 1.5.10、SDL2-compat 2.32.76、SDL3 3.4.22、virglrenderer 1.3.0。完整参数见 `scripts/qemu.sh`。首次配置需要获取 QEMU Python 构建依赖。两版均禁用 TCG。
+- Windows 报告在 `base` 或 `winq` 下的 `build-<编号>/<差分盘>/test.json`。Linux 复制相邻 Buildroot 的 `dist/m23/m2`、`dist/m23/native`、`dist/m3` 导出和测试脚本到 `linux-*/`，核对镜像审计，使用快照、动态回环 QMP 端口和独立进程。需要可见的交互式桌面，避免遮挡 SDL 窗口。每组保留 `gpu.json`、串口和像素样本，M2.2 的 `gpu.trace` 和 `sync.json` 用于核对资源释放和 fence。
+
+构建自动生成 `dist/m20/base.zip` 和 `dist/m20/winq.zip`。解压后保留 EXE、DLL 与 `share` 的相对位置，`runtime.json` 列出程序与逐个 DLL 的 SHA-256。仅交付 x86_64 模拟器，Core 继续使用 Scoop 的 qemu-img 和 EDK2。Buildroot 可独立解压到新目录，指向其中的 `qemu-system-x86_64.exe`，保留现用版本用于对照。Linux 图形参数为 `-accel whpx -cpu host -machine q35 -vga none -device virtio-vga-gl,blob=on,hostmem=1G,venus=on -display sdl,gl=on`。
+
+### Venera 专项初测
+
+两类回归通过后可执行 `task qemu:test-venera`。仅限已关机的集成版验收盘。使用新的 `dist/m20/venera-*/venera.qcow2`，以原验收盘为只读后备，SSH 回环端口 22201，沿用该盘主机密钥。输入为 `../venera/venera-setup-0.2.5.193.c71bd5d.exe`、Buildroot M2.3 的 d3d-m23.exe 和 draw-m23.exe，以及 UCRT64 包中的应用本地 Vulkan loader。仅在此实验客体中通过客体 `bcdedit /set "{current}" testsigning on` 启用测试签名（安装器的自动启用步骤依赖 Server Core 未提供的 manage-bde.exe），重启后静默安装，再重启检查 VioGpu3D、SSH、Vulkan 枚举和离屏读回。保留实验盘和本地报告，不把测试签名写入正式镜像。
+
+### M2.0 验收记录
+
+[winq-11.2](https://github.com/dsoyet/winq-emu-qemu/tree/winq-11.2) 固定在 [6da210f0bc4863e38c8e52d7c1bb2a373e7eace9](https://github.com/dsoyet/winq-emu-qemu/commit/6da210f0bc4863e38c8e52d7c1bb2a373e7eace9)。SDL 修改为 47ea1d449。WGL 下销毁上下文可能丢弃未返回的 ring fence，首次追踪为 374 个请求、372 个响应。6da210f0b 将无 fence 的销毁命令留在原队列，等该上下文的 ring fence 由既有轮询机制完成后重试。
+
+CS64，M1 构建 311062a72a0c41b4bc2f96d84a6cc89a。两版均完成首次初始化原地重启和五次 SSH 原地重启，六次 RESET 的 PID 与进程创建时间不变。SSH 密钥、VirtIO Block/Network、两次冷启动及正常关机通过。日志见中断向量 0 警告，未见 WHPX VP exit 4 或指令解码异常。
+
+| 构建 | PID | 首次 SSH（秒） | 五次重启至 SSH（秒） | 冷启动（秒） |
+| --- | ---: | ---: | --- | --- |
+| 官方源码 | 4396 | 111.94 | 12.84、11.91、12.15、11.82、11.98 | 6.42、6.38 |
+| 集成版 | 15576 | 108.54 | 12.50、12.34、12.33、12.38、12.03 | 9.52、9.41 |
+
+本次交付的 qemu-system-x86_64.exe SHA-256（重新链接可能改变 PE 时间戳）。
+
+- 官方 `CD9D629D0F7820190FB3F94F9EA3CC58C3EDCA15E8FA6995F1F151F9470C139F`
+- 集成 `D0A1309376890E130261B7B8FE989D9C9B5BA4332A1280E90465634685FA9F98`
+
+Linux 在 `dist/m20/linux-g_l_hu1q` 通过三组验收。VirGL 和 Venus 对应 RTX 4080 Laptop 宿主 3D 活动。Intel 和 NVIDIA 分别绘制并读回中心 ff0000ff、角落 ffff0000。并发 EGL/Vulkan、默认 DMA-BUF、Niri 滚动换列、窗口关闭重建均通过。10 帧检测到 5 次方向变化，重建后像素正确。379 个 fence 请求与响应 ID 全部匹配，在途归零，记录 52 次资源取消引用、40 条 blob 取消映射事件和 9 次上下文销毁。Zed 选择 NVIDIA Venus Vulkan，原生 Wayland 首帧、编辑、保存和重新打开通过。另一次启动 `linux-skm3f5qs` 在 /sbin/init 后等待登录超时，原因未定，相同程序和参数的新实例通过。
+
+Venera 实验盘 `dist/m20/venera-c863fc43aa7841afa68f78c1dea6c181` 保留 test.json、setup.log 和 QEMU 日志。PID 26184 内两次重启，SSH 恢复，末次探针后 hostname 返回 CORE-M1，无卡死。VioGpu3D 加载，PnP 错误码 0。应用本地 Vulkan loader 1.4.370.0，vkEnumeratePhysicalDevices 返回 -3。D3D11 和 D3D12 识别到 1af4:1050，创建设备均返回 0x887A0004。离屏绘制与读回未执行，未判断 WDDM 呈现或黑屏状态。

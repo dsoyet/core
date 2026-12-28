@@ -1,4 +1,4 @@
-param([Parameter(Mandatory)][string]$Action, [switch]$Winq)
+param([Parameter(Mandatory)][string]$Action, [switch]$Winq, [ValidateSet('base','winq')][string]$Backend)
 . "$PSScriptRoot/common.ps1"
 if ($Action -eq 'clean') {
     foreach ($dir in Get-ChildItem $out -Directory | Where-Object Name -match '^build-[a-f0-9]{32}$') {
@@ -18,6 +18,14 @@ $build = "$out\build-$id"
 CheckDirectory $build
 $base = "$build\base.qcow2"
 if (!(Get-Item $base).IsReadOnly) { throw 'Expected read-only base' }
+if ($Backend) {
+    if ($Action -notin 'test','stop' -or $Winq) { throw 'Invalid QEMU test action' }
+    $out = "$out\m20\$Backend"
+    $qemu = "$out\qemu-system-x86_64.exe"
+    $build = "$out\build-$id"
+    CheckDirectory $build
+    Copy-Item "$root\dist\build-$id\build.json" $build
+}
 function CloneDisk {
     $clone = [guid]::NewGuid().ToString('N')
     New-Item -ItemType Directory "$build\$clone" | Out-Null
@@ -41,7 +49,9 @@ $clone = Get-Content "$build\active"
 if ($clone -notmatch '^[a-f0-9]{32}$') { throw 'Invalid clone' }
 $run = "$build\$clone"
 CheckDirectory $run
-$sshArgs = @('-F','none','-p','2201','-o','BatchMode=yes','-o','ConnectTimeout=3',
+$sshPort = if ($Backend -eq 'base') { 22202 } else { 2201 }
+$qmpPort = if ($Backend -eq 'base') { 44202 } else { 44201 }
+$sshArgs = @('-F','none','-p',"$sshPort",'-o','BatchMode=yes','-o','ConnectTimeout=3',
     '-o','StrictHostKeyChecking=accept-new','-o',"UserKnownHostsFile=$run\known_hosts",
     '-o','PreferredAuthentications=publickey','Administrator@127.0.0.1')
 if ($Winq) {
@@ -52,8 +62,9 @@ function StartGuest {
     $params = @('-nodefaults','-machine','q35,usb=off','-accel','whpx','-cpu','host','-smp','8,sockets=1,cores=8,threads=1',
         '-m','8G','-vga','std','-display','none','-drive',"if=pflash,format=raw,readonly=on,file=$code",
         '-drive','if=none,id=os,format=qcow2,file=run.qcow2','-device','virtio-blk-pci,drive=os',
-        '-netdev','user,id=net0,hostfwd=tcp:127.0.0.1:2201-:22','-device','virtio-net-pci,netdev=net0')
-    if ($Action -eq 'test') { $params += '-qmp','tcp:127.0.0.1:44201,server=on,wait=off' }
+        '-netdev',"user,id=net0,hostfwd=tcp:127.0.0.1:$sshPort-:22",'-device','virtio-net-pci,netdev=net0')
+    if ($Action -eq 'test') { $params += '-qmp',"tcp:127.0.0.1:$qmpPort,server=on,wait=off" }
+    if ($Backend) { $params += '-L',"$out\share" }
     if ((Get-Item "$run\run.qcow2").LinkType) { throw 'Unexpected disk link' }
     $disk = & $img info --output=json "$run\run.qcow2" | ConvertFrom-Json
     if ($disk.format -ne 'qcow2' -or $disk.'full-backing-filename' -ne $base) { throw 'Unexpected backing file' }
@@ -76,6 +87,12 @@ function StopGuest($p) {
     $null = $p.Handle
     ssh.exe @sshArgs 'shutdown.exe /s /t 3'
     if (!$p.WaitForExit(180000) -or $p.ExitCode -ne 0) { throw "Shutdown failed, QEMU exit code $($p.ExitCode)" }
+    if ($Backend) {
+        Copy-Item "$run\qemu.err" "$run\$($p.Id).err"
+        if (Select-String -Quiet -Path "$run\qemu.err" -Pattern 'Unexpected VP exit|WHPX.*decod|decod.*instruction') {
+            throw 'WHPX error'
+        }
+    }
 }
 function Audit {
     Start-Sleep 30

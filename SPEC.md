@@ -497,6 +497,17 @@ M0 建立未主动精简的 Server Core 基线。
 
 不能预先假定 DWM 已移除，也不能预先假定黑屏由 DWM 或 Explorer 导致。
 
+### 11.1.1 M2.0 — Windows x64 QEMU 11.2.0 统一构建
+
+先从官方 v11.2.0 标签固定源码提交，复用现有 MSYS2 工具链构建未修改基线并验证 WHPX。若与 Scoop 稳定性不同，先定位编译参数、依赖及补丁差异，通过后再移植图形功能。
+
+核实 WINQ-EMU 11.0.0 实际基点与有效差异，在 dsoyet/winq-emu-qemu 独立分支 winq-11.2 依次移植 Windows 宿主兼容、VirtIO GPU、VirGL、Venus 所需的共享显存、资源导入导出及 SDL 支持。逐项排除上游已有修改、无关 WHPX 改动、纯诊断和非必要 Venera 实验。固定 dsoyet/winq-emu-virglrenderer 已验证的 Buildroot M2.3 修复提交，仅在必要时独立修复。关键补丁逐步回归，保留原分支历史。
+
+- 官方基线与集成版均使用 M1 只读基础盘和独立差分盘，强制 -accel whpx -cpu host。首次初始化重启和随后至少五次正常重启须保持 PID 和创建时间不变，逐轮验证客体启动时间、SSH 密钥、VirtIO Block 和 Network，再验证连续两次冷启动和正常关机。禁止 QMP 退出重启或 TCG 回退，禁止 Unexpected VP exit code 4 和 WHPX 指令解码异常。
+- 集成版在最终 Windows 回归前，复用 Buildroot 已验收镜像及程序，以独立目录、端口和实例验证 Linux VirGL OpenGL 硬件加速、Venus Vulkan 双 GPU 枚举、RTX 4080 Laptop 和 Intel 分别绘制读回、GL/Vulkan 并发、默认 DMA-BUF 实际连续动态呈现、Niri 窗口管理与滚动换列、Vulkan 窗口关闭重建、资源释放和 fence 同步、Zed 原生 Wayland Vulkan。核对宿主 GPU 活动与真实像素，禁止以软件渲染或 wl_shm 回退通过验收。
+- 上述两类回归全部通过方可完成 M2.0。之后可用独立差分盘初测 Venera 安装加载、卡死、SSH 持续可用性、Vulkan 枚举和 Direct3D/Vulkan 离屏绘制。Venera 0.2.5 安装和后续驱动测试允许在专用实验客体差分盘内按需自动启用 Windows Test Signing。不得修改宿主、只读基础盘、正式镜像默认安全机制或关闭 Defender、防火墙等无关安全功能。黑屏或 WDDM 呈现故障保留最小复现及诊断，不阻塞 M2.0。
+- Core 仅维护 Taskfile 构建与验收编排、版本固定和必要文档。记录源码与补丁来源、工具链及依赖版本、编译参数、步骤、二进制 SHA-256、运行时 DLL 和分项回归结果。实验输出隔离在 dist 下，不修改 Scoop、全局 PATH、Buildroot 源码、配置、镜像、工具、既有二进制或依赖版本。
+
 ### 11.2 M2.1 — 驱动及离屏渲染
 
 使用独立差分磁盘测试 Venera。
@@ -722,6 +733,4 @@ M2 的实际硬件加速窗口呈现必须通过验收。
 
 ## 17. 当前开发任务
 
-完成更新后的 M0 回归并提交、推送稳定基线，再按第 10 节实施 M1。M1 精简操作纳入可重复的离线构建，保留必要管理、组件维护、驱动和 Win32 图形基础。对比两阶段的磁盘、内存、空闲 CPU、启动速度、进程数与服务数。
-
-M1 完成后停止，不提前实施 M2。
+固化并推送 M1 基线，按第 11.1.1 节实施 M2.0。完成后停止，不开展 Validation OS、M2.1、M2.2 或桌面开发。

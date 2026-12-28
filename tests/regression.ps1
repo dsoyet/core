@@ -1,6 +1,7 @@
 # Monitor reset events only. A process exit always ends the in-place series.
 $report = @{build=$id;clone=$clone;host=$env:COMPUTERNAME;boots=@();resets=@();passed=$false
     limitations=@('VGA headless','CPU sampled for five seconds');unverified=@('M2 and later');previousStage='M0';stage='M1'}
+if ($Backend) { $report.stage = "M2.0-$Backend"; $report.previousStage = "M1"; $report.unverified = @("GPU") }
 $report.binary = Get-FileHash $qemu | Select-Object Path,Hash
 $report.version = (& $qemu --version)[0]
 $path = "build-$id\$clone\test"
@@ -18,7 +19,7 @@ try {
     $p = StartGuest
     $report.vm = Get-Content "$out\vm.json" -Raw | ConvertFrom-Json
     SaveJson $report $path
-    $client = [Net.Sockets.TcpClient]::new('127.0.0.1',44201)
+    $client = [Net.Sockets.TcpClient]::new('127.0.0.1',$qmpPort)
     $client.ReceiveTimeout = 600000
     $stream = $client.GetStream()
     $reader = [IO.StreamReader]::new($stream)
