@@ -75,6 +75,12 @@ int main(int argc,char **argv) {
     TRY(factory->CreateSwapChainForHwnd(source,h,&sd,nullptr,nullptr,&swap));
     ComPtr<IDXGISwapChain3> chain;
     TRY(swap.As(&chain));
+    const bool exclusive=full && getenv("CORE_EXCLUSIVE");
+    if(exclusive) {
+        TRY(chain->SetFullscreenState(TRUE,nullptr));
+        TRY(chain->ResizeBuffers(0,0,0,DXGI_FORMAT_UNKNOWN,0));
+        puts("exclusive");
+    }
     auto timing=reinterpret_cast<decltype(&DwmGetCompositionTimingInfo)>(
         GetProcAddress(LoadLibraryW(L"dwmapi.dll"),"DwmGetCompositionTimingInfo"));
     for(int frame=0;frame<60;frame++) {
@@ -182,6 +188,7 @@ int main(int argc,char **argv) {
         }
         Sleep(80);
     }
+    if(exclusive) TRY(chain->SetFullscreenState(FALSE,nullptr));
     chain.Reset();
     swap.Reset();
     DestroyWindow(h);

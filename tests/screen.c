@@ -1,6 +1,7 @@
 #include <windows.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 int main(int argc, char **argv) {
     if (argc<2) return 1;
@@ -11,20 +12,34 @@ int main(int argc, char **argv) {
         RECT r;
         if (owner!=pid || !IsWindowVisible(h) ||
             !GetClientRect(h,&r) || r.right<200 || r.bottom<200) continue;
+        char cls[64]={0};
+        GetClassNameA(h,cls,sizeof cls);
+        if ((getenv("WINQ_BLOB_VK")!=NULL) != (strcmp(cls,"WINQ-Vulkan")==0)) continue;
         if (IsIconic(h)) ShowWindow(h,SW_SHOWNOACTIVATE);
         if (!(GetWindowLong(h,GWL_EXSTYLE)&WS_EX_TOPMOST))
-            SetWindowPos(h,HWND_TOPMOST,16,16,960,640,SWP_NOACTIVATE);
+            SetWindowPos(h,HWND_TOPMOST,16,16,0,0,SWP_NOACTIVATE|SWP_NOSIZE);
         GetClientRect(h,&r);
         POINT pt={r.right/2,r.bottom/2};
-        if (argc>2) { pt.x=r.right/5; pt.y=r.bottom/4; }
+        if (argc>2) { pt.x=r.right/4; pt.y=r.bottom/3; }
         ClientToScreen(h,&pt);
         if (GetAncestor(WindowFromPoint(pt),GA_ROOT)!=h) continue;
         HDC screen=GetDC(NULL);
+        if (!screen) continue;
         COLORREF rgb=GetPixel(screen,pt.x,pt.y);
+        if (rgb==CLR_INVALID) { ReleaseDC(NULL,screen); continue; }
+        if (argc>2) {
+            for (int y=2;y<=6;y+=2) for (int x=2;x<=6;x+=2) {
+                POINT q={r.right*x/8,r.bottom*y/8};
+                ClientToScreen(h,&q);
+                if (GetAncestor(WindowFromPoint(q),GA_ROOT)!=h) continue;
+                COLORREF color=GetPixel(screen,q.x,q.y);
+                if (color!=CLR_INVALID) printf("p%d%d=%06lx ",x,y,color);
+            }
+        }
         ReleaseDC(NULL,screen);
         printf("pid=%lu client=%ldx%ld pixel=%06lx\n",pid,r.right,r.bottom,rgb);
         return 0;
     }
-    puts("No unobscured SDL sample");
+    puts("No unobscured window sample");
     return 0;
 }

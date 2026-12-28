@@ -7,7 +7,7 @@ $vr = "$out\v1\blob"
 $vrBuild = "$vr-build"
 $exe = "$dest\qemu-system-x86_64.exe"
 $qemuRev = '57977b0ca973239af4063bfcdafbbb951886c866'
-$vrRev = 'd99b0f1cd49446ffef8f8a8def7f3189d9c579dc'
+$vrRev = '11cb8b869afcf570f34ff8184f1d5724a72f89ef'
 $keyRev = 'f5772a62ec52591ff6870b7e8ef32482371f22c6'
 $tools = (Get-FileHash "$dir\toolchain.ready").Hash
 if ($tools -ne '5650E2FF625C6FEF0FD84A04DAD5BCA18F70558ACCBE761E673EECA764DED93A' -or

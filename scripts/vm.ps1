@@ -1,16 +1,31 @@
-param([Parameter(Mandatory)][string]$Action, [switch]$Winq, [ValidateSet('base','winq')][string]$Backend,[switch]$V0,[switch]$V1,[ValidatePattern("^[a-f0-9]{32}$")][string]$BuildId,[ValidateSet("M0","M1")][string]$Control)
+param([Parameter(Mandatory)][string]$Action, [switch]$Winq, [switch]$Native, [ValidateSet('base','winq','display')][string]$Backend,[switch]$V0,[switch]$V1,[ValidatePattern("^[a-f0-9]{32}$")][string]$BuildId,[ValidateSet("M0","M1")][string]$Control)
 . "$PSScriptRoot/common.ps1"
 $variant = if ($V1) { 'v1' } else { 'v0' }
 if ($V1) { $V0 = $true }
+if ($Backend -eq "display" -and !$V1) { throw "Experimental backend requires V1" }
+if ($Native -and ($Backend -ne 'display' -or $Action -notin 'gpu','present','power')) {
+    throw "Native scanout requires a display GPU run"
+}
+$env:WINQ_BLOB_GL = $null
+$env:WINQ_BLOB_VK = $null
 if ($V0) {
     if ($Winq -or $Action -eq "clean") { throw "Unsupported V0 option" }
     $out += "\$variant"
     CheckDirectory $out
     if ($Control) { $out += "\controls"; CheckDirectory $out }
-    if ($V1) { $Backend = "winq"; if ($Control) { throw "Invalid control" } }
+    if ($V1) { if ($Backend -ne "display") { $Backend = "winq" }; if ($Control) { throw "Invalid control" } }
     if (!$Backend) { $Backend = "base" }
     $qemu = "$root\dist\m20\$Backend\qemu-system-x86_64.exe"
-    $expected = if ($Backend -eq 'base') {
+    $expected = if ($Backend -eq "display") {
+        $manifest = Get-Content "$root/dist/m20/display/runtime.json" -Raw | ConvertFrom-Json
+        foreach ($file in "libvirglrenderer-1.dll","qemu-system-x86_64.exe") {
+            if ((Get-FileHash "$root/dist/m20/display/$file").Hash -ne ($manifest | Where-Object name -eq $file).Hash) {
+                throw "Experimental runtime mismatch"
+            }
+        }
+        if ($Native) { $env:WINQ_BLOB_VK = "1" } else { $env:WINQ_BLOB_GL = "1" }
+        ($manifest | Where-Object name -eq "qemu-system-x86_64.exe").Hash
+    } elseif ($Backend -eq "base") {
         'CD9D629D0F7820190FB3F94F9EA3CC58C3EDCA15E8FA6995F1F151F9470C139F'
     } else {
         $renderer = Get-FileHash "$root\dist\m20\winq\libvirglrenderer-1.dll"
@@ -36,7 +51,7 @@ if ($Control) {
     $id = if ($Control -eq "M0") { "cfea26dd4ce34c559620dfc6117135ce" } else { "311062a72a0c41b4bc2f96d84a6cc89a" }
 } else { $id = Get-Content "$out\current" }
 if ($BuildId) {
-    if (!$V1 -or $Action -notin "gpu","present","window","test","stop") { throw "Invalid graphics run" }
+    if (!$V1 -or $Action -notin "gpu","present","power","window","test","stop") { throw "Invalid graphics run" }
     $id = $BuildId
 }
 if ($id -notmatch '^[a-f0-9]{32}$') { throw 'Invalid build' }
@@ -67,14 +82,14 @@ if ($Backend -and !$V0) {
     CheckDirectory $build
     Copy-Item "$root\dist\build-$id\build.json" $build
 }
-$graphics = $V1 -and $Action -in 'window','gpu','vga-control','present'
+$graphics = $V1 -and $Action -in 'window','gpu','vga-control','present','power'
 if ($graphics) {
     $out += "\$Action"
     CheckDirectory $out
     $build = "$out\build-$id"
     CheckDirectory $build
 }
-if ($V1 -and $Action -eq 'present') {
+if ($V1 -and $Action -in 'present','power') {
     $gpu = "$root\dist\v1\gpu\build-$id"
     $accepted = Get-Content "$gpu\active"
     if ($accepted -notmatch '^[a-f0-9]{32}$') { throw 'Invalid GPU run' }
@@ -114,11 +129,11 @@ $clone = Get-Content "$build\active"
 if ($clone -notmatch '^[a-f0-9]{32}$') { throw 'Invalid clone' }
 $run = "$build\$clone"
 CheckDirectory $run
-if ($V1 -and $Action -eq "present") { Copy-Item "$parent\known_hosts" $run }
+if ($V1 -and $Action -in "present","power") { Copy-Item "$parent\known_hosts" $run }
 $sshPort = if ($Control) { 22203 } elseif ($V1) { 2203 } elseif ($V0) { 2202 } elseif ($Backend -eq 'base') { 22202 } else { 2201 }
 $qmpPort = if ($Control) { 44204 } elseif ($V1) { 44205 } elseif ($V0) { 44203 } elseif ($Backend -eq 'base') { 44202 } else { 44201 }
 if ($graphics) {
-    $sshPort = if ($Action -in 'gpu','present') { 2205 } else { 2204 }
+    $sshPort = if ($Action -in 'gpu','present','power') { 2205 } else { 2204 }
     $qmpPort = $sshPort + 42002
 }
 $sshArgs = @('-F','none','-p',"$sshPort",'-o','BatchMode=yes','-o','ConnectTimeout=3',
@@ -135,7 +150,7 @@ function StartGuest {
         '-netdev',"user,id=net0,hostfwd=tcp:127.0.0.1:$sshPort-:22",'-device','virtio-net-pci,netdev=net0')
     if ($graphics) {
         $params[$params.IndexOf('none')] = 'sdl'
-        if ($Action -in 'gpu','present') {
+        if ($Action -in 'gpu','present','power') {
             $params[$params.IndexOf('sdl')] = 'sdl,gl=on'
             $params[$params.IndexOf('std')] = 'none'
             $params += '-device','virtio-vga-gl,blob=on,hostmem=1G,venus=on'

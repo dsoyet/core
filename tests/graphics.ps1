@@ -60,6 +60,7 @@ try {
     Ready
     scp.exe @opts "$run\window.exe" 'Administrator@127.0.0.1:C:/Core/'
     if ($Action -eq 'present') { . "$root\tests\present.ps1" }
+    elseif ($Action -eq 'power') { . "$root\tests\power.ps1" }
     elseif ($Action -eq 'gpu') { . "$root\tests\gpu.ps1" }
     else {
         Get-Content config/validation-os/start.cmd | Set-Content "$run\start.cmd" -Encoding ascii

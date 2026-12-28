@@ -47,3 +47,9 @@ tasks:
       - pwsh -NoProfile -File scripts/vm.ps1 ssh -V1
   v1:vga-control: pwsh -NoProfile -File scripts/vm.ps1 vga-control -V1
   v1:test-present: pwsh -NoProfile -File scripts/vm.ps1 present -V1 {{.CLI_ARGS}}
+  v1:interop: pwsh -NoProfile -File tests/interop.ps1
+  v1:test-gfxstream: pwsh -NoProfile -File tests/gfxstream.ps1
+  v1:test-linux: uv run --no-project python tests/linux.py display
+  v1:test-power: pwsh -NoProfile -File scripts/vm.ps1 power -V1 {{.CLI_ARGS}}
+  v1:display: pwsh -NoProfile -File scripts/display.ps1
+  v1:compare-gpu: pwsh -NoProfile -File scripts/compare-v1.ps1 {{.CLI_ARGS}}
