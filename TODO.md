@@ -1,3 +1,7 @@
 - [ ] 复现并定位 Windows 宿主 WHPX 下 Linux 在 /sbin/init 后偶发的登录超时，对照集成版和官方 11.2.0 的串口及计时器状态。
 - [ ] M2.1 使用 Venera 0.2.5 专用差分盘定位 Vulkan 枚举 -3 和 D3D11/12 创建设备 0x887A0004，恢复硬件离屏读回。
 - [ ] 在独立 V0 差分盘做长时运行试验，记录运行时限、意外重启、SSH 可用性及持久化状态，核实匹配版本的离线更新路径。
+- [ ] 在 WINQ-EMU 和 renderer 独立分支跟踪 Venus blob 的实际句柄、格式和同步，补齐 Windows GPU 共享纹理导入及 SDL 显示，回归六种窗口模式及 Buildroot。
+- [ ] 在独立差分盘对照 LSM 和 DispBroker 依赖，定位 monitor、support 的 DWM 崩溃，收窄产生连续 scanout 所需的 CAB。
+- [ ] 定位 vrend_destroy_context 间歇空调用并复验 Venera 盘关机、冷启动和重启。
+- [ ] 直接 API 动态显示通过后验收 windows-rs、winit、wgpu 的 DX12 与 Vulkan 后端，再逐 CAB 回归并测量空闲 GPU、应用启动耗时及资源占用。

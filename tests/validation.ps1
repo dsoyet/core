@@ -28,7 +28,15 @@ function ConfirmValidation {
         throw 'V0 persistence, network or boot identity failed'
     }
     if ($i -and !($probe.processes | Where-Object { $_.name -eq "nu.exe" -and $_.session_id -eq 1 })) {
-        throw 'Missing local Nu session'
+        # sshd can become ready before the interactive startup command.
+        foreach ($attempt in 1..10) {
+            Start-Sleep 1
+            $probe.processes = ssh.exe @sshArgs 'ps -l | select pid name start_time session_id | to json -r' | ConvertFrom-Json
+            if ($probe.processes | Where-Object { $_.name -eq "nu.exe" -and $_.session_id -eq 1 }) { break }
+        }
+        if (!($probe.processes | Where-Object { $_.name -eq "nu.exe" -and $_.session_id -eq 1 })) {
+            throw 'Missing local Nu session'
+        }
     }
     if (!$i) {
         if ($smoke) { ValidationAudit }

@@ -31,3 +31,19 @@ tasks:
   v0:control: pwsh -NoProfile -File scripts/vm.ps1 test -V0 -Control {{.CONTROL | default "M0"}}
   v0:winq: pwsh -NoProfile -File scripts/vm.ps1 test -V0 -Backend winq
   v0:compare: pwsh -NoProfile -File scripts/compare-v0.ps1
+  v1:build: pwsh -NoProfile -File scripts/elevate.ps1 build -V1 {{.CLI_ARGS}}
+  v1:boot: pwsh -NoProfile -File scripts/vm.ps1 boot -V1
+  v1:stop: pwsh -NoProfile -File scripts/vm.ps1 stop -V1 {{.CLI_ARGS}}
+  v1:test: pwsh -NoProfile -File scripts/vm.ps1 test -V1 {{.CLI_ARGS}}
+  v1:audit: pwsh -NoProfile -File scripts/vm.ps1 audit -V1
+  v1:clone: pwsh -NoProfile -File scripts/vm.ps1 clone -V1
+  v1:test-window: pwsh -NoProfile -File scripts/vm.ps1 window -V1 {{.CLI_ARGS}}
+  v1:test-gpu: pwsh -NoProfile -File scripts/vm.ps1 gpu -V1 {{.CLI_ARGS}}
+  v1:compare: pwsh -NoProfile -File scripts/compare-v0.ps1 -V1
+  v1:driver: pwsh -NoProfile -File scripts/export-driver.ps1
+  v1:ssh:
+    interactive: true
+    cmds:
+      - pwsh -NoProfile -File scripts/vm.ps1 ssh -V1
+  v1:vga-control: pwsh -NoProfile -File scripts/vm.ps1 vga-control -V1
+  v1:test-present: pwsh -NoProfile -File scripts/vm.ps1 present -V1 {{.CLI_ARGS}}

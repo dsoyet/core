@@ -1,4 +1,5 @@
 $profile = Get-Content config/validation-os/profile.json -Raw | ConvertFrom-Json
+if ($V1) { $profile.packages = "$Preset.pkg" }
 $windows = $profile.iso
 if ((Get-FileHash $windows).Hash -ne $profile.sha256) { throw 'Unexpected Validation ISO' }
 $iso = Media $windows
@@ -9,10 +10,11 @@ $images = foreach ($entry in Get-WindowsImage -ImagePath $source) {
         Select-Object ImageIndex,ImageName,ImageDescription,ImageSize,Version,Architecture,Languages,EditionId
 }
 $images | Format-List
-$report.stage = 'V0'
+$report.stage = $variant.ToUpperInvariant()
 $report.profile = $profile
 $report.nushell = $nu
 $qemu = "$root\dist\m20\base\qemu-system-x86_64.exe"
+if ($V1) { $qemu = "$root\dist\m20\winq\qemu-system-x86_64.exe" }
 $report.tools = Toolchain
 $report.wim = $images[0]
 $report.sourceBytes = (Get-Item $source).Length

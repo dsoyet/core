@@ -1,10 +1,13 @@
-param([Parameter(Mandatory)][string]$Action, [switch]$Winq, [ValidateSet('base','winq')][string]$Backend,[switch]$V0,[ValidateSet("M0","M1")][string]$Control)
+param([Parameter(Mandatory)][string]$Action, [switch]$Winq, [ValidateSet('base','winq')][string]$Backend,[switch]$V0,[switch]$V1,[ValidatePattern("^[a-f0-9]{32}$")][string]$BuildId,[ValidateSet("M0","M1")][string]$Control)
 . "$PSScriptRoot/common.ps1"
+$variant = if ($V1) { 'v1' } else { 'v0' }
+if ($V1) { $V0 = $true }
 if ($V0) {
     if ($Winq -or $Action -eq "clean") { throw "Unsupported V0 option" }
-    $out += "\v0"
+    $out += "\$variant"
     CheckDirectory $out
     if ($Control) { $out += "\controls"; CheckDirectory $out }
+    if ($V1) { $Backend = "winq"; if ($Control) { throw "Invalid control" } }
     if (!$Backend) { $Backend = "base" }
     $qemu = "$root\dist\m20\$Backend\qemu-system-x86_64.exe"
     $expected = if ($Backend -eq 'base') {
@@ -32,12 +35,21 @@ if ($Control) {
     if (!$V0 -or $Action -notin "test","stop" -or $Backend -ne "base") { throw "Invalid control run" }
     $id = if ($Control -eq "M0") { "cfea26dd4ce34c559620dfc6117135ce" } else { "311062a72a0c41b4bc2f96d84a6cc89a" }
 } else { $id = Get-Content "$out\current" }
+if ($BuildId) {
+    if (!$V1 -or $Action -notin "gpu","present","window","test","stop") { throw "Invalid graphics run" }
+    $id = $BuildId
+}
 if ($id -notmatch '^[a-f0-9]{32}$') { throw 'Invalid build' }
 $build = "$out\build-$id"
 CheckDirectory $build
+if ($V1 -and $Action -eq 'vga-control') {
+    $id = '16874128edb34065a04162028dfd3dab'
+    $build = "$root\dist\v0\build-$id"
+    CheckDirectory $build
+}
 $base = if ($Control) { "$root\dist\build-$id\base.qcow2" } else { "$build\base.qcow2" }
 if (!(Get-Item $base).IsReadOnly) { throw 'Expected read-only base' }
-if ($V0 -and $Backend -eq 'winq') {
+if ($V0 -and !$V1 -and $Backend -eq 'winq') {
     $accepted = Get-Content "$build\active"
     if ($accepted -notmatch '^[0-9a-f]{32}$') { throw 'Invalid official run' }
     $prior = Get-Content "$build\$accepted\test.json" -Raw | ConvertFrom-Json
@@ -55,6 +67,30 @@ if ($Backend -and !$V0) {
     CheckDirectory $build
     Copy-Item "$root\dist\build-$id\build.json" $build
 }
+$graphics = $V1 -and $Action -in 'window','gpu','vga-control','present'
+if ($graphics) {
+    $out += "\$Action"
+    CheckDirectory $out
+    $build = "$out\build-$id"
+    CheckDirectory $build
+}
+if ($V1 -and $Action -eq 'present') {
+    $gpu = "$root\dist\v1\gpu\build-$id"
+    $accepted = Get-Content "$gpu\active"
+    if ($accepted -notmatch '^[a-f0-9]{32}$') { throw 'Invalid GPU run' }
+    $parent = "$gpu\$accepted"
+    CheckDirectory $parent
+    foreach ($probe in 'd3d11','d3d12','vk0','vk1') {
+        $lines = Get-Content "$parent\$probe.txt"
+        $expected = if ($probe -like 'vk*') { 6 } else { 1 }
+        if (@($lines -match 'center=ff0000ff corner=ffff0000').Count -ne $expected) { throw "Missing $probe" }
+        if ($expected -eq 6 -and @($lines -match 'VENUS-DRAW-PASS').Count -ne 6) { throw "Incomplete $probe" }
+    }
+    if ((Get-Content "$parent\pnp.json" -Raw | ConvertFrom-Json).stdout -notmatch 'problem=0 started=1') {
+        throw 'Missing active Venera device'
+    }
+    $base = "$parent\run.qcow2"
+}
 function CloneDisk {
     $clone = [guid]::NewGuid().ToString('N')
     New-Item -ItemType Directory "$build\$clone" | Out-Null
@@ -69,7 +105,7 @@ function Running {
         if ($proc -and $proc.StartTime.Ticks -eq $state.ticks -and $proc.Path -in $qemu,$winqExe) { return $proc }
     }
 }
-if ($Action -in 'clone','test','boot') {
+if ($graphics -or $Action -in 'clone','test','boot') {
     if (Running) { throw 'Project VM already running' }
     if ($Action -ne 'boot' -or !(Test-Path "$build\active")) { CloneDisk }
     if ($Action -eq 'clone') { return }
@@ -78,8 +114,13 @@ $clone = Get-Content "$build\active"
 if ($clone -notmatch '^[a-f0-9]{32}$') { throw 'Invalid clone' }
 $run = "$build\$clone"
 CheckDirectory $run
-$sshPort = if ($Control) { 22203 } elseif ($V0) { 2202 } elseif ($Backend -eq 'base') { 22202 } else { 2201 }
-$qmpPort = if ($Control) { 44204 } elseif ($V0) { 44203 } elseif ($Backend -eq 'base') { 44202 } else { 44201 }
+if ($V1 -and $Action -eq "present") { Copy-Item "$parent\known_hosts" $run }
+$sshPort = if ($Control) { 22203 } elseif ($V1) { 2203 } elseif ($V0) { 2202 } elseif ($Backend -eq 'base') { 22202 } else { 2201 }
+$qmpPort = if ($Control) { 44204 } elseif ($V1) { 44205 } elseif ($V0) { 44203 } elseif ($Backend -eq 'base') { 44202 } else { 44201 }
+if ($graphics) {
+    $sshPort = if ($Action -in 'gpu','present') { 2205 } else { 2204 }
+    $qmpPort = $sshPort + 42002
+}
 $sshArgs = @('-F','none','-p',"$sshPort",'-o','BatchMode=yes','-o','ConnectTimeout=3',
     '-o','StrictHostKeyChecking=accept-new','-o',"UserKnownHostsFile=$run\known_hosts",
     '-o','PreferredAuthentications=publickey','Administrator@127.0.0.1')
@@ -92,12 +133,24 @@ function StartGuest {
         '-m','8G','-vga','std','-display','none','-drive',"if=pflash,format=raw,readonly=on,file=$code",
         '-drive','if=none,id=os,format=qcow2,file=run.qcow2','-device','virtio-blk-pci,drive=os',
         '-netdev',"user,id=net0,hostfwd=tcp:127.0.0.1:$sshPort-:22",'-device','virtio-net-pci,netdev=net0')
-    if ($Action -eq 'test') { $params += '-qmp',"tcp:127.0.0.1:$qmpPort,server=on,wait=off" }
+    if ($graphics) {
+        $params[$params.IndexOf('none')] = 'sdl'
+        if ($Action -in 'gpu','present') {
+            $params[$params.IndexOf('sdl')] = 'sdl,gl=on'
+            $params[$params.IndexOf('std')] = 'none'
+            $params += '-device','virtio-vga-gl,blob=on,hostmem=1G,venus=on'
+            if ($Action -eq 'present') {
+                $params += '-d','guest_errors','-trace','enable=virtio_gpu_cmd_*,file=scanout.trace'
+            }
+        }
+    }
+    if ($graphics -or $Action -eq 'test') { $params += '-qmp',"tcp:127.0.0.1:$qmpPort,server=on,wait=off" }
     if ($Backend) { $params += '-L',"$(Split-Path $qemu)\share" }
     if ((Get-Item "$run\run.qcow2").LinkType) { throw 'Unexpected disk link' }
     $disk = & $img info --output=json "$run\run.qcow2" | ConvertFrom-Json
     if ($disk.format -ne 'qcow2' -or $disk.'full-backing-filename' -ne $base) { throw 'Unexpected backing file' }
-    $p = Start-Process $qemu -ArgumentList $params -WindowStyle Hidden -WorkingDirectory $run -PassThru `
+    $style = if ($graphics) { "Normal" } else { "Hidden" }
+    $p = Start-Process $qemu -ArgumentList $params -WindowStyle $style -WorkingDirectory $run -PassThru `
         -RedirectStandardError "$run\qemu.err" -RedirectStandardOutput "$run\qemu.log"
     SaveJson @{pid=$p.Id;ticks=$p.StartTime.Ticks;run=$run;args=$params} vm
     Start-Sleep 2
@@ -170,6 +223,7 @@ function ConfirmGuest($i,$p,$watch,$file) {
     }
 }
 if ($V0) { . "$root\tests\validation.ps1" }
+if ($graphics) { . "$root\tests\graphics.ps1"; return }
 switch ($Action) {
     boot { StartGuest }
     test { . "$root\tests\regression.ps1" }

@@ -2,7 +2,8 @@
 $report = @{build=$id;clone=$clone;host=$env:COMPUTERNAME;boots=@();resets=@();passed=$false
     limitations=@('VGA headless','CPU sampled for five seconds');unverified=@('M2 and later');previousStage='M0';stage='M1'}
 if ($Backend) { $report.stage = "M2.0-$Backend"; $report.previousStage = "M1"; $report.unverified = @("GPU") }
-if ($V0) { $report.stage = if ($Control) { $Control } else { "V0-$Backend" }; $report.previousStage = "Server Core" }
+if ($V0) { $report.stage = if ($Control) { $Control } else { "$($variant.ToUpperInvariant())-$Backend" }; $report.previousStage = "Server Core" }
+if ($V1) { $report.previousStage = 'V0'; $report.unverified = @('GPU tested separately') }
 $report.binary = Get-FileHash $qemu | Select-Object Path,Hash
 $report.version = (& $qemu --version)[0]
 $path = "build-$id\$clone\test"
@@ -28,7 +29,7 @@ try {
     $writer.AutoFlush = $true
     $null = $reader.ReadLine()
     $writer.WriteLine('{"execute":"qmp_capabilities"}')
-    $smoke = $V0 -and $Backend -eq "winq"
+    $smoke = !$V1 -and $V0 -and $Backend -eq "winq"
     $last = if ($smoke) { 0 } else { 5 }
     foreach ($i in 0..$last) {
         CheckProcess

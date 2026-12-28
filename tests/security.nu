@@ -9,6 +9,7 @@ let login = 'HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon'
 {
     root: (ls -a C:\ | select name size | update size {|x| $x.size | into int})
     services: $services
+    activeServices: (sc.exe query | lines | where { $in | str starts-with "SERVICE_NAME:" } | each { $in | str replace "SERVICE_NAME: " "" })
     tools: $tools
     firewall: (netsh advfirewall show currentprofile)
     rule: (netsh advfirewall firewall show rule name=v0-ssh verbose)

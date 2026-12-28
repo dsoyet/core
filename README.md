@@ -156,3 +156,50 @@ task v0:compare
 | 运行服务 / 进程 | 48 / 69 | 40 / 60 | 21 / 34 |
 
 Server Core 沿用原构建计时与验收盘在线 DISM 清单，V0 使用离线 DISM 清单。Server Core 直接部署，没有定制 WIM。原始 WIM 含多个索引。QCOW2 采用验收后 qemu-img info 复测的 actual-size，构建结束瞬间的分配值偏低。V0 分区含 8 GiB pagefile.sys 和 256 MiB swapfile.sys，未扣减。相对 M1，基础盘少 89.0%，分区占用少 6.5%，可用内存多 577.2 MiB，构建耗时少 21.0%。这些数据不证明长期稳定性。
+## Validation OS V1 实验
+
+Server Core 仍是默认底座。V1 沿用 Validation OS 2026.11 (26100.10068)、Nu 0.118.0 和 V0 的 GenImage、DISM、VHDX、BCDBoot、QCOW2 流程。WHPX 使用 host CPU、8 vCPU、8 GiB。基础盘只读，运行数据留在 dist/v1。图形实验涉及测试签名和可见的 SDL 窗口，仅用于隔离的驱动开发环境。
+
+### 复现
+
+1. 执行 `task v1:build` 后用 `task v1:test` 验证 SSH、Nu、UTF-8、HTTPS、持久化、VirtIO、防火墙、五次原地重启、两次冷启动与关机。交互操作依次用 `task v1:boot`、`task v1:ssh`、`task v1:audit`、`task v1:stop`。通过回归后用 `task v1:compare` 输出 comparison.json。
+2. `task v1:vga-control` 在 V0 子盘运行 Win32 对照。`task v1:test-window` 在 V1 新盘检查 WinSta0、Default 桌面、Win32 窗口、键鼠、退出、DXGI 枚举和 VGA 像素。
+3. 初次用 `task v1:driver` 从已关机的 M2.0 Venera 实验盘以 snapshot 导出签名包。保留相邻 Buildroot 的 dist/m23 探针、着色器头文件和 external/probe/draw.c。依次运行 `task v1:test-gpu` 和 `task v1:test-present`，二者共用回环端口 2205，须串行。后者从前者的关机盘派生新盘。保持宿主桌面解锁，测试会将自己的 SDL 窗口置顶。采样点遮挡时丢弃该样本。GL 模式 QMP screendump 可能报 no surface，须结合 scanout.trace 与真实 SDL 像素判读。
+4. 用 `task v1:build -- -Preset dx` 等选择 config/validation-os 下的 CAB 清单。diagnostic 单独写 dist/v1/diagnostic，其他配置更新 current。各 test 入口可附加 `-- -BuildId <32位构建ID>`。基础记录位于 dist/v1/build-*/ 下的 build.json、api.json 和运行目录内 test.json、audit.json。图形证据位于 dist/v1/{window,gpu,present}/build-*/运行ID。保留 backing 链。不要发布带有密钥或证书的本地产物。
+
+核对了 WINQ-EMU 11.2.0 的 22 项运行文件、QEMU 6da210f0、virglrenderer f6b2373b 和 Venera v0.2.5 标签 c71bd5d，INF 为 11/29/2026,0.2.5.193。winq.zip SHA256 为 0816D40EF96B5C71E666278D8CCCB0445D9DAE2C1AF0CFE1A45514C67F52A162，Venera 安装程序为 BCBA564F832FD0557353305AF4D4578224DD0F731DFF56EBA30CD18EE7355607。未重编或覆盖共享运行时。
+
+安装器退出 0xC0000139，导入检查发现 CryptUIWizDigitalSign 缺失。没有为此引入 NetFx45 或 BitLocker 管理工具。复用已核对载荷的 M2.0 测试签名目录包，校验 CAT 哈希和签名人指纹。在专用客体启用 Test Signing 并重启，仅导入签名公钥证书到客体 Root 和 TrustedPublisher，再用 pnputil 安装 INF 并重启。驱动、vgpusrv 和 ICD 的注册由此完成。尚未验证离线注入等价性。
+
+### 基础盘回归
+
+下表按构建 ID 前缀索引。容量单位为 MiB。源 WIM 252646168 字节。分区含默认 pagefile 8192 和 swapfile 256，也含运行时日志。CPU 为采样百分比，冷启动和重启为至 SSH 的平均秒数。V0 使用官方 QEMU，V1 使用 WINQ，部分回归并行运行，耗时差异不能单独归因于 CAB。
+
+|配置|定制 WIM|QCOW2 分配|分区|可用内存|CPU|服务/进程|DLL|包/驱动|API|冷/重启|
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+|V0 16874128|261.52|858.88|9395.19|7752|0.04|21/34|2177|6/152|19835|4.26/10.71|
+|v1 a5b7c838|268.47|876.94|9413.67|7754|0.08|21/34|2217|10/152|20060|4.27/10.85|
+|V0 + Graphics 227ba9b9|318.82|1011.62|9565.75|7718|0.16|22/35|2425|10/159|21762|6.94/10.87|
+|dx 493767bc|325.59|1029.56|9584.21|7720|0.12|22/35|2461|14/159|21987|9.26/10.84|
+|theme 33046386|334.95|1053.00|9616.32|7692|0.15|24/36|2507|18/159|22110|4.44/10.86|
+|monitor d0afcd6e|339.58|1069.00|11301.05|7601|1.09|25/36|2582|18/197|22354|6.92/11.21|
+|diagnostic a37e7c29|365.35|1158.31|9715.09|7705|0.15|24/34|2781|46/251|23825|6.89/10.81|
+|support e06e448a|345.07|1085.94|11324.58|7602|0.04|24/35|2630|22/220|22998|4.41/11.20|
+
+### 组件与图形证据
+
+- ISO 清单中，Apps 单 CAB 已有 D3D11/12、DXGI、d3dcompiler_47、d3d12core 和 dwmapi。未发现 dwm.exe 或 dcomp.dll。默认 v1 在此基础上加 PnP，提供 pnputil、安装 API 和 DeviceInstall。PnP 和 Graphics 各自带来中性、en-US、WOW64、WOW64 en-US 四项。标准 VGA 下会话 1 的 WinSta0\Default 窗口可接收键鼠并关闭，客户区和桌面 COLORREF 均为 60c020，QMP 有对应绿色块。Basic Render 仅用于枚举诊断。
+- dx 再加 Graphics，带入 dcomp、dwmcore、dwm.exe 和 FontCache，Winlogon 与 DWM 位于会话 1。theme 再加 UXTheme 和 Themes。二者 VGA 客体能读回绿色，但宿主输出未通过。单独的 COM 包含 COM+，Fonts 包含 micross.ttf 等，GDIPlus 和 OpenGL 另有独立包。当前离屏路径未要求额外加入这些包。
+- monitor 在 dx 上增加 Connectivity-Devices，引入 monitor.sys 和其他设备驱动。QEMU Monitor RHT1234 启动，DWM 反复在 DispBroker.dll+0x5B1DD 触发 C0000409，参数 7。support 再加 Driver-Support，仍复现同一异常。见 gpu/build-d0*/151*/dwm.wer 和 present/build-e06*/ad0*/dwm.wer。后者发现 44 份 WER 文件，分区占用受错误报告影响，另有 QEMU ctrl 0x10c error 0x1200。
+- diagnostic 为 ISO graphics.pkg 连同 peripherals、usb 等递归展开的 13 个 CAB。含 TerminalServices（LSM、winsta、DispBroker.Desktop 和 RDP 相关文件），仅作诊断，没有开启或使用 RDP。观察到 LSM 运行以及重复 blob scanout。尚不能据此断定具体哪一个 CAB 必需。
+
+### GPU 分层结果
+
+1. **驱动与设备**。默认 v1 的 gpu/build-a5*/176f*/ 记录 VioGpu3D RUNNING、PCI 1af4:1050 started=1 problem=0、ICD 注册及非软件 DXGI 适配器。专用盘有 SSH、重启和冷启动记录。SSH 会话 0 的 Vulkan -3 和 D3D 0x887A0004 与 M2.0 症状相同，改由 start.cmd 在交互会话运行同一探针后成功。Server Core 的根因仍待独立复验。
+2. **硬件离屏通过**。D3D11、D3D12 各一次，Vulkan 分别选择 NVIDIA 10de:27e0 和 Intel 8086:a788 各六次，三角形中心 ff0000ff，背景 ffff0000。上述目录的 engines.csv 和 engines-resampled.csv 对应 QEMU PID 29972，两个 3D 引擎峰值分别为 7.154% 和 0.946%。diagnostic 的 PID 40888 同次采集为 8.471% 和 0.609%。这些是测试期间活动，不能当作空闲占用。
+3. **窗口提交部分通过**。无 DWM 的默认盘创建 DXGI 交换链返回 80004001，Vulkan 交换链返回 -3，Mesa 报无 DirectComposition。没有启用 GDI 回退。加入 Graphics 后普通与无边框窗口可以提交，dx 的 present/build-493*/104*/ 有交替读回和成功 Present，但 displayed 和帧统计为零，只有初始 scanout。theme、4 GiB hostmem、旧 WINQ 11.0 对照也未恢复动态画面。没有证据证明仅升级 11.2 导致故障。无 DWM 可以硬件离屏，窗口是否必须依赖 DWM 仍未确定。
+4. **实际显示失败**。diagnostic 的 present/build-a37*/654*/ 中，D3D11/12 各两种模式每轮 60 帧，每轮 12 个红蓝读回样本正确，DXGI 统计 count 达 54，displayed 仍为 0。Vulkan Win32 WSI 普通窗口含 resize 重建共 50 次提交，全屏 25 次。各模式记录了键鼠与关闭。scanout.trace 有 371 次 SET_SCANOUT_BLOB 和 379 次 FLUSH。samples.txt 的 69 个无遮挡宿主样本中 66 个为 000000，3 个为 1d0c03，未出现预期动态红蓝图案。未证实 Independent Flip。
+5. **宿主路径缺口**。6da210f0 的 hw/display/meson.build 只在 Linux 选择 virtio-gpu-udmabuf.c。Windows 的 virgl_cmd_set_scanout_blob 检查 fd 后调用 virtio_gpu_update_dmabuf，交付 EXE 中 0x1402ad2f4 调用 0x1402aa4f0，后者只有 xor eax,eax 和 ret。后续 virtio_gpu_update_scanout 只更新元数据。常规 SET_SCANOUT 的 GL 纹理绑定路径与此不同。命令 trace 位于参数检查之前，无法证明宿主导入了共享图像。需解决 Windows GPU 资源导入与同步，未做 CPU 拷贝替代。
+6. **关机稳定性未通过**。未观察到 WHPX VP exit 4 或解码异常。部分呈现盘关机时 QEMU 发生 C0000005，present/build-493*/104*/fault.log 记录执行地址 0，栈顶返回地址 libvirglrenderer-1.dll+84600，对应 vrend_destroy_context 中经 epoxy_glBindTransformFeedback 的间接调用。尚未确认对象和上下文生命周期根因。保留原始二进制和故障盘。
+
+默认配置是已实测硬件离屏的最小候选。实际窗口显示仍阻塞 Rust GUI 验收、最终逐包裁剪及应用资源测量。

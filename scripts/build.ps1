@@ -1,8 +1,11 @@
-param([switch]$V0)
+param([switch]$V0,[switch]$V1,[ValidateSet("v1","dx","theme","monitor","support","diagnostic")][string]$Preset="v1")
 . "$PSScriptRoot/common.ps1"
-if ($V0) { $out += "\v0"; CheckDirectory $out }
+$variant = if ($V1) { 'v1' } else { 'v0' }
+if ($V1) { $V0 = $true }
+if ($V0) { $out += "\$variant"; CheckDirectory $out }
 if (!$admin) { throw 'Run task build from elevated PowerShell' }
-if (Test-Path "$out\vm.json") {
+$diagnostic = $V1 -and $Preset -eq "diagnostic"
+if (!$diagnostic -and (Test-Path "$out\vm.json")) {
     $vm = Get-Content "$out\vm.json" -Raw | ConvertFrom-Json
     $active = Get-Process -Id $vm.pid -ErrorAction Ignore
     if ($active -and $active.StartTime.Ticks -eq $vm.ticks) { throw 'Stop the current VM before rebuilding' }
@@ -242,7 +245,8 @@ try {
     $report.bytes = (Get-Item $base).Length
     $report.buildSeconds = $timer.Elapsed.TotalSeconds
     SaveJson $report "build-$id\build"
-    Set-Content "$out\current" $id
+    $pointer = if ($diagnostic) { "diagnostic" } else { "current" }
+    Set-Content "$out\$pointer" $id
 } finally {
     while ($mounted.Count) {
         try { Dismount-DiskImage -ImagePath $mounted.Pop() | Out-Null }

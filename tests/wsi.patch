@@ -1,0 +1,73 @@
+diff --git a/draw.c b/draw.c
+index 74543a5..114eaf0 100644
+--- a/draw.c
++++ b/draw.c
+@@ -59,10 +59,17 @@ int main(int argc, char **argv) {
+     HINSTANCE module=GetModuleHandle(NULL);
+     WNDCLASSA wc={.lpfnWndProc=DefWindowProcA, .hInstance=module, .lpszClassName="VenusProbe"};
+     REQUIRE(RegisterClassA(&wc));
+-    int width=480, height=400;
+-    HWND hwnd=CreateWindowExA(WS_EX_TOPMOST,wc.lpszClassName,"Vulkan",WS_POPUP|WS_VISIBLE,
+-                              32,32,width,height,NULL,NULL,module,NULL);
+-    REQUIRE(hwnd);
++    int full=getenv("CORE_FULLSCREEN")!=NULL;
++    int width=full?GetSystemMetrics(SM_CXSCREEN):720;
++    int height=full?GetSystemMetrics(SM_CYSCREEN):520;
++    int key=0, mouse=0;
++    HWND hwnd=CreateWindowExA(WS_EX_TOPMOST,wc.lpszClassName,"Vulkan",(full?WS_POPUP:WS_OVERLAPPEDWINDOW)|WS_VISIBLE,
++                              full?0:60,full?0:60,width,height,NULL,NULL,module,NULL);
++    REQUIRE(hwnd && IsWindowVisible(hwnd));
++    RECT client;
++    GetClientRect(hwnd,&client);
++    width=client.right;
++    height=client.bottom;
+ #else
+     if (argc==2 && !strcmp(argv[1],"egl")) egl_window();
+     window("Vulkan");
+@@ -218,6 +225,8 @@ int main(int argc, char **argv) {
+     if (pixels[N*N/2+N/2]!=0xff0000ff || pixels[0]!=0xffff0000) return 1;
+     puts("VENUS-DRAW-PASS");
+ #ifdef WSI
++    int resized=0;
++recreate:;
+     VkSurfaceCapabilitiesKHR caps;
+     CHECK(vkGetPhysicalDeviceSurfaceCapabilitiesKHR(gpu,ws,&caps));
+     REQUIRE(caps.supportedUsageFlags & VK_IMAGE_USAGE_TRANSFER_DST_BIT);
+@@ -277,11 +286,13 @@ int main(int argc, char **argv) {
+ #ifdef _WIN32
+         MSG msg;
+         while (PeekMessage(&msg,NULL,0,0,PM_REMOVE)) {
++            if (msg.message==WM_MOUSEMOVE) ++mouse;
++            if (msg.message==WM_KEYDOWN) ++key;
+             TranslateMessage(&msg);
+             DispatchMessage(&msg);
+         }
+-        Sleep(200);
+-        if (frame == 49) break;
++        Sleep(120);
++        if (frame == 24) break;
+ #else
+         if (!animate) break;
+         REQUIRE(wl_display_roundtrip(display) >= 0);
+@@ -290,7 +301,21 @@ int main(int argc, char **argv) {
+     }
+ #ifdef _WIN32
+     CHECK(vkDeviceWaitIdle(device));
++    vkDestroyFence(device,ready,NULL);
++    vkDestroySwapchainKHR(device,swap,NULL);
++    if (!full && !resized) {
++        REQUIRE(SetWindowPos(hwnd,NULL,0,0,560,400,SWP_NOMOVE|SWP_NOZORDER));
++        GetClientRect(hwnd,&client);
++        width=client.right;
++        height=client.bottom;
++        resized=1;
++        puts("resized");
++        goto recreate;
++    }
++    printf("keys=%d moves=%d\n",key,mouse);
++    vkDestroySurfaceKHR(instance,ws,NULL);
+     DestroyWindow(hwnd);
++    puts("closed");
+ #else
+     dispatch();
+ #endif
