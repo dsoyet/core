@@ -1,0 +1,135 @@
+param([Parameter(Mandatory)][string]$Action, [switch]$Winq)
+. "$PSScriptRoot/common.ps1"
+if ($Action -eq 'clean') {
+    foreach ($dir in Get-ChildItem $out -Directory | Where-Object Name -match '^build-[a-f0-9]{32}$') {
+        CheckDirectory $dir.FullName
+        $file = Join-Path $dir.FullName 'disk.vhdx'
+        if ((Test-Path $file) -and (Test-Path "$dir/create.txt") -and
+            (Get-Content "$dir/create.txt" -Raw).Trim() -eq "create vdisk file=""$file"" maximum=65536 type=expandable") {
+            if ((Get-Item $file).LinkType -or (Get-DiskImage -ImagePath $file).Attached) { throw 'Unsafe or attached disk' }
+            Remove-Item -LiteralPath $file
+        }
+    }
+    return
+}
+$id = Get-Content "$out\current"
+if ($id -notmatch '^[a-f0-9]{32}$') { throw 'Invalid build' }
+$build = "$out\build-$id"
+CheckDirectory $build
+$base = "$build\base.qcow2"
+if (!(Get-Item $base).IsReadOnly) { throw 'Expected read-only base' }
+function CloneDisk {
+    $clone = [guid]::NewGuid().ToString('N')
+    New-Item -ItemType Directory "$build\$clone" | Out-Null
+    & $img create -q -f qcow2 -F qcow2 -b $base "$build\$clone\run.qcow2"
+    Set-Content "$build\active" $clone
+}
+
+function Running {
+    if (Test-Path "$out\vm.json") {
+        $state = Get-Content "$out\vm.json" -Raw | ConvertFrom-Json
+        $proc = Get-Process -Id $state.pid -ErrorAction SilentlyContinue
+        if ($proc -and $proc.StartTime.Ticks -eq $state.ticks -and $proc.Path -in $qemu,$winqExe) { return $proc }
+    }
+}
+if ($Action -in 'clone','test','boot') {
+    if (Running) { throw 'Project VM already running' }
+    if ($Action -ne 'boot' -or !(Test-Path "$build\active")) { CloneDisk }
+    if ($Action -eq 'clone') { return }
+}
+$clone = Get-Content "$build\active"
+if ($clone -notmatch '^[a-f0-9]{32}$') { throw 'Invalid clone' }
+$run = "$build\$clone"
+CheckDirectory $run
+$sshArgs = @('-F','none','-p','2201','-o','BatchMode=yes','-o','ConnectTimeout=3',
+    '-o','StrictHostKeyChecking=accept-new','-o',"UserKnownHostsFile=$run\known_hosts",
+    '-o','PreferredAuthentications=publickey','Administrator@127.0.0.1')
+if ($Winq) {
+    if ($Action -ne 'boot') { throw 'WINQ-EMU is a separate boot backend' }
+    $qemu = $winqExe
+}
+function StartGuest {
+    $params = @('-nodefaults','-machine','q35,usb=off','-accel','whpx','-cpu','host','-smp','8,sockets=1,cores=8,threads=1',
+        '-m','8G','-vga','std','-display','none','-drive',"if=pflash,format=raw,readonly=on,file=$code",
+        '-drive','if=none,id=os,format=qcow2,file=run.qcow2','-device','virtio-blk-pci,drive=os',
+        '-netdev','user,id=net0,hostfwd=tcp:127.0.0.1:2201-:22','-device','virtio-net-pci,netdev=net0')
+    if ($Action -eq 'test') { $params += '-qmp','tcp:127.0.0.1:44201,server=on,wait=off' }
+    if ((Get-Item "$run\run.qcow2").LinkType) { throw 'Unexpected disk link' }
+    $disk = & $img info --output=json "$run\run.qcow2" | ConvertFrom-Json
+    if ($disk.format -ne 'qcow2' -or $disk.'full-backing-filename' -ne $base) { throw 'Unexpected backing file' }
+    $p = Start-Process $qemu -ArgumentList $params -WindowStyle Hidden -WorkingDirectory $run -PassThru `
+        -RedirectStandardError "$run\qemu.err" -RedirectStandardOutput "$run\qemu.log"
+    SaveJson @{pid=$p.Id;ticks=$p.StartTime.Ticks;run=$run;args=$params} vm
+    Start-Sleep 2
+    if ($p.HasExited) { throw (Get-Content "$run\qemu.err" -Raw) }
+    $p
+}
+
+function Remote($file) {
+    $script = Get-Content "$root\tests\$file.ps1" -Raw
+    $encoded = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($script))
+    $json = ssh.exe @sshArgs "powershell.exe -NoProfile -NonInteractive -OutputFormat Text -EncodedCommand $encoded" 2> "$run\$file.err"
+    $json | ConvertFrom-Json
+}
+function StopGuest($p) {
+    # Keep a process handle across shutdown even when attaching via Get-Process.
+    $null = $p.Handle
+    ssh.exe @sshArgs 'shutdown.exe /s /t 3'
+    if (!$p.WaitForExit(180000) -or $p.ExitCode -ne 0) { throw "Shutdown failed, QEMU exit code $($p.ExitCode)" }
+}
+function Audit {
+    Start-Sleep 30
+    $result = Remote audit
+    if (!$result.counts.drivers -or !$result.counts.capabilities -or !$result.counts.features) { throw 'Empty inventory' }
+    SaveJson $result "build-$id\$clone\audit"
+    $result.counts
+}
+function ConfirmGuest($i,$p,$watch,$file) {
+    do {
+        if ($p.HasExited) { throw "QEMU exited: $(Get-Content "$run\qemu.err" -Raw)" }
+        CheckProcess
+        if ($watch.Elapsed.TotalMinutes -gt 15) { throw 'SSH timeout' }
+        Start-Sleep 2
+        $PSNativeCommandUseErrorActionPreference = $false
+        $name = ssh.exe @sshArgs hostname 2> "$run\ssh.err"
+        $ok = $LASTEXITCODE -eq 0
+        $PSNativeCommandUseErrorActionPreference = $true
+    } until ($ok)
+    $elapsed = $watch.Elapsed.TotalSeconds
+    Write-Host "Boot $i SSH ready after $elapsed s on $name"
+    if ($name -ne 'CORE-M0' -or $name -eq $env:COMPUTERNAME) { throw 'Wrong host' }
+    do {
+        $probe = Remote probe
+        if ($probe.imageState -eq 'IMAGE_STATE_COMPLETE') { break }
+        if ($watch.Elapsed.TotalMinutes -gt 15) { throw 'Incomplete OOBE' }
+        Start-Sleep 5
+    } while ($true)
+    $record = @{sshSeconds=$elapsed;probe=$probe;shutdown=$false}
+    $report.boots += $record
+    SaveJson $report "build-$id\$clone\$file"
+    if ($probe.installation -ne 'Server Core' -or $probe.edition -ne 'ServerStandard' -or
+        $probe.os -notlike '*Server 2025 Standard*' -or $probe.user -ne 'Administrator' -or
+        !$probe.dhcp -or !$probe.ip -or $probe.sshd -ne 'Running' -or $probe.firewall -ne 'True' -or
+        ($i -gt 0 -and ($probe.previousShutdown -ne 6006 -or $probe.boot -eq $report.boots[$i-1].probe.boot))) {
+        throw 'Guest validation failed'
+    }
+    foreach ($driver in 'viostor','netkvm') {
+        if (!($probe.devices | Where-Object { $_.Service -eq $driver -and $_.ConfigManagerErrorCode -eq 0 -and $_.PNPDeviceID -like 'PCI\VEN_1AF4*' })) {
+            throw "Missing healthy $driver device"
+        }
+    }
+}
+switch ($Action) {
+    boot { StartGuest }
+    test { . "$root\tests\regression.ps1" }
+    default {
+        $p = Running
+        if (!$p -or (Get-Content "$out\vm.json" -Raw | ConvertFrom-Json).run -ne $run) { throw 'No matching VM' }
+        switch ($Action) {
+            ssh { ssh.exe @sshArgs }
+            stop { StopGuest $p }
+            audit { Audit }
+            default { throw 'Unknown task' }
+        }
+    }
+}

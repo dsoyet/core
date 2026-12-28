@@ -1,0 +1,8 @@
+/dist/
+*.vhdx
+*.qcow2
+*.iso
+*.wim
+*.key
+*.pem
+unattend.xml

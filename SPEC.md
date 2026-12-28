@@ -1,0 +1,727 @@
+
+# core — Project Specification
+
+## 1. 项目定位
+
+core 是一个基于 Windows Server Core 2025 的声明式、最小化 Windows 操作系统镜像构建项目。
+
+通过 Windows 原生离线部署工具，从微软官方 install.wim 构建可直接启动的操作系统镜像，而不是通过传统 Windows Setup 安装操作系统。
+
+项目追求：
+
+- 操作系统最小化。
+- 系统配置源码化。
+- 构建过程自动化。
+- 系统镜像可重复生成。
+- 硬件能力最大化。
+- 尽可能减少传统桌面组件和不必要的系统依赖。
+- 探索基于现代底层图形 API 的自研 Windows 桌面环境。
+
+本项目与 buildroot 项目独立维护，允许复用其虚拟化基础设施、GPU 修复成果和验收经验。
+
+## 2. 工程原则
+
+### 2.1 Spec-as-Source
+
+- SPEC.md 为唯一权威设计规范。
+- 设计变更须经用户批准。
+- 实现细节由 Agent 自主决定。
+- 修复实现偏差不修改 SPEC.md。
+- 不提前实现后续阶段。
+- 不持久化非必要的过程性文档。
+
+### 2.2 最小化原则
+
+最小化以下内容：
+
+- 操作系统组件。
+- 后台服务。
+- 第三方依赖。
+- 构建工具。
+- 宿主机环境修改。
+- 系统运行权限。
+- 工程复杂度。
+
+优先使用 Windows 原生 API、CLI、结构化数据和自包含程序。
+
+除非实际需求必须使用，否则不引入大型框架。
+
+不以破坏系统稳定性、驱动兼容性和必要安全机制为代价追求体积缩减。
+
+### 2.3 自动化原则
+
+所有正常构建、启动和验收操作均应能够通过 Taskfile 执行。
+
+不得将人工操作 GUI 安装程序作为正常构建流程的一部分。
+
+构建过程需要管理员权限时，应明确说明权限需求，不得擅自修改宿主机安全配置。
+
+## 3. 基础环境
+
+### 3.1 宿主机
+
+使用现有 CS64 Windows 宿主机。
+
+优先复用已经安装的工具：
+
+- PowerShell
+- DISM
+- DiskPart
+- BCDBoot
+- reg.exe
+- QEMU
+- qemu-img
+- Task
+- Git
+- GitHub CLI
+- OpenSSH
+- Python / uv（仅在必要时）
+
+不默认安装 Windows ADK、WinPE、MDT、Packer 或其他大型部署工具。
+
+### 3.2 Windows 源镜像
+
+使用现有官方 ISO：
+
+E:/HD/ISO/en-us_windows_server_2025_updated_dec_2026_x64_dvd_fb0e1986.iso
+
+从 ISO 中读取 install.wim。
+
+通过 DISM 查询镜像内容及版本索引，不硬编码未经验证的 Index。
+
+默认选择：
+
+- Windows Server 2025 Standard
+- Server Core
+- x86_64
+- en-US
+
+不得安装 Desktop Experience。
+
+如果 ISO 不包含预期版本，停止并报告，不自行更换系统版本。
+
+### 3.3 VirtIO 驱动
+
+使用现有 ISO：
+
+E:/HD/ISO/virtio-win.iso
+
+仅选择实际需要的驱动，包括：
+
+- VirtIO Block
+- VirtIO Network
+
+后续按阶段引入 VirtIO GPU / Venera。
+
+不将整个 VirtIO 驱动集合无选择地安装到目标系统。
+
+### 3.4 虚拟化环境
+
+使用现有 QEMU + WHPX。
+
+M0、M1 默认使用 Scoop QEMU 11.2.0。保留 buildroot 的 WINQ-EMU 修复版作为 M2 独立后端，不作为 M0、M1 的自动回退。
+
+涉及的上游项目：
+
+- dsoyet/winq-emu-qemu
+- dsoyet/winq-emu-virglrenderer
+
+具体使用的 Git commit、二进制路径和 SHA-256 必须记录。
+
+不得覆盖宿主机现有 QEMU 或修改全局 PATH。
+
+不得使用 TCG 作为正常验收的回退方案。
+
+## 4. 镜像构建架构
+
+### 4.1 基本流程
+
+官方 install.wim
+    -> 创建动态 VHDX
+    -> GPT 分区
+    -> DISM 离线部署
+    -> 驱动注入
+    -> 系统组件定制
+    -> 离线注册表配置
+    -> 项目文件覆盖
+    -> 首次启动配置
+    -> BCDBoot
+    -> 卸载 VHDX
+    -> 转换 QCOW2
+    -> QEMU WHPX 验收
+
+禁止以启动 Windows Setup 并模拟人工安装作为默认实现。
+
+仅允许在宿主机挂载 ISO 读取源文件。
+
+### 4.2 磁盘格式
+
+构建阶段：
+
+- 使用动态分配 VHDX。
+- 使用 GPT 分区表。
+- EFI System Partition：FAT32，默认 260 MiB。
+- Microsoft Reserved Partition：16 MiB。
+- Windows 系统分区：NTFS。
+- 默认虚拟磁盘容量：64 GiB。
+- 实验阶段不单独创建 Recovery 分区。
+
+最终运行阶段：
+
+- 默认转换为 QCOW2。
+- 支持基于基础镜像创建差分磁盘。
+- 基础镜像不得被日常实验直接修改。
+
+### 4.3 UEFI
+
+使用 QEMU 提供的 x86_64 EDK2 固件：
+
+C:/ProgramData/Scoop/global/apps/qemu/current/share/edk2-x86_64-code.fd
+
+默认使用：
+
+- 只读 UEFI CODE。
+- 不要求持久化 VARS。
+- 不启用 Secure Boot。
+- 不引入 TPM。
+- 不依赖持久化 Windows Boot Manager NVRAM 启动项。
+
+通过 BCDBoot 生成目标 EFI 分区引导文件，并验证：
+
+EFI/BOOT/BOOTX64.EFI
+
+必须能够在不挂载 Windows 安装 ISO 的情况下完成首次启动。
+
+### 4.4 离线配置
+
+尽可能在镜像构建阶段完成：
+
+- DISM 驱动注入。
+- Windows Feature / Capability 管理。
+- 离线注册表修改。
+- 服务启动配置。
+- 环境变量。
+- 应用程序部署。
+- 系统配置文件部署。
+- 首次启动任务配置。
+- SSH 初始化配置。
+
+无法离线完成的配置，放入明确的首次启动流程。
+
+不得假设所有 Windows 配置均支持离线修改。
+
+首次启动流程必须可追踪、可诊断、尽可能幂等，并在成功后清理临时安装任务和敏感信息。
+
+### 4.5 宿主机安全约束
+
+所有分区、格式化、镜像部署和注册表操作必须明确指向项目新创建的目标 VHDX。
+
+每次执行具有破坏性的磁盘操作前：
+
+- 验证磁盘文件的绝对路径。
+- 验证磁盘与目标 VHDX 的关联。
+- 验证磁盘身份。
+- 拒绝操作物理磁盘。
+- 拒绝操作宿主机系统分区。
+- 拒绝操作其他虚拟机磁盘。
+
+不得修改宿主机 BCD。
+
+离线注册表 hive 必须使用独立临时名称加载，并在完成后卸载。
+
+发生异常时必须清理挂载状态，不得遗留被锁定的镜像。
+
+不得修改或使用之前 Windows 实验的 system.qcow2 和 2025.cfg 作为输出目标。
+
+## 5. 虚拟机默认配置
+
+- Machine: q35
+- Acceleration: whpx
+- Architecture: x86_64
+- CPU: 8 vCPU
+- Memory: 8 GiB
+- Disk: VirtIO Block
+- Network: VirtIO Network
+- IP configuration: DHCP
+- Display: 按构建阶段决定
+- USB: 默认关闭
+- Audio: 默认关闭
+- CD-ROM: 默认不创建
+- TPM: 不启用
+- Firmware: UEFI
+
+使用 -nodefaults，显式声明所需设备。
+
+CPU 默认使用 -cpu host，强制 -accel whpx。
+
+首次配置重启和正常系统重启均须在原 QEMU 进程内完成。移除跨进程重启变通逻辑。
+
+SSH 默认映射：
+
+127.0.0.1:2201 -> Guest:22
+
+如需要 RDP，使用：
+
+127.0.0.1:3391 -> Guest:3389
+
+所有管理端口仅监听宿主机回环地址。
+
+不得因测试方便将管理端口暴露到局域网或公网。
+
+## 6. 目标系统最小化约束
+
+默认不引入：
+
+- Desktop Experience
+- Windows Explorer 桌面 Shell
+- Application Compatibility Feature on Demand
+- Microsoft Edge 等浏览器
+- Windows Media Player
+- Media Foundation（非必要时）
+- IIS
+- Hyper-V
+- WSL
+- SMB Server（非必要时）
+- 第三方 GUI 框架
+- .NET Desktop Runtime（非必要时）
+- Node.js（非必要时）
+- Python（非必要时）
+- 完整开发工具链
+- Windows ADK
+
+保留维持系统稳定运行所需的：
+
+- NT Kernel
+- Windows 原生服务管理机制
+- Win32 基础能力
+- WDDM 图形驱动基础设施
+- 网络协议栈
+- PnP
+- 必要系统运行库
+- Windows Servicing 基础能力
+
+对 Windows 自带组件，优先依据实际 Feature、Capability、Package 和依赖关系判断是否可以移除。
+
+禁止通过随意删除 WinSxS、System32、DriverStore 文件等方式进行不受支持的系统精简。
+
+系统默认安全机制保持不变。后续如有特定精简需求，应单独验证并获得授权。
+
+## 7. 项目结构
+
+core/
+    SPEC.md
+    README.md
+    TODO.md
+    Taskfile.yml
+    .gitignore
+    config/
+    scripts/
+    overlay/
+    tests/
+    dist/
+
+具体目录及实现语言由 Agent 根据最小充分原则决定。
+
+不为目录结构本身增加无意义的文件。
+
+构建产物统一存放于 dist/。
+
+以下内容不得提交 Git：
+
+- Windows ISO / WIM
+- VHDX / QCOW2
+- 第三方驱动二进制
+- QEMU 二进制
+- 下载缓存
+- 临时构建文件
+- 私钥
+- 密码
+- Token
+- 包含秘密信息的无人值守配置
+- 大型测试日志
+
+Git 中仅提交项目源码、配置、补丁、测试及必要文档。
+
+## 8. 自动化接口
+
+提供以下 Taskfile 入口：
+
+task doctor
+    检查现有宿主机环境、工具版本和依赖。
+
+task build
+    离线生成当前阶段的系统镜像。
+
+task boot
+    使用 WHPX 启动指定镜像。
+
+task stop
+    正常关闭项目虚拟机。
+
+task ssh
+    使用 SSH 密钥登录当前虚拟机。
+
+task test
+    执行当前阶段的自动化验收。
+
+task audit
+    生成目标系统组件和运行状态审计。
+
+task clone
+    基于只读基础镜像创建实验差分磁盘。
+
+task clean
+    清理本项目临时构建产物。
+
+具体参数和命名允许根据实际实现调整，但保持接口简洁、一致。
+
+所有任务失败时返回非零退出码。
+
+不得通过 task clean 删除原始 ISO、驱动源文件、用户数据或其他项目镜像。
+
+## 9. M0 — 离线镜像构建
+
+### 9.1 目标
+
+在宿主机通过 install.wim 直接构建可启动的 Server Core 2025 QCOW2 镜像。
+
+不使用 Windows Setup 进行完整安装，不挂载安装 ISO 启动客体。
+
+### 9.2 实现要求
+
+- 检查 Windows ISO 和 WIM 内容。
+- 选择 Server Core 镜像。
+- 创建独立动态 VHDX。
+- 初始化 GPT 分区。
+- 离线部署 Windows。
+- 注入 VirtIO Block 和 Network 驱动。
+- 生成 UEFI 引导。
+- 配置无人值守首次启动。
+- 初始化本地 Administrator 账户。
+- 使用现有 SSH 公钥初始化远程管理。
+- 安装并启用 OpenSSH Server。
+- 设置必要的防火墙规则。
+- 转换为 QCOW2。
+- 使用标准 VGA 和 WHPX 启动。
+- 完成 SSH 登录。
+- 完成正常关机。
+
+Administrator 初始密码在宿主机本地随机生成，不得输出到日志或提交 Git。
+
+优先使用 SSH 密钥认证。
+
+OpenSSH 优先离线安装。若缺少匹配的组件源，允许在客体首次启动后通过受支持的方式安装，并记录额外下载依赖。
+
+### 9.3 验收条件
+
+- 整个镜像构建过程在宿主机执行。
+- 客体不需要 Windows 安装 ISO。
+- 正常进入 Server Core。
+- 确认未安装 Desktop Experience。
+- 确认 VirtIO 磁盘和网络驱动正常。
+- SSH 密钥登录成功。
+- 宿主机与客体身份可明确区分。
+- WHPX 加速生效。
+- 正常关机并再次冷启动。
+- 连续两次冷启动通过 SSH 验收。
+- 首次配置原地重启后，通过 SSH 连续正常重启五次。核对 QEMU PID 和创建时间不变、客体启动时间更新，逐次验证 SSH、VirtIO 磁盘与网络。
+- 可以由 Taskfile 从原始 ISO 重新构建。
+- 不修改现有 Windows 虚拟机及物理磁盘。
+
+### 9.4 测量指标
+
+记录：
+
+- 构建总耗时。
+- DISM 部署耗时。
+- VHDX 转换耗时。
+- 首次启动耗时。
+- 冷启动至 SSH 可用耗时。
+- QCOW2 实际文件大小。
+- Windows 分区实际使用空间。
+- 空闲及已用内存。
+- 空闲 CPU 占用。
+- 已安装 Feature、Capability 和驱动数量。
+- 运行中的服务及进程数量。
+
+M0 建立未主动精简的 Server Core 基线。
+
+## 10. M1 — 最小系统与 Nushell
+
+### 10.1 目标
+
+在 M0 基础上构建适合后续原生应用开发的最小化 Windows 系统。
+
+### 10.2 实现要求
+
+- 审计已安装系统组件。
+- 审计自动启动服务。
+- 审计计划任务及后台进程。
+- 依据实际依赖关系移除可安全移除的非必要组件。
+- 引入 Nushell。
+- 配置 UTF-8。
+- 配置 Nushell 作为日常交互 Shell。
+- 保留 PowerShell 供 Windows 原生管理和维护使用。
+- 允许通过 SSH 直接进入 Nushell。
+- 将全部系统精简操作纳入构建配置。
+
+不得完全移除 cmd.exe 或 PowerShell 等仍被系统维护流程依赖的组件。
+
+### 10.3 验收条件
+
+- M0 全部回归通过。
+- Nushell 交互及脚本运行正常。
+- UTF-8 文件读写正常。
+- 结构化数据和流程控制正常。
+- Windows 服务管理、网络和文件系统正常。
+- DISM 组件维护功能正常。
+- VirtIO 驱动和 PnP 正常。
+- 报告 M0 到 M1 的组件及资源占用差异。
+
+不得为达到预设体积目标而破坏功能。
+
+## 11. M2 — Windows 虚拟 GPU
+
+### 11.1 背景
+
+此前 buildroot M2.3 已取得以下成果：
+
+- WINQ-EMU Venus Vulkan 硬件加速可用。
+- Linux 默认 DMA-BUF 呈现已经修复。
+- Windows Venera 原始 QEMU 死锁已经解除。
+- Windows D3D11、D3D12、Vulkan 实际绘制和读回曾通过。
+- Windows Desktop Experience 桌面仍然黑屏。
+- WINQ-EMU 的 WHPX 重启异常留待 M2。届时评估将图形补丁移植至 QEMU 11.2.0，并回归已有 Linux 和 Windows GPU 功能。
+
+本阶段验证 Server Core 是否能够消除或简化 Windows 图形呈现问题。
+
+不能预先假定 DWM 已移除，也不能预先假定黑屏由 DWM 或 Explorer 导致。
+
+### 11.2 M2.1 — 驱动及离屏渲染
+
+使用独立差分磁盘测试 Venera。
+
+优先复用经过验证的 WINQ-EMU 修复版。
+
+确认：
+
+- Venera 驱动能在 Server Core 安装和加载。
+- PnP 设备状态正常。
+- 枚举宿主机可用 GPU。
+- Vulkan 物理设备枚举。
+- NVIDIA RTX 4080 Laptop GPU 实际硬件渲染。
+- Intel GPU 渲染（设备可用时）。
+- Direct3D 11 实际着色器绘制。
+- Direct3D 12 实际着色器绘制。
+- Vulkan 实际着色器绘制。
+- 渲染目标像素读回正确。
+- 宿主机 GPU 引擎活动与客体测试对应。
+
+禁止采用 WARP、SwiftShader 等软件渲染结果作为硬件加速通过依据。
+
+### 11.3 M2.2 — 实际窗口呈现
+
+开发最小原生图形验收程序。
+
+优先使用：
+
+- Rust
+- windows-rs
+- winit
+- wgpu
+
+必要时直接使用 D3D11、D3D12、DXGI 和 Vulkan API，以隔离框架自身的影响。
+
+分别测试：
+
+- 普通 Win32 窗口。
+- D3D11 Swap Chain。
+- D3D12 Swap Chain。
+- Vulkan Win32 WSI。
+- wgpu DX12 Backend。
+- wgpu Vulkan Backend。
+- 无边框全屏。
+- 驱动支持的独立翻转呈现路径。
+
+检查：
+
+- DWM 是否存在及运行状态。
+- 实际使用的窗口合成和呈现路径。
+- 客体渲染结果。
+- 客体窗口像素。
+- QEMU scanout。
+- 宿主机 SDL 窗口实际像素。
+- 连续画面更新。
+- 窗口调整尺寸。
+- 窗口关闭及重新创建。
+- GPU 资源清理。
+- 冷启动、关机及连续重启。
+
+仅 Present 返回成功不视为实际呈现成功。
+
+必须通过宿主机可见画面的动态像素变化证明呈现正常。
+
+### 11.4 M2.3 — 故障修复
+
+如果 Server Core 仍出现黑屏：
+
+- 分离应用渲染、共享资源、WDDM、scanout 和宿主显示环节。
+- 定位实际黑帧首次出现的层级。
+- 检查共享显存导入和导出。
+- 检查 Vulkan 内存类型、资源布局、同步机制、fence 和队列状态。
+- 检查 Venera 显示驱动与 WINQ-EMU 的协议交互。
+- 区分 GPU 呈现异常与 WHPX CPU 执行异常。
+- 记录可重复的最小故障案例。
+
+需要修改上游时：
+
+- 使用对应 GitHub fork。
+- 固定依赖提交。
+- 将独立修复整理为独立 commit。
+- 保留构建与回归入口。
+- 不混合无关修改。
+- 不直接覆盖已经验证的上游二进制。
+
+不得为了消除黑屏而默认启用软件渲染或安装完整 Desktop Experience。
+
+## 12. M3 — 最小原生桌面 Shell
+
+### 12.1 前置条件
+
+M2 的实际硬件加速窗口呈现必须通过验收。
+
+否则暂停 M3，并继续解决底层图形问题。
+
+### 12.2 技术栈
+
+优先使用：
+
+- Rust
+- windows-rs
+- winit
+- wgpu
+- Direct3D 12
+- Vulkan（可选）
+- Windows 原生窗口管理 API
+
+不默认引入：
+
+- Electron
+- WebView2
+- Qt
+- GTK
+- WPF
+- WinUI 3
+- Tauri
+
+### 12.3 目标
+
+开发一个适用于 Server Core 的最小桌面 Shell。
+
+它替代传统 Explorer 桌面体验，但不预设能够替代 Windows 底层窗口合成机制或 WDDM。
+
+第一阶段仅实现：
+
+- GPU 加速桌面窗口。
+- 应用启动器。
+- 进程及窗口列表。
+- 全局快捷键。
+- 窗口焦点控制。
+- 窗口尺寸与位置控制。
+- Terminal 启动。
+- 系统关机与重启。
+
+后续探索：
+
+- 类似 Niri 的滚动式窗口布局。
+- GPU 原生 Terminal。
+- GPU 原生文件管理器。
+- 原生文件选择器。
+- 自定义快捷键系统。
+- 无传统 Explorer 的日常应用环境。
+
+具体交互和界面设计在启动 M3 前另行确定。
+
+## 13. M4 — 日常应用兼容性
+
+在 M3 稳定运行后，探索：
+
+- 原生 Rust GUI 程序。
+- Zed 或其他编辑器。
+- Chromium 类浏览器。
+- GPU 加速 Terminal。
+- 文件管理器。
+- 中文输入法。
+- 高性能媒体应用。
+
+各应用单独验证其在 Server Core 上所需的运行时组件。
+
+遵循按需增加依赖原则。
+
+不得为简单应用兼容问题直接恢复完整 Windows Desktop Experience。
+
+如目标应用确实依赖缺失系统组件，应先记录最小必要依赖，再决定是否引入。
+
+## 14. 可重复构建要求
+
+项目必须记录：
+
+- Windows ISO SHA-256。
+- WIM 镜像版本及索引。
+- VirtIO 驱动版本及 SHA-256。
+- Windows Feature / Capability 定制配置。
+- 构建脚本版本。
+- QEMU 与 WINQ-EMU 版本。
+- 上游源码提交。
+- Venera 驱动版本。
+- 第三方应用版本。
+
+可重复构建指使用相同输入和配置能够得到功能及组件状态一致的系统。
+
+不要求首次启动后的 Windows 磁盘达到逐字节完全相同，因为 SID、设备状态、注册表时间戳等可能自然变化。
+
+允许通过缓存提高构建性能，但不得依赖不可重建的手工系统修改。
+
+## 15. 验收报告
+
+每个阶段结束时生成必要的机器可读报告，存放于 dist/。
+
+内容包括：
+
+- 实际构建配置。
+- 构建耗时。
+- 系统资源占用。
+- 驱动与组件清单。
+- 自动化测试结果。
+- 失败项。
+- 尚未验证的功能。
+- 已知限制。
+- 与上一阶段的变化。
+
+不得将部分成功描述为完整通过。
+
+未通过的工程问题记录在 TODO.md。
+
+完成当前阶段后停止，不提前实现下一阶段。
+
+## 16. Git 管理
+
+项目仓库名称为 core。
+
+提交前必须：
+
+- 检查 Git 工作区。
+- 检查 .gitignore。
+- 确认不存在密码、私钥和 Token。
+- 确认没有 Windows 镜像及第三方大型二进制。
+- 执行当前阶段的验收。
+- 整理 README 中的实际使用方法。
+- 保持提交内容与当前阶段对应。
+
+用户明确要求提交时再执行 Git commit 和 push。
+
+## 17. 当前开发任务
+
+完成更新后的 M0 回归并提交、推送稳定基线，再按第 10 节实施 M1。M1 精简操作纳入可重复的离线构建，保留必要管理、组件维护、驱动和 Win32 图形基础。对比两阶段的磁盘、内存、空闲 CPU、启动速度、进程数与服务数。
+
+M1 完成后停止，不提前实施 M2。

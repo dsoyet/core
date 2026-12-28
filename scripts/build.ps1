@@ -1,0 +1,173 @@
+. "$PSScriptRoot/common.ps1"
+if (!$admin) { throw 'Run task build from elevated PowerShell' }
+if (Test-Path "$out\vm.json") {
+    $vm = Get-Content "$out\vm.json" -Raw | ConvertFrom-Json
+    $active = Get-Process -Id $vm.pid -ErrorAction Ignore
+    if ($active -and $active.StartTime.Ticks -eq $vm.ticks) { throw 'Stop the current VM before rebuilding' }
+}
+$timer = [Diagnostics.Stopwatch]::StartNew()
+$key = PublicKey
+$id = [guid]::NewGuid().ToString('N')
+$work = "$out\build-$id"
+New-Item -ItemType Directory $work | Out-Null
+icacls.exe $work /inheritance:r /grant:r "*$([Security.Principal.WindowsIdentity]::GetCurrent().User.Value):(OI)(CI)F" '*S-1-5-18:(OI)(CI)F'
+$vhd = "$work\disk.vhdx"
+$base = "$work\base.qcow2"
+$mounted = [Collections.Generic.Stack[string]]::new()
+$report = @{
+    id = $id
+    tools = Toolchain
+    customFeatures = @()
+    sources = Get-FileHash scripts/*.ps1,overlay/*,Taskfile.yml | Select-Object Path,Hash
+}
+function Media($path) {
+    if (!(Get-DiskImage -ImagePath $path).Attached) {
+        Mount-DiskImage -ImagePath $path -Access ReadOnly | Out-Null
+        $mounted.Push($path)
+    }
+    $letter = (Get-DiskImage -ImagePath $path | Get-Volume).DriveLetter
+    if (!$letter) { throw "No volume for $path" }
+    "$letter"+':'
+}
+function Target {
+    CheckDirectory $out
+    CheckDirectory $work
+    $file = Get-Item -LiteralPath $vhd
+    if ($file.FullName -ne "$root\dist\build-$id\disk.vhdx" -or $file.LinkType) { throw 'Unsafe image path' }
+    $image = Get-DiskImage -ImagePath $vhd
+    if (!$image.Attached -or $image.ImagePath -ne $vhd -or $image.Size -ne 64GB -or
+        $image.DevicePath -notmatch '^\\\\\.\\PhysicalDrive(\d+)$') { throw 'Unexpected VHDX association' }
+    $disk = Get-Disk -Number ([int]$Matches[1])
+    if ($disk.BusType -ne 'File Backed Virtual' -or $disk.IsBoot -or $disk.IsSystem -or
+        $disk.Size -ne 64GB -or !$disk.Path -or ($identity -and $disk.Path -ne $identity) -or
+        ($guid -and $disk.Guid -ne $guid)) { throw 'Disk identity mismatch' }
+    $disk
+}
+function Verify($part) {
+    $d = Target
+    $p = Get-Partition -DriveLetter $part.DriveLetter
+    if ($p.DiskNumber -ne $d.Number -or !$part.Guid -or $p.Guid -ne $part.Guid -or
+        $p.IsBoot -or $p.IsSystem -or $p.DriveLetter -eq $env:SystemDrive[0]) { throw 'Partition mismatch' }
+}
+function OfflineReg {
+    Verify $os
+    $hive = "HKLM\Core$id"
+    reg.exe load $hive "$win\Windows\System32\config\SYSTEM"
+    try {
+        Verify $os
+        reg.exe add "$hive\ControlSet001\Services\sshd" /v Start /t REG_DWORD /d 2 /f
+    } finally { reg.exe unload $hive }
+}
+try {
+    $wim = "$(Media $windows)\sources\install.wim"
+    $drivers = Media $virtio
+    $images = Get-WindowsImage -ImagePath $wim
+    $images | Format-Table ImageIndex,ImageName,ImageDescription
+    $match = @($images | Where-Object ImageName -eq 'Windows Server 2025 Standard')
+    if ($match.Count -ne 1) { throw 'Expected one Standard image' }
+    $info = Get-WindowsImage -ImagePath $wim -Index $match[0].ImageIndex
+    $report.wim = $info | Select-Object ImageIndex,ImageName,Version,Architecture,InstallationType,EditionId,Languages
+    $report.wim | Format-List
+    if ($info.InstallationType -ne 'Server Core' -or $info.EditionId -ne 'ServerStandard' -or
+        $info.Architecture -notin '9','x64','amd64' -or $info.Languages -notcontains 'en-US') { throw 'Wrong WIM metadata' }
+    $report.media = Get-FileHash $windows,$virtio | Select-Object Path,Hash
+    $infs = foreach ($driver in 'viostor','NetKVM') {
+        Get-Item "$drivers\$driver\2k25\amd64\$driver.inf"
+    }
+    $report.drivers = foreach ($inf in $infs) {
+        @{
+            name = $inf.Name
+            version = (Select-String -Path $inf.FullName -Pattern '^\s*DriverVer\s*=').Line
+            files = Get-FileHash "$($inf.DirectoryName)\*" | Select-Object Path,Hash
+        }
+    }
+    if (Test-Path $vhd) { throw 'VHDX already exists' }
+    'create vdisk file="' + $vhd + '" maximum=65536 type=expandable' | Set-Content "$work\create.txt" -Encoding ascii
+    diskpart.exe /s "$work\create.txt"
+    Mount-DiskImage -ImagePath $vhd -NoDriveLetter | Out-Null
+    $mounted.Push($vhd)
+    $identity = (Target).Path
+    if ((Target).PartitionStyle -ne 'RAW') { throw 'Expected blank disk' }
+    Target | Initialize-Disk -PartitionStyle GPT
+    $guid = (Target).Guid
+    if (!$guid) { throw 'Missing disk GUID' }
+    $initial = @(Target | Get-Partition)
+    if ($initial.Count) {
+        if ($initial.Count -ne 1 -or $initial[0].Type -ne 'Reserved' -or $initial[0].IsBoot -or $initial[0].IsSystem) { throw 'Unexpected initial partitions' }
+        $null = Target
+        Remove-Partition -InputObject $initial[0] -Confirm:$false
+    }
+    $letters = @(90..68 | ForEach-Object { [char]$_ } | Where-Object { !([IO.DriveInfo]::GetDrives().Name -contains "$($_):\") })
+    $efi = Target | New-Partition -Size 260MB -GptType '{c12a7328-f81f-11d2-ba4b-00a0c93ec93b}'
+    $reserved = @(Target | Get-Partition | Where-Object Type -eq Reserved)
+    if (!$reserved.Count) {
+        $reserved = @(Target | New-Partition -Size 16MB -GptType '{e3c9e316-0b5c-4db8-817d-f92df00215ae}')
+    }
+    if ($reserved.Count -ne 1 -or $reserved[0].Size -ne 16MB) { throw 'Unexpected MSR' }
+    $os = Target | New-Partition -UseMaximumSize
+    foreach ($p in $efi,$os) {
+        $null = Target
+        $letter = if ($p.Guid -eq $efi.Guid) { $letters[0] } else { $letters[1] }
+        Add-PartitionAccessPath -InputObject $p -AccessPath "$letter`:\"
+    }
+    $efi = Get-Partition -DiskNumber (Target).Number -PartitionNumber $efi.PartitionNumber
+    $os = Get-Partition -DiskNumber (Target).Number -PartitionNumber $os.PartitionNumber
+    foreach ($p in $efi,$os) {
+        Verify $p
+        $fs = if ($p.Guid -eq $efi.Guid) { 'FAT32' } else { 'NTFS' }
+        Format-Volume -Partition $p -FileSystem $fs -Confirm:$false | Out-Null
+    }
+    $win = "$($os.DriveLetter):"
+    $esp = "$($efi.DriveLetter):"
+    Verify $os
+    $start = $timer.Elapsed.TotalSeconds
+    dism.exe /English /Apply-Image /ImageFile:$wim /Index:$($info.ImageIndex) /ApplyDir:$win\ /LogPath:$work\dism.log
+    $report.applySeconds = $timer.Elapsed.TotalSeconds - $start
+    foreach ($inf in $infs) {
+        Verify $os
+        dism.exe /English /Image:$win\ /Add-Driver /Driver:$($inf.FullName) /LogPath:$work\dism.log
+    }
+    Verify $os
+    $cap = 'OpenSSH.Server~~~~0.0.1.0'
+    $status = dism.exe /English /Image:$win\ /Get-CapabilityInfo /CapabilityName:$cap /LogPath:$work\dism.log
+    $status | Write-Host
+    if (!($status -match '^State\s*:\s*Installed\s*$')) {
+        Verify $os
+        dism.exe /English /Image:$win\ /Add-Capability /CapabilityName:$cap /LimitAccess /LogPath:$work\dism.log
+    }
+    if (!(Test-Path "$win\Windows\System32\OpenSSH\sshd.exe")) { throw 'Missing OpenSSH server' }
+    $report.ssh = $cap
+    OfflineReg
+    Verify $os
+    $sshDir = "$win\ProgramData\ssh"
+    New-Item -ItemType Directory -Force $sshDir,"$win\Core","$win\Windows\Panther" | Out-Null
+    Copy-Item overlay/init.ps1 "$win\Core"
+    Copy-Item overlay/sshd_config $sshDir
+    Set-Content "$sshDir\administrators_authorized_keys" $key -Encoding ascii
+    $password = 'Aa9!' + [Convert]::ToBase64String([Security.Cryptography.RandomNumberGenerator]::GetBytes(32))
+    (Get-Content overlay/answer.xml -Raw).Replace('__PASSWORD__',$password) |
+        Set-Content "$win\Windows\Panther\unattend.xml"
+    Clear-Variable password
+    Verify $os
+    Verify $efi
+    bcdboot.exe "$win\Windows" /s $esp /f UEFI
+    if (!(Test-Path "$esp\EFI\BOOT\BOOTX64.EFI")) { throw 'Missing fallback loader' }
+    Verify $os
+    Dismount-DiskImage -ImagePath $vhd | Out-Null
+    $null = $mounted.Pop()
+    $start = $timer.Elapsed.TotalSeconds
+    & $img convert -f vhdx -O qcow2 $vhd $base
+    $report.convertSeconds = $timer.Elapsed.TotalSeconds - $start
+    (Get-Item $base).IsReadOnly = $true
+    $report.image = & $img info --output=json $base | ConvertFrom-Json
+    $report.bytes = (Get-Item $base).Length
+    $report.buildSeconds = $timer.Elapsed.TotalSeconds
+    SaveJson $report "build-$id\build"
+    Set-Content "$out\current" $id
+} finally {
+    while ($mounted.Count) {
+        try { Dismount-DiskImage -ImagePath $mounted.Pop() | Out-Null }
+        catch { Write-Error $_ -ErrorAction Continue; $cleanupFailed = $true }
+    }
+    if ($cleanupFailed) { throw 'Unmount failed' }
+}

@@ -1,0 +1,1 @@
+- [ ] M2 定位 WINQ-EMU 11.0.0 在 CS64 上重启出现的 WHPX Unexpected VP exit code 4，评估向 QEMU 11.2.0 移植图形补丁并验证已有 Linux 和 Windows GPU 功能。
