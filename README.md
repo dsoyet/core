@@ -108,3 +108,51 @@ CS64，M1 构建 311062a72a0c41b4bc2f96d84a6cc89a。两版均完成首次初始�
 Linux 在 `dist/m20/linux-g_l_hu1q` 通过三组验收。VirGL 和 Venus 对应 RTX 4080 Laptop 宿主 3D 活动。Intel 和 NVIDIA 分别绘制并读回中心 ff0000ff、角落 ffff0000。并发 EGL/Vulkan、默认 DMA-BUF、Niri 滚动换列、窗口关闭重建均通过。10 帧检测到 5 次方向变化，重建后像素正确。379 个 fence 请求与响应 ID 全部匹配，在途归零，记录 52 次资源取消引用、40 条 blob 取消映射事件和 9 次上下文销毁。Zed 选择 NVIDIA Venus Vulkan，原生 Wayland 首帧、编辑、保存和重新打开通过。另一次启动 `linux-skm3f5qs` 在 /sbin/init 后等待登录超时，原因未定，相同程序和参数的新实例通过。
 
 Venera 实验盘 `dist/m20/venera-c863fc43aa7841afa68f78c1dea6c181` 保留 test.json、setup.log 和 QEMU 日志。PID 26184 内两次重启，SSH 恢复，末次探针后 hostname 返回 CORE-M1，无卡死。VioGpu3D 加载，PnP 错误码 0。应用本地 Vulkan loader 1.4.370.0，vkEnumeratePhysicalDevices 返回 -3。D3D11 和 D3D12 识别到 1af4:1050，创建设备均返回 0x887A0004。离屏绘制与读回未执行，未判断 WDDM 呈现或黑屏状态。
+
+## V0 — Validation OS 硬盘实验
+
+仅在 CS64 本机用于开发、驱动验证和兼容性研究。不要分发镜像。默认任务仍使用 M1。要求现有 M2.0 的官方和集成二进制、ucrt64 GCC/objdump、M1 的 Nu ZIP 和唯一的 SSH agent 密钥。使用 PowerShell 7，按顺序执行。
+
+```powershell
+task v0:build
+task v0:test
+task v0:winq
+task v0:control CONTROL=M0
+task v0:control CONTROL=M1
+task v0:compare
+```
+
+- 构建经 RunAs 使用隔离目录。目录编号见 `dist/v0/current`。ISO SHA-256 固定在 `config/validation-os/profile.json`，来自本机首检，未取得独立发布校验值。校验版本 10.0.26100.10068、AMD64、en-US。2026.11 根据所提供文件名和时间标识。索引 1 为 ValidationOS_Install，索引 2 为 ValidationOS_Boot，GenImage 的 USB 参数才选择后者。
+- `v0.pkg` 仅选择 Microsoft-WinVOS-Apps-Package。零 CAB 试验已能启动、联网和运行 nu.exe，但 Nu 报 config_dir_not_found，且缺少 chcp。单选 Apps 后两项恢复。GenImage 自动带入 WOW64 和 en-US 配套 CAB。未选择完整 apps.pkg、NetFx45、PowerShell、Graphics 或 InboxDrivers。未禁用服务或改分页策略。沿用 virtio-win 的 2k25/amd64 viostor 和 NetKVM。启动后两者绑定 PCI 1AF4:1001 和 1AF4:1000。
+- `task v0:boot` 启动当前差分盘，`task v0:ssh`、`task v0:audit`、`task v0:stop` 分别登录、审计和关机。另建日常盘用 `task v0:clone`，会切换 active，先完成验收和对照。V0 SSH 仅绑定 127.0.0.1:2202，测试 QMP 用 44203。对照盘位于 controls，使用 22203 和 44204。集成版使用独立 winq 子目录，与官方版串行，共用 2202。每盘首次连接独立信任公钥。
+- 客体内置 sshd 自动生成主机密钥，仅允许 Administrator 公钥。防火墙公共配置开启，默认阻止入站，仅添加来自 QEMU 网关 10.0.2.2 的 TCP 22 规则。观察到系统自行进入 Administrator 会话 1，Winlogon 以 SYSTEM 运行，未查询到 AutoAdminLogon 值。GenImage StartupCommand 使用 cmd /k 启动 start.cmd。SSH 会话 0 直接运行 Nu。验收基础功能通过后在差分盘写入 C:\Core\local-nu，后续本地进入 Nu，exit 返回 cmd。无 DWM 进程或 System32\dwm.exe。通过 SCM 查询服务，通过 shutdown.exe /r 或 /s 正常重启或关机。
+- 结果位于 `dist/v0/build-<编号>`。build.json 记录部署，catalog.json 列出 ISO 两个索引、238 个 CAB、35 个 PKG、直接包含关系、工具及按名称归类的标签。安全相关项包括 SecureStartup、Privacy、SmartCardSupport 和 LockMemoryPrivilege，未主动添加。子目录保存 test.json、audit.json、sample.json。官方通过后才执行集成版启动、SSH、PTY、单轮功能和独立密钥检查。
+- ISO 的 Image Builder CLI 提示缺少 .NET 宿主，正式 APIValidator 需要 WDK。未安装两者。apisurface.xml 合并 SDK 的 WinVOS_DDIs 和 Apps_DDIs，按模块和符号去重，未使用全功能合集。api.json 用 objdump 对照 Nu 的 391 个命名导入，385 个直接匹配。未匹配的是 ProcessPrng、SystemFunction036、CoCreateFreeThreadedMarshaler、CoTaskMemFree、NtCreateNamedPipeFile、NtCancelIoFileEx。这些差异不等于加载失败。SDK 列出 CreateFileW、CreateProcessW、CreateThread、WSAStartup、OpenSCManagerW 和 GetConsoleCP。运行证据包括 UTF-8 文件往返、结构化数据与循环、真实 PTY、HTTPS、服务枚举及原生进程快照。未验证所有 API 或任意应用。
+- 离线 DISM 加包、驱动注入与枚举成功。宿主 Get-WindowsPackage 曾报 0x80040154，改用 dism.exe。客体 TrustedInstaller 存在但采样时停止，未找到 wuauserv、WinDefend、dism.exe、pnputil.exe 或 powershell.exe。不能据此保证在线更新或安全维护能力。建议从受信任的新 ISO 重建。未验证连续长时间运行、运行时限、在线修补或图形栈。当前仅具备继续做驱动实验的启动和管理条件。
+
+### V0 实测对照
+
+2026-12-29，CS64。两次从原始 ISO 组装的构建 773e166e5695472cb7765e18014901ce 和 16874128edb34065a04162028dfd3dab 均通过官方回归及集成启动，构建耗时 106.38 和 105.64 秒，Nu 哈希及 6 个包一致。后一次官方差分盘 f56f77fdc658469fa1597d2b510ad9fa，PID 40780、进程创建时刻 639341162673247777 ticks 不变，QMP 观察到五次客体 RESET，Winlogon 启动时间逐次变化，随后两次冷启动 PID 31444、20140。文件、HKCU、Nu 配置标记和 ED25519 主机公钥哈希均保留。集成版 PID 31204 首次 SSH 9.41 秒，主机密钥独立，正常关机。日志有中断向量 0 警告。
+
+下表取后一次 V0 及两张 Server Core 基线的全新差分盘，详见 `dist/v0/comparison.json`。统一使用 M2.0 官方版、q35、WHPX host、8 vCPU、8 GiB、VirtIO 和标准 VGA。冷启动取两次平均，重启取五次平均，含 3 秒关机延时。第二次冷启动后传入相同原生探针，静置 30 秒，以 GetSystemTimes 取 5 秒区间，内存、服务和进程含探针开销。文件统计 C:\Windows 下的路径，跳过重解析点，硬链接按路径计数。不同 VM 的运行时段有重叠，单轮数据受宿主负载和 SSH 轮询影响。
+
+| 指标 | M0 | M1 | V0 |
+| --- | ---: | ---: | ---: |
+| 原始 WIM 整个文件 B | 7801615001 | 7801615001 | 252646168 |
+| 定制单索引 WIM B | — | — | 274222155 |
+| GenImage 秒 | — | — | 56.03 |
+| DISM 部署秒 | 74.70 | 61.19 | 6.84 |
+| 转换秒 | 5.10 | 4.50 | 2.13 |
+| 构建总秒 | 111.72 | 133.67 | 105.64 |
+| 首次 SSH 秒 | 91.30 | 107.79 | 9.65 |
+| 冷启动秒 | 9.43 | 9.47 | 4.26 |
+| 原地重启秒 | 11.90 | 12.07 | 10.71 |
+| 基础 QCOW2 分配 MiB | 7955.88 | 7842.13 | 858.88 |
+| 系统分区已用 GiB | 10.07 | 9.81 | 9.17 |
+| 可用内存 MiB | 7120.62 | 7175.09 | 7752.29 |
+| 空闲时 CPU % | 0.78 | 1.05 | 0.04 |
+| 文件 / DLL | 93630 / 16207 | 92474 / 15813 | 12091 / 2177 |
+| DISM 包 / 驱动包 | 79 / 367 | 61 / 367 | 6 / 152 |
+| 运行服务 / 进程 | 48 / 69 | 40 / 60 | 21 / 34 |
+
+Server Core 沿用原构建计时与验收盘在线 DISM 清单，V0 使用离线 DISM 清单。Server Core 直接部署，没有定制 WIM。原始 WIM 含多个索引。QCOW2 采用验收后 qemu-img info 复测的 actual-size，构建结束瞬间的分配值偏低。V0 分区含 8 GiB pagefile.sys 和 256 MiB swapfile.sys，未扣减。相对 M1，基础盘少 89.0%，分区占用少 6.5%，可用内存多 577.2 MiB，构建耗时少 21.0%。这些数据不证明长期稳定性。

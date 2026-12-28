@@ -1,5 +1,21 @@
-param([Parameter(Mandatory)][string]$Action, [switch]$Winq, [ValidateSet('base','winq')][string]$Backend)
+param([Parameter(Mandatory)][string]$Action, [switch]$Winq, [ValidateSet('base','winq')][string]$Backend,[switch]$V0,[ValidateSet("M0","M1")][string]$Control)
 . "$PSScriptRoot/common.ps1"
+if ($V0) {
+    if ($Winq -or $Action -eq "clean") { throw "Unsupported V0 option" }
+    $out += "\v0"
+    CheckDirectory $out
+    if ($Control) { $out += "\controls"; CheckDirectory $out }
+    if (!$Backend) { $Backend = "base" }
+    $qemu = "$root\dist\m20\$Backend\qemu-system-x86_64.exe"
+    $expected = if ($Backend -eq 'base') {
+        'CD9D629D0F7820190FB3F94F9EA3CC58C3EDCA15E8FA6995F1F151F9470C139F'
+    } else {
+        $renderer = Get-FileHash "$root\dist\m20\winq\libvirglrenderer-1.dll"
+        if ($renderer.Hash -ne 'D5C4C48FB4EAED34BE421C9E1237DE8F27C426284FA52F08E898E122286E8F88') { throw 'Renderer mismatch' }
+        'D0A1309376890E130261B7B8FE989D9C9B5BA4332A1280E90465634685FA9F98'
+    }
+    if ((Get-FileHash $qemu).Hash -ne $expected) { throw 'Expected accepted M2.0 binary' }
+}
 if ($Action -eq 'clean') {
     foreach ($dir in Get-ChildItem $out -Directory | Where-Object Name -match '^build-[a-f0-9]{32}$') {
         CheckDirectory $dir.FullName
@@ -12,13 +28,26 @@ if ($Action -eq 'clean') {
     }
     return
 }
-$id = Get-Content "$out\current"
+if ($Control) {
+    if (!$V0 -or $Action -notin "test","stop" -or $Backend -ne "base") { throw "Invalid control run" }
+    $id = if ($Control -eq "M0") { "cfea26dd4ce34c559620dfc6117135ce" } else { "311062a72a0c41b4bc2f96d84a6cc89a" }
+} else { $id = Get-Content "$out\current" }
 if ($id -notmatch '^[a-f0-9]{32}$') { throw 'Invalid build' }
 $build = "$out\build-$id"
 CheckDirectory $build
-$base = "$build\base.qcow2"
+$base = if ($Control) { "$root\dist\build-$id\base.qcow2" } else { "$build\base.qcow2" }
 if (!(Get-Item $base).IsReadOnly) { throw 'Expected read-only base' }
-if ($Backend) {
+if ($V0 -and $Backend -eq 'winq') {
+    $accepted = Get-Content "$build\active"
+    if ($accepted -notmatch '^[0-9a-f]{32}$') { throw 'Invalid official run' }
+    $prior = Get-Content "$build\$accepted\test.json" -Raw | ConvertFrom-Json
+    if (!$prior.passed -or $prior.stage -ne 'V0-base' -or $prior.build -ne $id) { throw 'Official acceptance required' }
+    $out += '\winq'
+    $build = "$out\build-$id"
+    CheckDirectory $out
+    CheckDirectory $build
+}
+if ($Backend -and !$V0) {
     if ($Action -notin 'test','stop' -or $Winq) { throw 'Invalid QEMU test action' }
     $out = "$out\m20\$Backend"
     $qemu = "$out\qemu-system-x86_64.exe"
@@ -49,8 +78,8 @@ $clone = Get-Content "$build\active"
 if ($clone -notmatch '^[a-f0-9]{32}$') { throw 'Invalid clone' }
 $run = "$build\$clone"
 CheckDirectory $run
-$sshPort = if ($Backend -eq 'base') { 22202 } else { 2201 }
-$qmpPort = if ($Backend -eq 'base') { 44202 } else { 44201 }
+$sshPort = if ($Control) { 22203 } elseif ($V0) { 2202 } elseif ($Backend -eq 'base') { 22202 } else { 2201 }
+$qmpPort = if ($Control) { 44204 } elseif ($V0) { 44203 } elseif ($Backend -eq 'base') { 44202 } else { 44201 }
 $sshArgs = @('-F','none','-p',"$sshPort",'-o','BatchMode=yes','-o','ConnectTimeout=3',
     '-o','StrictHostKeyChecking=accept-new','-o',"UserKnownHostsFile=$run\known_hosts",
     '-o','PreferredAuthentications=publickey','Administrator@127.0.0.1')
@@ -64,7 +93,7 @@ function StartGuest {
         '-drive','if=none,id=os,format=qcow2,file=run.qcow2','-device','virtio-blk-pci,drive=os',
         '-netdev',"user,id=net0,hostfwd=tcp:127.0.0.1:$sshPort-:22",'-device','virtio-net-pci,netdev=net0')
     if ($Action -eq 'test') { $params += '-qmp',"tcp:127.0.0.1:$qmpPort,server=on,wait=off" }
-    if ($Backend) { $params += '-L',"$out\share" }
+    if ($Backend) { $params += '-L',"$(Split-Path $qemu)\share" }
     if ((Get-Item "$run\run.qcow2").LinkType) { throw 'Unexpected disk link' }
     $disk = & $img info --output=json "$run\run.qcow2" | ConvertFrom-Json
     if ($disk.format -ne 'qcow2' -or $disk.'full-backing-filename' -ne $base) { throw 'Unexpected backing file' }
@@ -117,7 +146,8 @@ function ConfirmGuest($i,$p,$watch,$file) {
     } until ($ok)
     $elapsed = $watch.Elapsed.TotalSeconds
     Write-Host "Boot $i SSH ready after $elapsed s on $name"
-    if ($name -ne 'CORE-M1' -or $name -eq $env:COMPUTERNAME) { throw 'Wrong host' }
+    if ($V0 -and !$Control) { ConfirmValidation; return }
+    if ($name -ne $(if ($Control) { "CORE-$Control" } else { "CORE-M1" }) -or $name -eq $env:COMPUTERNAME) { throw 'Wrong host' }
     do {
         $probe = Remote probe
         if ($probe.imageState -eq 'IMAGE_STATE_COMPLETE') { break }
@@ -139,6 +169,7 @@ function ConfirmGuest($i,$p,$watch,$file) {
         }
     }
 }
+if ($V0) { . "$root\tests\validation.ps1" }
 switch ($Action) {
     boot { StartGuest }
     test { . "$root\tests\regression.ps1" }
@@ -148,7 +179,7 @@ switch ($Action) {
         switch ($Action) {
             ssh { ssh.exe @sshArgs }
             stop { StopGuest $p }
-            audit { Audit }
+            audit { if ($V0) { ValidationAudit } else { Audit } }
             default { throw 'Unknown task' }
         }
     }

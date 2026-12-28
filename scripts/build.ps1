@@ -1,4 +1,6 @@
+param([switch]$V0)
 . "$PSScriptRoot/common.ps1"
+if ($V0) { $out += "\v0"; CheckDirectory $out }
 if (!$admin) { throw 'Run task build from elevated PowerShell' }
 if (Test-Path "$out\vm.json") {
     $vm = Get-Content "$out\vm.json" -Raw | ConvertFrom-Json
@@ -9,7 +11,7 @@ $timer = [Diagnostics.Stopwatch]::StartNew()
 $key = PublicKey
 $profile = Get-Content config/m1.json -Raw | ConvertFrom-Json
 $nu = $profile.nushell
-$archive = "$out\nu-$($nu.version)-x86_64-pc-windows-msvc.zip"
+$archive = "$root\dist\nu-$($nu.version)-x86_64-pc-windows-msvc.zip"
 if (!(Test-Path $archive)) {
     $url = "https://github.com/nushell/nushell/releases/download/$($nu.version)/$(Split-Path $archive -Leaf)"
     curl.exe --fail --location --silent --show-error --retry 2 -o "$archive.part" $url
@@ -44,7 +46,7 @@ function Target {
     CheckDirectory $out
     CheckDirectory $work
     $file = Get-Item -LiteralPath $vhd
-    if ($file.FullName -ne "$root\dist\build-$id\disk.vhdx" -or $file.LinkType) { throw 'Unsafe image path' }
+    if ($file.FullName -ne "$out\build-$id\disk.vhdx" -or $file.LinkType) { throw 'Unsafe image path' }
     $image = Get-DiskImage -ImagePath $vhd
     if (!$image.Attached -or $image.ImagePath -ne $vhd -or $image.Size -ne 64GB -or
         $image.DevicePath -notmatch '^\\\\\.\\PhysicalDrive(\d+)$') { throw 'Unexpected VHDX association' }
@@ -98,17 +100,21 @@ function ServiceImage([string[]]$options) {
     if ($LASTEXITCODE -notin 0,3010) { throw "DISM $options failed: $LASTEXITCODE" }
 }
 try {
-    $wim = "$(Media $windows)\sources\install.wim"
-    $drivers = Media $virtio
-    $images = Get-WindowsImage -ImagePath $wim
-    $images | Format-Table ImageIndex,ImageName,ImageDescription
-    $match = @($images | Where-Object ImageName -eq 'Windows Server 2025 Standard')
-    if ($match.Count -ne 1) { throw 'Expected one Standard image' }
-    $info = Get-WindowsImage -ImagePath $wim -Index $match[0].ImageIndex
-    $report.wim = $info | Select-Object ImageIndex,ImageName,Version,Architecture,InstallationType,EditionId,Languages
-    $report.wim | Format-List
-    if ($info.InstallationType -ne 'Server Core' -or $info.EditionId -ne 'ServerStandard' -or
-        $info.Architecture -notin '9','x64','amd64' -or $info.Languages -notcontains 'en-US') { throw 'Wrong WIM metadata' }
+    if ($V0) {
+        . "$PSScriptRoot/validation.ps1"
+    } else {
+        $wim = "$(Media $windows)\sources\install.wim"
+        $drivers = Media $virtio
+        $images = Get-WindowsImage -ImagePath $wim
+        $images | Format-Table ImageIndex,ImageName,ImageDescription
+        $match = @($images | Where-Object ImageName -eq 'Windows Server 2025 Standard')
+        if ($match.Count -ne 1) { throw 'Expected one Standard image' }
+        $info = Get-WindowsImage -ImagePath $wim -Index $match[0].ImageIndex
+        $report.wim = $info | Select-Object ImageIndex,ImageName,Version,Architecture,InstallationType,EditionId,Languages
+        $report.wim | Format-List
+        if ($info.InstallationType -ne 'Server Core' -or $info.EditionId -ne 'ServerStandard' -or
+            $info.Architecture -notin '9','x64','amd64' -or $info.Languages -notcontains 'en-US') { throw 'Wrong WIM metadata' }
+    }
     $report.media = Get-FileHash $windows,$virtio | Select-Object Path,Hash
     $infs = foreach ($driver in 'viostor','NetKVM') {
         Get-Item "$drivers\$driver\2k25\amd64\$driver.inf"
@@ -167,20 +173,29 @@ try {
         dism.exe /English /Image:$win\ /Add-Driver /Driver:$($inf.FullName) /LogPath:$work\dism.log
     }
     Verify $os
-    $cap = 'OpenSSH.Server~~~~0.0.1.0'
-    $status = dism.exe /English /Image:$win\ /Get-CapabilityInfo /CapabilityName:$cap /LogPath:$work\dism.log
-    $status | Write-Host
-    if (!($status -match '^State\s*:\s*Installed\s*$')) {
+    if (!$V0) {
+        $cap = 'OpenSSH.Server~~~~0.0.1.0'
+        $status = dism.exe /English /Image:$win\ /Get-CapabilityInfo /CapabilityName:$cap /LogPath:$work\dism.log
+        $status | Write-Host
+        if (!($status -match '^State\s*:\s*Installed\s*$')) {
+            Verify $os
+            dism.exe /English /Image:$win\ /Add-Capability /CapabilityName:$cap /LimitAccess /LogPath:$work\dism.log
+        }
+        if (!(Test-Path "$win\Windows\System32\OpenSSH\sshd.exe")) { throw 'Missing OpenSSH server' }
+        $report.ssh = $cap
+        foreach ($feature in $profile.removeFeatures) {
+            ServiceImage @('/Disable-Feature',"/FeatureName:$feature",'/Remove')
+        }
+        foreach ($capability in $profile.removeCapabilities) {
+            ServiceImage @('/Remove-Capability',"/CapabilityName:$capability")
+        }
+    } else {
         Verify $os
-        dism.exe /English /Image:$win\ /Add-Capability /CapabilityName:$cap /LimitAccess /LogPath:$work\dism.log
-    }
-    if (!(Test-Path "$win\Windows\System32\OpenSSH\sshd.exe")) { throw 'Missing OpenSSH server' }
-    $report.ssh = $cap
-    foreach ($feature in $profile.removeFeatures) {
-        ServiceImage @('/Disable-Feature',"/FeatureName:$feature",'/Remove')
-    }
-    foreach ($capability in $profile.removeCapabilities) {
-        ServiceImage @('/Remove-Capability',"/CapabilityName:$capability")
+        $packages = dism.exe /English /Image:$win\ /Get-Packages /LogPath:$work\dism.log
+        $report.packages = @($packages -match "^Package Identity :" -replace "^Package Identity : ","")
+        $driverList = dism.exe /English /Image:$win\ /Get-Drivers /All /LogPath:$work\dism.log
+        $report.driverCount = @($driverList -match "^Published Name :").Count
+        if (!$report.packages.Count -or !$report.driverCount) { throw "Missing inventory" }
     }
     OfflineReg
     Verify $os
@@ -192,19 +207,29 @@ try {
     $nuConfig = "$win\Users\Default\AppData\Roaming\nushell"
     New-Item -ItemType Directory -Force $nuConfig | Out-Null
     Copy-Item overlay/config.nu $nuConfig
+    if ($V0) {
+        Copy-Item overlay/config.nu "$win\Core"
+        if (!(Test-Path "$win\Windows\System32\OpenSSH\sshd.exe")) { throw "Missing sshd" }
+        $report.ssh = "Inbox OpenSSH Server"
+    }
     tar.exe -xf $archive -C "$win\Core" nu.exe LICENSE
     $report.nuBinary = (Get-FileHash "$win\Core\nu.exe").Hash
-    Copy-Item config/m1.json "$win\Core"
-    Copy-Item overlay/init.ps1 "$win\Core"
+    if ($V0) { . "$PSScriptRoot/catalog.ps1" } else {
+        Copy-Item config/m1.json "$win\Core"
+        Copy-Item overlay/init.ps1 "$win\Core"
+    }
     Copy-Item overlay/sshd_config $sshDir
     Set-Content "$sshDir\administrators_authorized_keys" $key -Encoding ascii
-    $password = 'Aa9!' + [Convert]::ToBase64String([Security.Cryptography.RandomNumberGenerator]::GetBytes(32))
-    (Get-Content overlay/answer.xml -Raw).Replace('__PASSWORD__',$password) |
-        Set-Content "$win\Windows\Panther\unattend.xml"
-    Clear-Variable password
+    if (!$V0) {
+        $password = 'Aa9!' + [Convert]::ToBase64String([Security.Cryptography.RandomNumberGenerator]::GetBytes(32))
+        (Get-Content overlay/answer.xml -Raw).Replace('__PASSWORD__',$password) |
+            Set-Content "$win\Windows\Panther\unattend.xml"
+        Clear-Variable password
+    }
     Verify $os
     Verify $efi
     bcdboot.exe "$win\Windows" /s $esp /f UEFI
+    if ($V0) { $report.fallbackHash = (Get-FileHash "$esp\EFI\BOOT\BOOTX64.EFI").Hash }
     if (!(Test-Path "$esp\EFI\BOOT\BOOTX64.EFI")) { throw 'Missing fallback loader' }
     Verify $os
     Dismount-DiskImage -ImagePath $vhd | Out-Null
@@ -223,5 +248,6 @@ try {
         try { Dismount-DiskImage -ImagePath $mounted.Pop() | Out-Null }
         catch { Write-Error $_ -ErrorAction Continue; $cleanupFailed = $true }
     }
+    if ($V0 -and (Test-Path $vhd) -and !(Get-DiskImage -ImagePath $vhd).Attached) { Remove-Item -LiteralPath $vhd }
     if ($cleanupFailed) { throw 'Unmount failed' }
 }

@@ -18,3 +18,16 @@ tasks:
   qemu:build: pwsh -NoProfile -File scripts/qemu.ps1 {{.BACKEND | default "base"}}
   qemu:test-linux: uv run --no-project python tests/linux.py
   qemu:test-venera: pwsh -NoProfile -File tests/venera.ps1
+  v0:build: pwsh -NoProfile -File scripts/elevate.ps1 build -V0
+  v0:boot: pwsh -NoProfile -File scripts/vm.ps1 boot -V0
+  v0:stop: pwsh -NoProfile -File scripts/vm.ps1 stop -V0
+  v0:ssh:
+    interactive: true
+    cmds:
+      - pwsh -NoProfile -File scripts/vm.ps1 ssh -V0
+  v0:test: pwsh -NoProfile -File scripts/vm.ps1 test -V0
+  v0:audit: pwsh -NoProfile -File scripts/vm.ps1 audit -V0
+  v0:clone: pwsh -NoProfile -File scripts/vm.ps1 clone -V0
+  v0:control: pwsh -NoProfile -File scripts/vm.ps1 test -V0 -Control {{.CONTROL | default "M0"}}
+  v0:winq: pwsh -NoProfile -File scripts/vm.ps1 test -V0 -Backend winq
+  v0:compare: pwsh -NoProfile -File scripts/compare-v0.ps1
