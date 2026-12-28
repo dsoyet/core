@@ -8,8 +8,9 @@ export PIP_CACHE_DIR="$(cygpath -m dist/m20/pip)"
 cd "dist/m20/$1"
 src=../upstream
 flags="--disable-opengl --disable-virglrenderer --disable-sdl"
-if [ "$1" = winq ]; then
+if [ "$1" = winq ] || [ "$1" = display ]; then
     src=../port
+    if [ "$1" = display ]; then src=../scan; fi
     flags="--with-pkgversion=winq-11.2 --enable-opengl --enable-virglrenderer --enable-sdl"
 fi
 if [ ! -f build.ninja ]; then
