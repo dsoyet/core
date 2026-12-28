@@ -1,4 +1,4 @@
-param([Parameter(Mandatory)][ValidateSet('doctor','build')][string]$Task,[switch]$V0,[switch]$V1,[ValidateSet("v1","dx","theme","monitor","support","diagnostic")][string]$Preset="v1")
+param([Parameter(Mandatory)][ValidateSet('doctor','build')][string]$Task,[switch]$V0,[switch]$V1,[ValidateSet("v1","dx","theme","monitor","support","lsm","diagnostic")][string]$Preset="v1")
 . "$PSScriptRoot/common.ps1"
 $variant = if ($V1) { 'v1' } else { 'v0' }
 if ($V1) { $V0 = $true }
