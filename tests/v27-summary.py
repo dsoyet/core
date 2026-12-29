@@ -271,6 +271,7 @@ result = {
         for key in ("build", "clone", "backend", "passed", "failure")
     },
     "runtime": {Path(r["Path"]).name: r["Hash"] for r in report["runtime"]},
+    "enginePeaks": report.get("enginePeaks"),
     "guestSubmissions": {
         phase: guest(run / (phase + ".log")) for phase in sorted(phases)
     },

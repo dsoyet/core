@@ -38,7 +38,11 @@ $p = StartGuest
 Ready
 $client = [Net.Sockets.TcpClient]::new('127.0.0.1',$qmpPort)
 $client.ReceiveTimeout = 10000
+$engines = $null
 try {
+    if ($V2) {
+        $engines = Start-Job -FilePath "$PSScriptRoot/engines.ps1" -ArgumentList $p.Id,120
+    }
     $reader = [IO.StreamReader]::new($client.GetStream())
     $writer = [IO.StreamWriter]::new($client.GetStream())
     $writer.AutoFlush = $true
@@ -184,5 +188,14 @@ try {
     throw
 } finally {
     $client.Dispose()
+    if ($engines) {
+        Stop-Job $engines
+        $activity = @(Receive-Job $engines -ErrorAction Continue |
+            Where-Object engine -like "pid_$($p.Id)_*")
+        Remove-Job $engines
+        $probe.enginePeaks = @($activity | Group-Object engine | ForEach-Object {
+            @{engine=$_.Name; activeSamples=$_.Count; peakPercent=($_.Group.percent | Measure-Object -Maximum).Maximum}
+        })
+    }
     SaveJson $probe $path
 }
