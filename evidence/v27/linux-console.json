@@ -1,0 +1,46 @@
+{
+  "pid": 23340,
+  "hwnd": 46733208,
+  "args": [
+    "qemu-system-x86_64.exe",
+    "-accel",
+    "whpx,kernel-irqchip=off",
+    "-cpu",
+    "host",
+    "-m",
+    "256M",
+    "-serial",
+    "stdio",
+    "-display",
+    "win32-vulkan",
+    "-monitor",
+    "none",
+    "-nic",
+    "user,model=virtio-net-pci,restrict=on",
+    "-snapshot",
+    "-kernel",
+    "bzImage",
+    "-drive",
+    "file=rootfs.ext2,format=raw,if=virtio",
+    "-append",
+    "rootwait root=/dev/vda nomodeset console=tty0 console=ttyS0",
+    "-vga",
+    "std"
+  ],
+  "host": [
+    {
+      "hwnd": 46733208,
+      "file": "linux-boot.png",
+      "marker": "CORE-VGA-BOOT",
+      "sha256": "fb1879fba708e30f9315725209f2071cddca9217a7df978fa5a8a403a358b929"
+    },
+    {
+      "hwnd": 46733208,
+      "file": "linux-reboot.png",
+      "marker": "CORE-VGA-REBOOT",
+      "sha256": "f272f92c35d077a0de7adba45bad809920717618ac6741264a45a84401c14aae"
+    }
+  ],
+  "visualVerdict": "Both markers and Hello, Buildroot! verified on desktop captures",
+  "run": "linux-native-min-q053cztk"
+}
