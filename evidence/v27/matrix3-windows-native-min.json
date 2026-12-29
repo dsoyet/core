@@ -1,0 +1,502 @@
+{
+  "build": "1eb74a3c22804195af68087c25d4ba4b",
+  "clone": "fcab0d7ecca74be0aa094d65e4582a8e",
+  "backend": "native-min",
+  "passed": true,
+  "failure": null,
+  "runtime": {
+    "qemu-system-x86_64.exe": "63EEE61D88054A9C6FA2BC41CE72FE622A57F926F11D1BA31198FF78BC9D90A2",
+    "libvirglrenderer-1.dll": "075002D5E21FECFC672467E3440D43B245A85FAA033D1AB5F9EF2FB9B11E2B28"
+  },
+  "enginePeaks": [
+    {
+      "engine": "pid_10160_luid_0x00000000_0x000106ed_phys_0_eng_0_engtype_3d",
+      "activeSamples": 35,
+      "peakPercent": 12.457636975849223
+    },
+    {
+      "engine": "pid_10160_luid_0x00000000_0x000106ed_phys_0_eng_2_engtype_videodecode",
+      "activeSamples": 8,
+      "peakPercent": 0.019814555673026774
+    },
+    {
+      "engine": "pid_10160_luid_0x00000000_0x000106ed_phys_0_eng_3_engtype_copy",
+      "activeSamples": 10,
+      "peakPercent": 0.03196921361730603
+    },
+    {
+      "engine": "pid_10160_luid_0x00000000_0x000106ed_phys_0_eng_4_engtype_copy",
+      "activeSamples": 17,
+      "peakPercent": 0.28822225310752375
+    },
+    {
+      "engine": "pid_10160_luid_0x00000000_0x000106ed_phys_0_eng_7_engtype_videoencode",
+      "activeSamples": 8,
+      "peakPercent": 0.019505886715306255
+    }
+  ],
+  "guestSubmissions": {
+    "11": {
+      "count": 60,
+      "intervalUs": {
+        "median": 82921,
+        "p95": 113509
+      },
+      "rateHz": 11.502,
+      "firstReturnUs": 383873,
+      "presentUs": {
+        "median": 1334.5,
+        "p95": 3428
+      }
+    },
+    "11-full": {
+      "count": 60,
+      "intervalUs": {
+        "median": 83393,
+        "p95": 103014
+      },
+      "rateHz": 11.583,
+      "firstReturnUs": 463029,
+      "presentUs": {
+        "median": 1713.0,
+        "p95": 4526
+      }
+    },
+    "12": {
+      "count": 60,
+      "intervalUs": {
+        "median": 82412,
+        "p95": 113920
+      },
+      "rateHz": 11.197,
+      "firstReturnUs": 593882,
+      "presentUs": {
+        "median": 117.0,
+        "p95": 200
+      }
+    },
+    "12-full": {
+      "count": 60,
+      "intervalUs": {
+        "median": 82535,
+        "p95": 102217
+      },
+      "rateHz": 11.292,
+      "firstReturnUs": 549740,
+      "presentUs": {
+        "median": 118.0,
+        "p95": 215
+      }
+    },
+    "vk": {
+      "count": 50,
+      "intervalUs": {
+        "median": 121621,
+        "p95": 124613
+      },
+      "rateHz": 7.474,
+      "firstReturnUs": 596675,
+      "presentUs": {
+        "median": 79.0,
+        "p95": 159
+      }
+    },
+    "vk-full": {
+      "count": 25,
+      "intervalUs": {
+        "median": 122121.5,
+        "p95": 124573
+      },
+      "rateHz": 8.163,
+      "firstReturnUs": 573862,
+      "presentUs": {
+        "median": 70,
+        "p95": 161
+      }
+    }
+  },
+  "hostPixels": {
+    "vk": {
+      "samples": 16,
+      "dynamic": true,
+      "input": true,
+      "closed": true,
+      "resized": true,
+      "readback": true
+    },
+    "12-full": {
+      "samples": 13,
+      "dynamic": true,
+      "input": true,
+      "closed": true,
+      "resized": false,
+      "readback": true
+    },
+    "11": {
+      "samples": 9,
+      "dynamic": true,
+      "input": true,
+      "closed": true,
+      "resized": true,
+      "readback": true
+    },
+    "12": {
+      "samples": 13,
+      "dynamic": true,
+      "input": true,
+      "closed": true,
+      "resized": true,
+      "readback": true
+    },
+    "vk-full": {
+      "samples": 8,
+      "dynamic": true,
+      "input": true,
+      "closed": true,
+      "resized": false,
+      "readback": true
+    },
+    "11-full": {
+      "samples": 12,
+      "dynamic": true,
+      "input": true,
+      "closed": true,
+      "resized": false,
+      "readback": true
+    }
+  },
+  "hostTrace": {
+    "successBySource": {
+      "surface": {
+        "status": {
+          "0": 77
+        },
+        "count": 77,
+        "intervalUs": {
+          "median": 31259.0,
+          "p95": 33142
+        },
+        "rateHz": 1.631,
+        "prepareUs": {
+          "median": 53,
+          "p95": 70
+        },
+        "submitUs": {
+          "median": 38,
+          "p95": 59
+        },
+        "presentUs": {
+          "median": 33,
+          "p95": 95
+        },
+        "waitUs": {
+          "median": 530,
+          "p95": 715
+        }
+      },
+      "gl": {
+        "status": {
+          "-1000001004": 1,
+          "0": 4
+        },
+        "count": 4,
+        "intervalUs": {
+          "median": 35947,
+          "p95": 1649390
+        },
+        "rateHz": 1.772,
+        "prepareUs": {
+          "median": 1096.5,
+          "p95": 19561
+        },
+        "submitUs": {
+          "median": 32.0,
+          "p95": 38
+        },
+        "presentUs": {
+          "median": 31.5,
+          "p95": 36
+        },
+        "waitUs": {
+          "median": 120.0,
+          "p95": 280
+        }
+      },
+      "blob": {
+        "status": {
+          "0": 379
+        },
+        "count": 379,
+        "intervalUs": {
+          "median": 84123.5,
+          "p95": 332136
+        },
+        "rateHz": 9.079,
+        "prepareUs": {
+          "median": 47,
+          "p95": 60
+        },
+        "submitUs": {
+          "median": 26,
+          "p95": 38
+        },
+        "presentUs": {
+          "median": 100,
+          "p95": 251
+        },
+        "waitUs": {
+          "median": 259,
+          "p95": 1114
+        }
+      },
+      "redraw": {
+        "status": {
+          "0": 2
+        },
+        "count": 2,
+        "intervalUs": {
+          "median": 3763496,
+          "p95": 3763496
+        },
+        "rateHz": 0.266,
+        "prepareUs": {
+          "median": 25701.5,
+          "p95": 29038
+        },
+        "submitUs": {
+          "median": 33.0,
+          "p95": 34
+        },
+        "presentUs": {
+          "median": 80.5,
+          "p95": 81
+        },
+        "waitUs": {
+          "median": 470.0,
+          "p95": 872
+        }
+      }
+    },
+    "fences": null,
+    "bufferEvents": {
+      "retain": 3,
+      "release": 3,
+      "unmatchedStarts": 0,
+      "unmatchedEnds": 0
+    },
+    "wglEvents": {
+      "create": 3,
+      "delete": 3,
+      "unmatchedStarts": 0,
+      "unmatchedEnds": 0
+    },
+    "guestContextCommands": {
+      "create": 11,
+      "destroy": 9,
+      "unmatchedStarts": 2,
+      "unmatchedEnds": 0
+    },
+    "setScanoutBlobCommands": 379,
+    "flushCommands": 383
+  },
+  "meter": {
+    "pid": 10160,
+    "samples": 97,
+    "exitCode": 0,
+    "ageMs": [
+      31,
+      48024
+    ],
+    "workingSetBytes": [
+      2719744,
+      9426448384
+    ],
+    "privateBytes": [
+      1744896,
+      9447313408
+    ],
+    "modules": [
+      4,
+      134
+    ],
+    "cpuPercent": {
+      "samples": 96,
+      "mean": 92.564,
+      "peak": 425.0
+    },
+    "handleSamples": 96,
+    "handles": [
+      30,
+      1695
+    ],
+    "handleTypes": {
+      "ALPC Port": [
+        1,
+        17
+      ],
+      "Desktop": [
+        0,
+        1
+      ],
+      "Directory": [
+        1,
+        3
+      ],
+      "DxgkCompositionObject": [
+        0,
+        1
+      ],
+      "DxgkDisplayManagerObject": [
+        0,
+        1
+      ],
+      "DxgkSharedResource": [
+        0,
+        19
+      ],
+      "DxgkSharedSyncObject": [
+        0,
+        3
+      ],
+      "EtwRegistration": [
+        4,
+        221
+      ],
+      "Event": [
+        7,
+        438
+      ],
+      "File": [
+        7,
+        129
+      ],
+      "IRTimer": [
+        2,
+        24
+      ],
+      "IoCompletion": [
+        1,
+        32
+      ],
+      "Key": [
+        1,
+        678
+      ],
+      "Mutant": [
+        0,
+        17
+      ],
+      "SchedulerSharedData": [
+        1,
+        1
+      ],
+      "Section": [
+        0,
+        66
+      ],
+      "Semaphore": [
+        0,
+        155
+      ],
+      "Thread": [
+        0,
+        115
+      ],
+      "Timer": [
+        0,
+        103
+      ],
+      "TpWorkerFactory": [
+        1,
+        2
+      ],
+      "WaitCompletionPacket": [
+        4,
+        7
+      ],
+      "WindowStation": [
+        0,
+        2
+      ]
+    },
+    "windowSamples": 97,
+    "visible": [
+      0,
+      1
+    ],
+    "hwnds": [
+      "WINQ-Vulkan-0x0000000002431312"
+    ],
+    "clientSizes": [
+      "1056x576",
+      "1280x800",
+      "936x576"
+    ],
+    "moduleSamples": 97,
+    "sdlModules": [],
+    "gpu": {
+      "NVIDIA-0x00000000_0x000106ed": {
+        "samples": 94,
+        "local": {
+          "committedBytes": [
+            22597632,
+            233660416
+          ],
+          "usageBytes": [
+            22597632,
+            233660416
+          ],
+          "allocations": [
+            93,
+            737
+          ]
+        },
+        "nonlocal": {
+          "committedBytes": [
+            20013056,
+            512393216
+          ],
+          "usageBytes": [
+            20013056,
+            512393216
+          ],
+          "allocations": [
+            64,
+            391
+          ]
+        }
+      },
+      "Intel-0x00000000_0x00011d6f": {
+        "samples": 94,
+        "local": {
+          "committedBytes": [
+            0,
+            0
+          ],
+          "usageBytes": [
+            0,
+            0
+          ],
+          "allocations": [
+            0,
+            0
+          ]
+        },
+        "nonlocal": {
+          "committedBytes": [
+            0,
+            0
+          ],
+          "usageBytes": [
+            0,
+            0
+          ],
+          "allocations": [
+            0,
+            0
+          ]
+        }
+      }
+    }
+  }
+}

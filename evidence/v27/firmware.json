@@ -1,0 +1,133 @@
+{
+  "captureComplete": true,
+  "visualVerdict": "TianoCore splash and Boot Manager confirmed on desktop",
+  "physicalInputTested": false,
+  "qemuCommit": "5518254caca70b15617b1c6a66d7596408ddaa1b",
+  "firmwareSHA256": "3C50FF1F61152D1D859C091714B2EB491FCABA53AEFDB6449714DE12CC31DFAE",
+  "runtimeSHA256": "D994941ACFCE7A3AFC1FD3918639286688B8063F6E50D960409ADE3B757A0185",
+  "args": [
+    "-nodefaults",
+    "-S",
+    "-machine",
+    "q35,usb=off",
+    "-accel",
+    "whpx",
+    "-cpu",
+    "host",
+    "-smp",
+    "2",
+    "-m",
+    "1G",
+    "-vga",
+    "std",
+    "-display",
+    "win32-vulkan",
+    "-boot",
+    "menu=on,splash-time=12000",
+    "-drive",
+    "if=pflash,unit=0,format=raw,readonly=on,file=code.fd",
+    "-L",
+    ".\\dist\\v27\\native-min\\share",
+    "-qmp",
+    "stdio",
+    "-d",
+    "guest_errors",
+    "-trace",
+    "enable=win32_vk_*,file=scanout.trace"
+  ],
+  "hwnd": 15996582,
+  "host": [
+    {
+      "sha256": "CE3FC3E26D952C6F130FBE13A0E90653984CACC5BAD7EF9A133743F5C7337CA0",
+      "file": "boot.png",
+      "hwnd": 15996582,
+      "ms": 4303
+    },
+    {
+      "sha256": "C677CF2F407B63A570C85CA7BCC027FFE2F6D5A072D62AE7D46D224F697AA9AA",
+      "file": "boot-options.png",
+      "hwnd": 15996582,
+      "ms": 6157
+    },
+    {
+      "sha256": "67CB27D949C517CDFA15D792F8496897544318439DEF34B9201610FA94EC52C5",
+      "file": "front-page.png",
+      "hwnd": 15996582,
+      "ms": 7389
+    },
+    {
+      "sha256": "F25F1D487EE677173AAEFA032B0D356B4A06C37ADD163048736E9BF1C601D90C",
+      "file": "selection.png",
+      "hwnd": 15996582,
+      "ms": 8039
+    },
+    {
+      "sha256": "CBDAF0AA6390A01A6867CCAF820A973D4A6099748148D1DB81FC5CFC85642894",
+      "file": "boot-manager.png",
+      "hwnd": 15996582,
+      "ms": 9271
+    }
+  ],
+  "qmpKeys": [
+    {
+      "ms": 4322,
+      "key": "esc"
+    },
+    {
+      "ms": 6160,
+      "key": "ret"
+    },
+    {
+      "ms": 7393,
+      "key": "down"
+    },
+    {
+      "ms": 7702,
+      "key": "down"
+    },
+    {
+      "ms": 8041,
+      "key": "ret"
+    }
+  ],
+  "pid": 32624,
+  "exitCode": 0,
+  "sdlModules": [],
+  "reboot": {
+    "pid": 28036,
+    "run": "fd3fc0ffd8ed42aab52481e9232c2966",
+    "frames": 55,
+    "samples": [
+      {
+        "time": "2026-12-29T11:45:09.3478881+08:00",
+        "index": 0,
+        "hwnd": "0x139173c",
+        "sha256": "C7E2B6371DEE173A8647BCAF74CA1384D91C2246FE1AB0174DCA2D9A962BBA26"
+      },
+      {
+        "time": "2026-12-29T11:45:11.0849980+08:00",
+        "index": 4,
+        "hwnd": "0x139173c",
+        "sha256": "113E11DEA11A6ADCE157C7420DCFFB8CD425D6A31BDC736AA0DDFEA1818ACBC9"
+      },
+      {
+        "time": "2026-12-29T11:45:15.7919290+08:00",
+        "index": 14,
+        "hwnd": "0x139173c",
+        "sha256": "C7E2B6371DEE173A8647BCAF74CA1384D91C2246FE1AB0174DCA2D9A962BBA26"
+      },
+      {
+        "time": "2026-12-29T11:45:26.1386870+08:00",
+        "index": 38,
+        "hwnd": "0x139173c",
+        "sha256": "113E11DEA11A6ADCE157C7420DCFFB8CD425D6A31BDC736AA0DDFEA1818ACBC9"
+      },
+      {
+        "time": "2026-12-29T11:45:33.1887055+08:00",
+        "index": 54,
+        "hwnd": "0x139173c",
+        "sha256": "C7E2B6371DEE173A8647BCAF74CA1384D91C2246FE1AB0174DCA2D9A962BBA26"
+      }
+    ]
+  }
+}
