@@ -1,0 +1,197 @@
+{
+  "images": {
+    "m22-78804a2017af": {
+      "bzImage": "121e399717263344a06018e4560e01f2021864bde59ef63189f2781813004c7f",
+      "rootfs.ext2": "78804a2017afe38b94af9ae326f0960cd75ec4f6ce0e13c4c60e8ff6e070587e",
+      "tools.ext2": "7ade9712c37fd52a6b39f60d08d89829a95af2a93f4e68556df4765080d7a208",
+      "versions": {
+        "linux": "6.18.7",
+        "systemd": "262.2",
+        "nu-min": "0.108.0",
+        "mesa3d": "26.2.8",
+        "buildroot": "2026.11"
+      }
+    }
+  },
+  "runs": [
+    {
+      "run": "linux-native-min-271887ml",
+      "backend": "native-min",
+      "passed": false,
+      "timer": "userspace",
+      "kernel_timer": "default",
+      "accel": "whpx,kernel-irqchip=off",
+      "meter": true,
+      "runtime": {
+        "sha256": {
+          "qemu-system-x86_64.exe": "63eee61d88054a9c6fa2bc41ce72fe622a57f926f11d1ba31198ff78bc9d90a2",
+          "libvirglrenderer-1.dll": "075002d5e21fecfc672467e3440d43b245a85faa033d1ab5f9ef2fb9b11e2b28"
+        },
+        "qemuCommit": "5518254caca70b15617b1c6a66d7596408ddaa1b",
+        "rendererCommit": "8bcec45ff8bd7e829522a245fb127079680c6980",
+        "runtimeSHA256": "d994941acfce7a3afc1fd3918639286688b8063f6e50d960409ade3b757a0185",
+        "toolchainSHA256": "5650e2ff625c6fef0fd84a04dad5bca18f70558accbe761e673eeca764ded93a",
+        "keycodemapdb": "f5772a62ec52591ff6870b7e8ef32482371f22c6"
+      },
+      "stages": {
+        "m22": {
+          "image": "m22-78804a2017af",
+          "passed": false,
+          "kernelStarts": 2,
+          "login": true,
+          "hello": true,
+          "reboot": true,
+          "rebootLogin": true,
+          "poweroff": true,
+          "loginSeconds": {
+            "boot.log": 3.753,
+            "reboot": 4.104
+          },
+          "markers": [
+            "M1-PASS",
+            "VENUS-DRAW-PASS",
+            "REOPEN-READY",
+            "DESKTOP-END"
+          ],
+          "gpu": {
+            "passed": false,
+            "wsi": "default",
+            "checks": {
+              "offscreen": true,
+              "egl": true,
+              "visible_vulkan": true,
+              "visible_scroll": true,
+              "transport": true,
+              "vulkan": true,
+              "keyboard": false,
+              "mouse": false,
+              "scroll": false,
+              "move": true,
+              "close": false,
+              "restart": true,
+              "animated": true,
+              "hardware": true
+            }
+          },
+          "venusDrawPasses": 35,
+          "venusAdapters": [
+            "NVIDIA",
+            "Intel"
+          ],
+          "flips": 6,
+          "engines3dPercent": [
+            0.337
+          ],
+          "sync": null,
+          "fences": {
+            "requests": 2630,
+            "responses": 2630,
+            "pending": 0,
+            "unmatchedResponses": 0
+          },
+          "wgl": {
+            "create": 9,
+            "delete": 9,
+            "unmatchedStarts": 0,
+            "unmatchedEnds": 0
+          },
+          "glFrames": {
+            "status": {
+              "-1000001004": 1,
+              "0": 519
+            },
+            "count": 519,
+            "intervalUs": {
+              "median": 216230.0,
+              "p95": 237282
+            },
+            "rateHz": 4.373,
+            "prepareUs": {
+              "median": 890,
+              "p95": 1282
+            },
+            "submitUs": {
+              "median": 27,
+              "p95": 52
+            },
+            "presentUs": {
+              "median": 115,
+              "p95": 219
+            },
+            "waitUs": {
+              "median": 201,
+              "p95": 1482
+            }
+          },
+          "meter": [
+            {
+              "session": "boot",
+              "pid": 22432,
+              "samples": 274,
+              "exitCode": 0,
+              "ageMs": [
+                28,
+                136534
+              ],
+              "workingSetBytes": [
+                20144128,
+                613138432
+              ],
+              "privateBytes": [
+                11132928,
+                1620500480
+              ],
+              "cpuPercent": {
+                "samples": 273,
+                "mean": 17.992,
+                "peak": 175.0
+              },
+              "modules": [
+                56,
+                131
+              ],
+              "moduleSamples": 272,
+              "sdlModules": [],
+              "windowSamples": 274,
+              "visible": [
+                0,
+                1
+              ],
+              "hwnds": [
+                "WINQ-Vulkan-0x00000000019C15DC"
+              ],
+              "handleSamples": 274,
+              "handles": [
+                391,
+                1397
+              ],
+              "gpuPeakBytes": {
+                "NVIDIA-0x00000000_0x000106ed": {
+                  "local": {
+                    "committedBytes": 113901568,
+                    "usageBytes": 113901568
+                  },
+                  "nonlocal": {
+                    "committedBytes": 134508544,
+                    "usageBytes": 134508544
+                  }
+                },
+                "Intel-0x00000000_0x00011d6f": {
+                  "local": {
+                    "committedBytes": 9605120,
+                    "usageBytes": 9605120
+                  },
+                  "nonlocal": {
+                    "committedBytes": 0,
+                    "usageBytes": 0
+                  }
+                }
+              }
+            }
+          ],
+          "failure": "stageFailed"
+        }
+      }
+    }
+  ]
+}

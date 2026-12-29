@@ -29,8 +29,8 @@ def install(dst, code):
     source = replace_once(
         source,
         journal,
-        journal
-        + r""" | lines | where {|s| $s !~ '^(\[|VULKAN-QUEUED|PRESENTED )' } | str join (char nl)""",
+        "print (" + journal
+        + r""" | lines | where {|s| $s !~ '^(\[|VULKAN-QUEUED|PRESENTED )' } | str join (char nl))""",
     )
     extra = Path(__file__).with_suffix(".nu").read_text()
     nu.write_text(
