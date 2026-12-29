@@ -41,12 +41,21 @@ export async function runChecks({tab, navigate, evaluate, call, events, poll, po
     });
     const origin = "http://10.0.2.2:" + server.port;
     report.downloads = {};
-    async function download(name, path, filename, expectedHash, expectedName = filename) {
+    // CDP "allow" delegates filename selection to DevTools. It never asks
+    // ChromeDownloadManagerDelegate to reserve a unique final pathname.
+    report.defaultFilenameConflict = {tested:false, reason:"CDP overrides the target path"};
+    const hash = file => guest(`open --raw '${file}' | hash sha256`);
+    async function download(name, path, filename, expectedHash) {
         await tab(name, async () => {
             const secure = path === revisions;
             const url = secure ? revisions : origin + path;
             const folder = name === "denied" ? denied : directory;
             const record = report.downloads[name] = {url, folder, filename};
+            const target = folder + "\\" + filename;
+            if (name === "explicitCollision") {
+                record.beforeSha256 = hash(target);
+                assert.equal(record.beforeSha256, digest(small));
+            }
             await navigate(secure ? revisions : origin + "/");
             await call("Browser.setDownloadBehavior", {behavior:"allow", downloadPath:folder, eventsEnabled:true});
             delete report.fileError;
@@ -78,7 +87,16 @@ export async function runChecks({tab, navigate, evaluate, call, events, poll, po
                 await poll(() => events.some(e => e.method === "Tracing.tracingComplete"));
                 record.error = report.fileError;
             }
-            const target = folder + "\\" + expectedName;
+            if (name === "explicitCollision") {
+                record.afterSha256 = hash(target);
+                assert.equal(record.afterSha256, record.beforeSha256, "Pre-existing destination changed");
+                assert.equal(record.state, "canceled");
+                // ERROR_FILE_EXISTS, ERROR_ALREADY_EXISTS or COPYENGINE_E_ALREADY_EXISTS_NORMAL.
+                const hr = Number(record.error?.os_error) >>> 0;
+                assert([0x80070050, 0x800700b7, 0x80270029].includes(hr),
+                    "No explicit destination collision error");
+                return;
+            }
             if (name === "cancel" || name === "denied") {
                 assert.equal(record.state, "canceled");
                 if (name === "denied") assert.equal(record.error?.interrupt_reason, "FILE_ACCESS_DENIED");
@@ -89,10 +107,8 @@ export async function runChecks({tab, navigate, evaluate, call, events, poll, po
                 return;
             }
             assert.equal(record.state, "completed");
-            const hash = file => guest(`open --raw '${file}' | hash sha256`);
             record.sha256 = hash(target);
             assert.equal(record.sha256, expectedHash);
-            if (name === "conflict") assert.equal(hash(folder + "\\" + filename), digest(small));
             if (secure) {
                 const zone = guest(`cmd.exe /d /c 'more <${target}:Zone.Identifier'`);
                 assert.match(zone, /^ZoneId=3\s*$/m);
@@ -103,7 +119,7 @@ export async function runChecks({tab, navigate, evaluate, call, events, poll, po
     try {
         await download("small", "/small", "core.txt", digest(small));
         await download("large", "/large", "中文.txt", digest(large));
-        await download("conflict", "/large", "repeat.txt", digest(large), "repeat (1).txt");
+        await download("explicitCollision", "/large", "repeat.txt");
         await download("secure", revisions, "revisions.txt", revisionsSha256);
         await download("cancel", "/slow", "cancel.txt");
         await download("denied", "/small", "denied.txt");
