@@ -94,6 +94,13 @@ try {
             # Require fresh evidence after every restart.
             Guest 'rm C:\Core\power-0.txt C:\Core\power-1.txt'
         }
+        if ($unified) {
+            $net = Monitor @{execute='human-monitor-command';arguments=@{'command-line'='info usernet'}}
+            $record.usernet = @{
+                udp=[regex]::Matches($net, '(?m)^\s*UDP\[').Count
+                tcp=[regex]::Matches($net, '(?m)^\s*TCP\[').Count
+            }
+        }
         $record.handles = $current.HandleCount
         $record.privateBytes = $current.PrivateMemorySize64
         $record.gpu = @(Get-Counter "\GPU Process Memory(pid_$($p.Id)_*)\Dedicated Usage",

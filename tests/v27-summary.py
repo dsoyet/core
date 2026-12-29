@@ -227,6 +227,7 @@ def lifecycle(run):
                 "restricted": "admin_effective=0 integrity=8192" in shell,
                 "readbacks": [v for v in ("NVIDIA", "Intel") if "VENUS-DRAW-PASS" in b.get(v, [])],
                 "handles": b.get("handles"), "privateBytes": b.get("privateBytes"),
+                "usernet": b.get("usernet"),
                 "committedBytes": {
                     a["vendor"]: [a["local"]["committedBytes"], a["nonlocal"]["committedBytes"]]
                     for a in (b.get("kmt") or {}).get("adapters", [])
