@@ -21,9 +21,13 @@
 | 检查 | 原版 Chromium 实测 |
 | --- | --- |
 | 初次下载 13 字节文本 | 两轮 Runtime.evaluate 都超过 18 秒。早先原 V1 后端独立复现收到 13 字节后 MoveItem 失败 |
-| HTTP 中文名、1048583 字节及冲突 | 均出现下载 GUID 和进度，中途 MoveItem 报 FILE_FAILED |
+| HTTP 中文名、1048583 字节 | 出现下载 GUID 和进度，中途 MoveItem 报 FILE_FAILED |
+| CDP 指定已存在的 repeat.txt | 两轮均在 MoveItem 返回 0x8007007f，未能验证冲突处理 |
+| 日常浏览器默认路径重名 | 未测 |
 | HTTPS 固定版本 REVISIONS | 两轮收到 660 字节，随后 MoveItem 报 0x8007007f，未得到最终文件和标记 |
 | 主动取消 | 发送取消命令并收到 canceled，同时存在 FILE_FAILED。旧检查记录的 cancel=true 不足以证明主动取消生效。已收紧断言，未重跑 |
 | 拒写 | 得到 FILE_FAILED，未出现期望的 FILE_ACCESS_DENIED |
+
+原始记录的 `conflict` 使用 `Browser.setDownloadBehavior(allow)`，当时错误地期待自动生成 `repeat (1).txt`。[DevTools 固定版本实现](https://chromium.googlesource.com/chromium/src/+/2d1cc99a86685ba61c84bf7922d234a7744cf625/content/browser/devtools/protocol/devtools_download_manager_delegate.cc#94) 自行生成目标路径和 .crdownload 中间路径。只有 default 行为才将路径选择交给[浏览器下载管理器](https://chromium.googlesource.com/chromium/src/+/2d1cc99a86685ba61c84bf7922d234a7744cf625/chrome/browser/download/chrome_download_manager_delegate.cc#396)。新版 `explicitCollision` 专门验证候选补丁拒绝覆盖指定路径，要求原文件散列不变且收到明确的文件已存在错误。未重新运行客体，保留之前的失败原文。普通用户下载时的自动编号仍需在默认行为下独立验收。
 
 第 2 次浏览器下载测试的[宿主截图](download-stale.png)与[CDP 目标及采样时间](download-captures.json)不一致。11:00:03.764 列表显示端口 62160，11:00:04.143 和 11:00:12.653 的窗口截图均显示上一轮 54541，文件内容与 10:59:41.902 的样本相同。11:00:28.314 的样本发生变化。只记录观察到的差异。未同步采集客体合成器、Vulkan 交换链与物理到屏时间，不能据此归因于某一层。
