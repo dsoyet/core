@@ -135,6 +135,12 @@ def regress(stage, folder):
         (dst / "events").write_text(traces + ("win32_vk_*\n" if native else ""))
         code = code.replace('"-accel", "whpx"', '"-D", "gpu.trace", "-trace", "events=events", "-accel", "whpx"')
     if stage == "m4":
+        project = dst / "project.nu"
+        check = "check ($bad.exit_code == 60)"
+        source = project.read_text()
+        if source.count(check) != 1:
+            raise RuntimeError("Unexpected TLS rejection contract")
+        project.write_text(source.replace(check, "print $'BAD-CERT-CURL-($bad.exit_code)'\n" + check))
         # No requests to the active Buildroot SDK VM. Keep the real terminal,
         # network, Git, ACP, reboot and persistent-home assertions.
         code = code.replace("                import bridge\n", "")
