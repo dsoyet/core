@@ -173,14 +173,20 @@ def local_rejection(project):
         target = "https://wrong.host.badssl.com/"
         if source.count(target) != 1:
             raise RuntimeError("Unexpected M4 TLS endpoint")
-        project.write_text(source.replace(target, f"https://10.0.2.2:{port}/"))
+        source = source.replace(target, f"--write-out '%{{ssl_verify_result}}' https://10.0.2.2:{port}/")
+        check = "check ($bad.exit_code == 60)"
+        project.write_text(source.replace(check, """print $'BAD-CERT-VERIFY-($bad.stdout)'
+check (($bad.stdout | str trim) == '18') 'expected self-signed leaf'
+check ($bad.exit_code == 60)"""))
 
         def handshake():
             try:
                 with server.accept()[0] as client:
                     client.settimeout(8)
-                    with context.wrap_socket(client, server_side=True):
-                        outcome = "accepted"
+                    # Some clients finish TLS before checking the peer. An
+                    # HTTP request would demonstrate acceptance, a handshake alone cannot.
+                    with context.wrap_socket(client, server_side=True) as tls:
+                        outcome = "application-data" if tls.recv(1) else "closed-without-data"
             except ssl.SSLError as exc:
                 outcome = exc.reason
             except OSError:
@@ -191,8 +197,10 @@ def local_rejection(project):
         worker.start()
         yield
         worker.join(10)
-        if (project.parent / "local-tls.txt").read_text() != "TLSV1_ALERT_UNKNOWN_CA":
-            raise RuntimeError("Missing unknown-CA alert from guest")
+        if (project.parent / "local-tls.txt").read_text() not in (
+            "TLSV1_ALERT_UNKNOWN_CA", "closed-without-data"
+        ):
+            raise RuntimeError("Unverified guest rejection of the local test certificate")
 
 
 def regress(stage, folder):
