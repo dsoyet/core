@@ -1,0 +1,208 @@
+"""uv run --no-project python tests/v27-summary.py RUN_DIR [METER.jsonl]
+
+Frame timing describes guest call returns or host completions after the submit
+fence, including idle gaps. Neither is display latency. P95 uses nearest rank.
+Meter ranges are [min,max]. CPU percent uses one logical processor as 100.
+"""
+
+import json
+import math
+import re
+import statistics
+import sys
+from collections import Counter, defaultdict
+from itertools import pairwise
+from pathlib import Path
+
+
+def lines(path):
+    with path.open(encoding="utf-8-sig") as stream:
+        yield from stream
+
+
+def span(items):
+    values = [x for x in items if x is not None]
+    return [min(values), max(values)] if values else None
+
+
+def distribution(items):
+    values = sorted(items)
+    if not values:
+        return None
+    return {
+        "median": statistics.median(values),
+        "p95": values[math.ceil(len(values) * 0.95) - 1],
+    }
+
+
+def timing(times):
+    gaps = [b - a for a, b in pairwise(times)]
+    if gaps and min(gaps) < 0:
+        raise ValueError("Frame clock moved backwards")
+    return {
+        "count": len(times),
+        "intervalUs": distribution(gaps),
+        "rateHz": round(1e6 * len(gaps) / sum(gaps), 3) if sum(gaps) else None,
+    }
+
+
+def guest(path):
+    rows = [
+        m.groups()
+        for line in lines(path)
+        if (m := re.match(r"elapsed_us=(\d+) present_us=(\d+)", line))
+    ]
+    return {
+        **timing([int(x) for x, _ in rows]),
+        "firstReturnUs": int(rows[0][0]) if rows else None,
+        "presentUs": distribution(int(y) for _, y in rows),
+    }
+
+
+def balance(events, start):
+    if not events:
+        return None
+    delta = Counter()
+    stats = Counter()
+    for action, key in events:
+        if not int(key, 16):
+            stats["null"] += 1
+            continue
+        stats[action] += 1
+        delta[key] += 1 if action == start else -1
+    return {
+        **stats,
+        "unmatchedStarts": (+delta).total(),
+        "unmatchedEnds": (-delta).total(),
+    }
+
+
+def host(path):
+    frames = defaultdict(list)
+    actions = defaultdict(list)
+    commands = Counter()
+    for line in lines(path):
+        if line.startswith("win32_vk_frame "):
+            _, source, *fields = line.split()
+            frames[source].append(
+                {k: int(v) for k, v in (f.split("=") for f in fields)}
+            )
+        elif line.startswith(
+            (
+                "win32_vk_buffer ",
+                "win32_vk_context ",
+                "virtio_gpu_cmd_ctx_create ",
+                "virtio_gpu_cmd_ctx_destroy ",
+            )
+        ):
+            event, action, key, *_ = line.split()
+            if event.startswith("virtio_gpu"):
+                event, action = event.rsplit("_", 1)
+            actions[event].append((action, key.rstrip(",")))
+        elif line.startswith("virtio_gpu_cmd_"):
+            commands[line.split()[0].removeprefix("virtio_gpu_cmd_")] += 1
+    summary = {}
+    for source, rows in frames.items():
+        success = [row for row in rows if row["status"] == 0]
+        summary[source] = {
+            "status": Counter(r["status"] for r in rows),
+            **timing([r["end_us"] for r in success]),
+            **{
+                key + "Us": distribution(r[key] for r in success)
+                for key in ("prepare", "submit", "present", "wait")
+            },
+        }
+    return {
+        "successBySource": summary or None,
+        "bufferEvents": balance(actions["win32_vk_buffer"], "retain"),
+        "wglEvents": balance(actions["win32_vk_context"], "create"),
+        "guestContextCommands": balance(actions["virtio_gpu_cmd_ctx"], "create"),
+        "setScanoutBlobCommands": commands["set_scanout_blob"],
+        "flushCommands": commands["res_flush"],
+    }
+
+
+def meter(path, pid):
+    records = [json.loads(line) for line in lines(path) if line.strip()]
+    if not records or any(r["pid"] != pid for r in records):
+        raise ValueError("Wrong meter PID or empty log")
+    rows = [r for r in records if "exitCode" not in r]
+    cpu = [r["cpuPercent"] for r in rows if r["cpuPercent"] is not None]
+    handles = [r["handleTypes"] for r in rows if r["handleTypes"] is not None]
+    windows = [r["windows"] for r in rows if r["windows"] is not None]
+    sdl = [r["sdlModules"] for r in rows if r["sdlModules"] is not None]
+    gpu = defaultdict(list)
+    for row in rows:
+        for a in row["adapters"]:
+            if a and "luid" in a:
+                gpu[a["vendor"] + "-" + a["luid"]].append(a)
+    return {
+        "pid": pid,
+        "samples": len(rows),
+        "exitCode": records[-1].get("exitCode"),
+        **{
+            key: span(r.get(key) for r in rows)
+            for key in ("ageMs", "workingSetBytes", "privateBytes", "modules")
+        },
+        "cpuPercent": {
+            "samples": len(cpu),
+            "mean": round(statistics.fmean(cpu), 3),
+            "peak": max(cpu),
+        }
+        if cpu
+        else None,
+        "handleSamples": len(handles),
+        "handles": span(sum(h.values()) for h in handles),
+        "handleTypes": {
+            key: span(h.get(key, 0) for h in handles)
+            for key in sorted(set().union(*handles))
+        },
+        "windowSamples": len(windows),
+        "visible": span(map(len, windows)),
+        "hwnds": sorted({w["class"] + "-" + w["hwnd"] for ws in windows for w in ws}),
+        "clientSizes": sorted(
+            {f"{w['width']}x{w['height']}" for ws in windows for w in ws}
+        ),
+        "moduleSamples": len(sdl),
+        "sdlModules": sorted(set().union(*sdl)) if sdl else None,
+        "gpu": {
+            key: {
+                "samples": len(values),
+                **{
+                    group: {
+                        metric: span(a[group][metric] for a in values)
+                        for metric in ("committedBytes", "usageBytes", "allocations")
+                    }
+                    for group in ("local", "nonlocal")
+                },
+            }
+            for key, values in gpu.items()
+        },
+    }
+
+
+if len(sys.argv) not in (2, 3):
+    sys.exit("Usage: v27-summary.py RUN_DIR [METER.jsonl]")
+run = Path(sys.argv[1])
+report = json.loads((run / "presentation.json").read_text(encoding="utf-8-sig"))
+phases = report["phases"]
+result = {
+    **{
+        key: report.get(key)
+        for key in ("build", "clone", "backend", "passed", "failure")
+    },
+    "runtime": {Path(r["Path"]).name: r["Hash"] for r in report["runtime"]},
+    "guestSubmissions": {
+        phase: guest(run / (phase + ".log")) for phase in sorted(phases)
+    },
+    "hostPixels": {
+        phase: {"samples": p["samples"], "dynamic": p["dynamic"]}
+        for phase, p in phases.items()
+    },
+    "hostTrace": host(run / "scanout.trace"),
+    "meter": None,
+}
+if len(sys.argv) == 3:
+    pid = int(list(lines(run / "boots.txt"))[-1].split()[0])
+    result["meter"] = meter(Path(sys.argv[2]), pid)
+print(json.dumps(result, separators=(",", ":")))
