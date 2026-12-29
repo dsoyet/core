@@ -20,7 +20,8 @@ print(run, flush=True)
 (run / "qemu.sha256").write_text(hashlib.sha256(exe.read_bytes()).hexdigest())
 renderer_hash = hashlib.sha256(renderer.read_bytes()).hexdigest()
 os.environ["M22_NATIVE_WSI"] = "1"
-os.environ.pop("M2_GL_ONLY", None)
+for override in ("M2_GL_ONLY", "WINQ_BLOB_GL", "WINQ_BLOB_VK", "WINQ_SAMPLE"):
+    os.environ.pop(override, None)
 
 
 def regress(stage, folder):
