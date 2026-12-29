@@ -43,7 +43,25 @@ function ConfirmValidation {
         $report.nu = ssh.exe @sshArgs 'nu C:\Core\nu.nu' | ConvertFrom-Json
         $report.pty = & "$root\tests\interactive.ps1"
         if ($report.nu.version -ne '0.118.0' -or $report.pty.version -ne $report.nu.version) { throw 'Nu mismatch' }
-        $report.https = ssh.exe @sshArgs 'http get --max-time 20sec https://example.com | str contains "Example Domain"'
+        $check = 'http get --max-time 20sec https://example.com | str contains "Example Domain"'
+        if ($V2 -and $Action -eq 'test') {
+            $request = @{startedUtc=[DateTime]::UtcNow;exitCode=$null;stderr="https-$i.err"}
+            $report.boots[-1].httpsProbe = $request
+            $timer = [Diagnostics.Stopwatch]::StartNew()
+            try {
+                $report.https = ssh.exe @sshArgs $check 2> "$run\$($request.stderr)"
+                $request.exitCode = $LASTEXITCODE
+            } catch [System.Management.Automation.NativeCommandExitException] {
+                $request.exitCode = $_.Exception.ExitCode
+            } finally {
+                $request.elapsedMs = $timer.ElapsedMilliseconds
+            }
+            if ($request.exitCode -ne 0) {
+                throw "HTTPS validation failed (ssh.exe exit $($request.exitCode), see $($request.stderr))"
+            }
+        } else {
+            $report.https = ssh.exe @sshArgs $check
+        }
         if ($report.https -ne 'true') { throw 'HTTPS validation failed' }
         if (!$V2) { ssh.exe @sshArgs '"nu" | save -f C:\Core\local-nu' }
     }
