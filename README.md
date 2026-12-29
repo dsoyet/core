@@ -156,7 +156,10 @@ task v0:compare
 | 运行服务 / 进程 | 48 / 69 | 40 / 60 | 21 / 34 |
 
 Server Core 沿用原构建计时与验收盘在线 DISM 清单，V0 使用离线 DISM 清单。Server Core 直接部署，没有定制 WIM。原始 WIM 含多个索引。QCOW2 采用验收后 qemu-img info 复测的 actual-size，构建结束瞬间的分配值偏低。V0 分区含 8 GiB pagefile.sys 和 256 MiB swapfile.sys，未扣减。相对 M1，基础盘少 89.0%，分区占用少 6.5%，可用内存多 577.2 MiB，构建耗时少 21.0%。这些数据不证明长期稳定性。
+
 ## Validation OS V1 实验
+
+在 CS64 上，五 CAB 的 `no-monitor` 配置通过原生 Vulkan 宿主窗口的 D3D11、D3D12、Vulkan 和 Rust 双窗口验收。使用 [独立构建和复现命令](#v1-图形虚拟化与独立复现)。[实机记录](#cs64-实机记录) 区分宿主像素、离屏读回和短时稳定性。下方默认 v1 及原 WINQ 的黑屏记录保留作历史对照。
 
 Server Core 仍是默认底座。V1 沿用 Validation OS 2026.11 (26100.10068)、Nu 0.118.0 和 V0 的 GenImage、DISM、VHDX、BCDBoot、QCOW2 流程。WHPX 使用 host CPU、8 vCPU、8 GiB。基础盘只读，运行数据留在 dist/v1。图形实验涉及测试签名和可见的 SDL 窗口，仅用于隔离的驱动开发环境。
 
@@ -165,7 +168,7 @@ Server Core 仍是默认底座。V1 沿用 Validation OS 2026.11 (26100.10068)�
 1. 执行 `task v1:build` 后用 `task v1:test` 验证 SSH、Nu、UTF-8、HTTPS、持久化、VirtIO、防火墙、五次原地重启、两次冷启动与关机。交互操作依次用 `task v1:boot`、`task v1:ssh`、`task v1:audit`、`task v1:stop`。通过回归后用 `task v1:compare` 输出 comparison.json。
 2. `task v1:vga-control` 在 V0 子盘运行 Win32 对照。`task v1:test-window` 在 V1 新盘检查 WinSta0、Default 桌面、Win32 窗口、键鼠、退出、DXGI 枚举和 VGA 像素。
 3. 初次用 `task v1:driver` 从已关机的 M2.0 Venera 实验盘以 snapshot 导出签名包。保留相邻 Buildroot 的 dist/m23 探针、着色器头文件和 external/probe/draw.c。依次运行 `task v1:test-gpu` 和 `task v1:test-present`，二者共用回环端口 2205，须串行。后者从前者的关机盘派生新盘。保持宿主桌面解锁，测试会将自己的 SDL 窗口置顶。采样点遮挡时丢弃该样本。GL 模式 QMP screendump 可能报 no surface，须结合 scanout.trace 与真实 SDL 像素判读。
-4. 用 `task v1:build -- -Preset dx` 等选择 config/validation-os 下的 CAB 清单。diagnostic 单独写 dist/v1/diagnostic，其他配置更新 current。各 test 入口可附加 `-- -BuildId <32位构建ID>`。基础记录位于 dist/v1/build-*/ 下的 build.json、api.json 和运行目录内 test.json、audit.json。图形证据位于 dist/v1/{window,gpu,present}/build-*/运行ID。保留 backing 链。不要发布带有密钥或证书的本地产物。
+4. 用 `task v1:build -- -Preset dx` 等选择 config/validation-os 下的 CAB 清单。diagnostic、lsm、gui、no-monitor 各写 dist/v1 下的同名指针。其他配置更新 current。各 test 入口可附加 `-- -BuildId <32位构建ID>`。基础记录位于 dist/v1/build-*/ 下的 build.json、api.json 和运行目录内 test.json、audit.json。图形证据位于 dist/v1/{window,gpu,present,power}/build-*/运行ID。保留 backing 链。不要发布带有密钥或证书的本地产物。
 
 核对了 WINQ-EMU 11.2.0 的 22 项运行文件、QEMU 6da210f0、virglrenderer f6b2373b 和 Venera v0.2.5 标签 c71bd5d，INF 为 11/29/2026,0.2.5.193。winq.zip SHA256 为 0816D40EF96B5C71E666278D8CCCB0445D9DAE2C1AF0CFE1A45514C67F52A162，Venera 安装程序为 BCBA564F832FD0557353305AF4D4578224DD0F731DFF56EBA30CD18EE7355607。未重编或覆盖共享运行时。
 
@@ -193,7 +196,7 @@ Server Core 仍是默认底座。V1 沿用 Validation OS 2026.11 (26100.10068)�
 - monitor 在 dx 上增加 Connectivity-Devices，引入 monitor.sys 和其他设备驱动。QEMU Monitor RHT1234 启动，DWM 反复在 DispBroker.dll+0x5B1DD 触发 C0000409，参数 7。support 再加 Driver-Support，仍复现同一异常。见 gpu/build-d0*/151*/dwm.wer 和 present/build-e06*/ad0*/dwm.wer。后者发现 44 份 WER 文件，分区占用受错误报告影响，另有 QEMU ctrl 0x10c error 0x1200。
 - diagnostic 为 ISO graphics.pkg 连同 peripherals、usb 等递归展开的 13 个 CAB。含 TerminalServices（LSM、winsta、DispBroker.Desktop 和 RDP 相关文件），仅作诊断，没有开启或使用 RDP。观察到 LSM 运行以及重复 blob scanout。尚不能据此断定具体哪一个 CAB 必需。
 
-### GPU 分层结果
+### 原始 WINQ 11.2.0 的分层结果
 
 1. **驱动与设备**。默认 v1 的 gpu/build-a5*/176f*/ 记录 VioGpu3D RUNNING、PCI 1af4:1050 started=1 problem=0、ICD 注册及非软件 DXGI 适配器。专用盘有 SSH、重启和冷启动记录。SSH 会话 0 的 Vulkan -3 和 D3D 0x887A0004 与 M2.0 症状相同，改由 start.cmd 在交互会话运行同一探针后成功。Server Core 的根因仍待独立复验。
 2. **硬件离屏通过**。D3D11、D3D12 各一次，Vulkan 分别选择 NVIDIA 10de:27e0 和 Intel 8086:a788 各六次，三角形中心 ff0000ff，背景 ffff0000。上述目录的 engines.csv 和 engines-resampled.csv 对应 QEMU PID 29972，两个 3D 引擎峰值分别为 7.154% 和 0.946%。diagnostic 的 PID 40888 同次采集为 8.471% 和 0.609%。这些是测试期间活动，不能当作空闲占用。
@@ -202,4 +205,138 @@ Server Core 仍是默认底座。V1 沿用 Validation OS 2026.11 (26100.10068)�
 5. **宿主路径缺口**。6da210f0 的 hw/display/meson.build 只在 Linux 选择 virtio-gpu-udmabuf.c。Windows 的 virgl_cmd_set_scanout_blob 检查 fd 后调用 virtio_gpu_update_dmabuf，交付 EXE 中 0x1402ad2f4 调用 0x1402aa4f0，后者只有 xor eax,eax 和 ret。后续 virtio_gpu_update_scanout 只更新元数据。常规 SET_SCANOUT 的 GL 纹理绑定路径与此不同。命令 trace 位于参数检查之前，无法证明宿主导入了共享图像。需解决 Windows GPU 资源导入与同步，未做 CPU 拷贝替代。
 6. **关机稳定性未通过**。未观察到 WHPX VP exit 4 或解码异常。部分呈现盘关机时 QEMU 发生 C0000005，present/build-493*/104*/fault.log 记录执行地址 0，栈顶返回地址 libvirglrenderer-1.dll+84600，对应 vrend_destroy_context 中经 epoxy_glBindTransformFeedback 的间接调用。尚未确认对象和上下文生命周期根因。保留原始二进制和故障盘。
 
-默认配置是已实测硬件离屏的最小候选。实际窗口显示仍阻塞 Rust GUI 验收、最终逐包裁剪及应用资源测量。
+默认 v1 继续用于最小硬件离屏验证。下文的实验后端和 GUI 镜像单独构建。
+
+### V1 图形虚拟化与独立复现
+
+`e2edd8a` 是离屏阶段的检查点。上述黑屏和崩溃描述针对原版。新分支保留原始工具和只读基础盘，默认仍用原版。对照 [gfxstream 和 Rutabaga 实测](GFXSTREAM.md)。`task v1:test-gfxstream` 只验证 Windows Host 和 capset 3，Venera 使用 Venus capset 4，协议不直接兼容。
+
+`task v1:interop` 在宿主可见桌面独立运行，复用 M2.0 UCRT64 和两个经哈希核对的 Buildroot 着色器。252×252 RGBA8，NVIDIA 和 Intel 在各自物理设备上跨进程、跨 VkDevice 导入 OPAQUE_WIN32 内存、semaphore 和 fence。两卡的 linear、optimal 均通过读回及 HWND 四帧翻转三角形双点采样。linear offset 为 0，pitch 为 1024，Intel 需要专用分配。WGL 选择 NVIDIA，只列出 GL_OPTIMAL_TILING_EXT。直接 optimal 纹理和非专用 linear PBO 读回通过。直接 linear 纹理和 Intel GL 未测。句柄要求设备和驱动 UUID 都匹配，未尝试不兼容的跨卡导入。保留 dist/interop-*/results.json 和原始日志。研究参考 [gl_vk_simple_interop](https://github.com/nvpro-samples/gl_vk_simple_interop/tree/f6ba11ff13c38410901c1a7128c42f784c0d067b) 与 [gl_vk_async_copy](https://github.com/nvpro-samples/gl_vk_async_copy/tree/7bfe239553c3e266c682628477bf4a47dda9ccbe)，均为 Apache-2.0，未并入代码。
+
+保留 M2.0 构建目录、UCRT64、Vulkan 头和相邻 Buildroot 的原有验收镜像。另需 MSVC、Windows SDK 26100 和 Rust MSVC 工具链。下文优先使用五 CAB 的 no-monitor。名称表示省略 Connectivity-Devices 包，仍有实际窗口。各图形任务在可见桌面上串行运行。首次使用前按上文准备驱动。每个任务创建独立子盘，保留失败盘、应用日志、scanout.trace、samples.txt 和 JSON。仅在专用驱动盘内启用测试签名。没有修改宿主安全配置、正式镜像、Buildroot 源码或默认工具。
+
+```powershell
+task v1:display
+task v1:build -- -Preset no-monitor
+$id = Get-Content dist/v1/no-monitor
+task v1:test -- -Backend base -BuildId $id
+task v1:test-gpu -- -Backend display -BuildId $id -Native
+task v1:test-power -- -Backend display -BuildId $id -Native
+task v1:test-present -- -Backend display -BuildId $id -Native
+task v1:test-gui -- -BuildId $id
+task v1:test-linux
+```
+
+`dist/m20/display.zip` 包含 WINQ-EMU 11.2.0 [f44472bae](https://github.com/dsoyet/winq-emu-qemu/commit/f44472bae896c92452167aed3f2cc3462c8af78d)、virglrenderer 1.3.0 [ff016af](https://github.com/dsoyet/winq-emu-virglrenderer/commit/ff016af3ac3392011b2b31079ca09b9a508fe25b)、运行库、固件、许可和两份清单。本次 ZIP 的 SHA-256 为 `5C9F3F900E60F9B43C08A36B8DC01741417B5CB1FB0A6A4D195DD7D489A30ECC`。逐项核对 22 个运行文件和 43 个固件。固件目录用 `-L <解压目录>\share` 指定。用于本机独立验证，重建会改变时间戳和包哈希。Buildroot 使用默认路径，勿设置 WINQ_BLOB_GL 或 WINQ_BLOB_VK。
+
+#### 诊断和显示路径
+
+- 无 DWM 的 v1 支持离屏绘制。monitor 加 TerminalServices 得到五 CAB 的 lsm，DWM 进入连续 scanout，TermService 停止，未再复现 DispBroker.dll+0x5B1DD。不能归因到单个 DLL 或服务。此包引入 LSM 和 RDP 相关文件，未启用远程桌面。Rust 首轮因缺少 UXTheme 的 SetWindowTheme 未能启动，gui 仅再加 Graphics-UXTheme。声明和生成日志均为六个中性 CAB，离线 DISM 共 26 个包。完整 graphics.pkg 仍仅作诊断。
+- 除了 Windows 的空 DMA-BUF 更新函数，还发现了分配属性错误。外部缓冲区查询须与实际创建使用相同的外部句柄类型。NVIDIA 的可用位掩码从 0x1f 收窄为 0x0f。WSI 的一笔 859392 字节 linear image 在 type 4 上返回 -2，后续创建 blob 引用了不存在的内存，产生 0x10c 错误。修复限定在受支持的 Win32 外部资源，导入时采用导出分配的实际类型并校验所需属性。
+- `-Backend display -Native` 启用 WINQ_BLOB_VK。QEMU 通过 renderer 获取复制的 NT HANDLE，核对设备与驱动 UUID、格式、分配大小、内存类型、偏移和行距。仅支持主输出的非专用线性 32 位资源。同 GPU 的 VkBuffer 别名经复制、blit 到 HWND 交换链。外部队列族获取和释放、图像布局转换、重取 fence、[逐图像呈现信号量](https://docs.vulkan.org/guide/latest/swapchain_semaphore_reuse.html) 和 FLUSH 回复前的队列等待分别处理。宿主显示代码不通过 CPU 搬运逐帧像素，存在 GPU 内复制和同步等待。Venera 的旧式 Blt 分支仍可能使用 CPU，未测整个客体的复制字节数。依赖 Venera 在 FLUSH 前完成生产，跨设备生产者与消费者之间尚无独立的外部信号量协议。
+- HWND 消息线程通过有界队列向 QEMU 主循环转发键鼠。缩放重建交换链，关闭后下一次有效刷新重新建窗。保留启动阶段 SDL 和现有 VirGL，Vulkan 呈现本身不调用 GL。未引入 GTK 或新 GUI 框架。QEMU 运行库仍含 GLib。桌面探针过滤 PID、窗口类和遮挡，逐模式要求同一采样位置先后出现红蓝两色。Rust 双窗口还要求左右两点的相反颜色交替。输入由测试程序向该 HWND 发送 Win32 消息，客体记录事件。
+- 不带 `-Native` 的 display 是 GL 诊断路径。它用 PBO 按行距解包到纹理，等待 GL 完成。早期 rect4 诊断中客体渲染结果有红蓝，SDL 合成前 362 次纹理读回全为零，不能以收到 FLUSH 认定通过。没有证明 GL 黑屏的唯一根因。可设置进程环境 `WINQ_SAMPLE=1` 额外读取单点、`CORE_UMD_LOG=1` 采集 Venera 与 DXVK 日志、`CORE_EXCLUSIVE=1` 检查 DXGI 独占请求、`CORE_SYNC=1` 在新子盘设置 VENERA_PRESENT_GPU_WAIT=0。验收不使用这些覆盖项。
+- 原关机样本保留于 present/build-a37*/aef7*/renderer.dmp 等目录。此次将 Windows scanout 清理移回主循环，销毁上下文前排空代理请求、等待工作线程退出，并配对释放同步句柄、MMCSS 注册和线程计时器。renderer 的 tests/win32-fences.c 连续创建销毁 100 个上下文，每个提交 64 个 fence 后立即销毁，旧版回调 0，交付版 6400，错序或非法回调 0。
+- `dist/interop-intel-life` 留存独立 Intel 最小复现、构建脚本和原始 JSONL。固定导入设备时，8 次 1 MiB 映射释放后 WDDM 仍记录 12165120 字节。销毁导入设备后，8 次轮换均恢复到非导入设备的基线 1896448 字节。移除最后一个映射后按需销毁 Intel 导入设备，其他适配器沿用常驻模式。NVIDIA 重启中 PDH 曾显示约 24.8 MB/轮的增长，未得到 WDDM 进程提交量的印证。参见 [Microsoft 对计数器的说明](https://learn.microsoft.com/en-us/troubleshoot/windows-client/performance/gpu-process-memory-counters-report-wrong-value)。下文使用 D3DKMT 进程数据，适配器总驻留量另列于原始记录，Intel UMA 的 local 含系统内存。
+
+#### CS64 实机记录
+
+##### 五 CAB 候选 no-monitor
+
+在六 CAB 的 gui 上只去掉 Connectivity-Devices，从相同原始 ISO 重新组装为 `35336652e69948f6b59ad5b950793c6d`。选择 Apps、PnP、Graphics、Graphics-UXTheme 和 TerminalServices，保留 DWM。定制 WIM 减少 12.63 MiB，驱动减少 38 个。它是本次通过实际窗口测试的最小组合，尚未穷举所有可选配置。
+
+- 四 CAB 的 theme 只比它少 TerminalServices。复用已装相同版本驱动的差分盘，使用同一交付包重测。运行 `44bcce3e` 的 D3D11/12 交替读回及 Vulkan 75 次提交成功，但全程仅 2 次初始 FLUSH、0 次 SET_SCANOUT_BLOB、90 次采样均没有可见的目标 HWND。保留失败报告。该对照不能单独确定 DispBroker 的具体缺失依赖。
+- 五 CAB 的 `gpu/…/fb08c0fb` 从新差分盘安装 Venera。D3D11、D3D12 各一次和 Vulkan 每张卡六次三角形读回均通过。宿主 PID 25208 的 NVIDIA 和 Intel 3D 引擎活动峰值分别为 18.433% 和 1.105%。
+- `present/…/3c2cb282` 记录 375 次 SET_SCANOUT_BLOB、379 次 FLUSH，三个共享缓冲区均为 type 1、4096000 字节、stride 5120、offset 0。未记录图形命令错误。D3D11/12 和 Vulkan 都通过了普通窗口缩放、无边框显示、关闭、键盘和相对鼠标检查。宿主窗口缩放并重新打开，58 个有效桌面样本覆盖全部六轮，同点均有红蓝变化。
+
+|API 和模式|提交帧|桌面采样|首次返回 ms|提交 Hz|Present p50 / p95 μs|
+|---|---:|---:|---:|---:|---:|
+|D3D11 普通|60|7|413|11.43|1763 / 2620|
+|D3D11 无边框|60|9|436|11.34|3214 / 4493|
+|D3D12 普通|60|12|729|10.85|200 / 323|
+|D3D12 无边框|60|10|682|11.07|206 / 306|
+|Vulkan 普通|50|14|662|7.47|58 / 115|
+|Vulkan 无边框|25|6|650|8.16|67 / 112|
+
+`present/…/91190f13` 的 winit + wgpu 测试每次提交两个窗口，均验收 resize、销毁重建、实际颜色交替和输入。首对返回、间隔及显存口径与下方六 CAB 组相同。
+
+|后端|帧 / 桌面采样|键 / 移动|首对返回 ms|持续秒 / 每窗 Hz|帧间隔 p50 / p95 ms|本地 / 非本地 MiB|
+|---|---:|---:|---:|---:|---:|---:|
+|Vulkan|600 / 47|47 / 8|1012|30.64 / 9.76|100.33 / 101.16|213.91 / 522.14|
+|DX12|600 / 55|53 / 4|1050|29.99 / 9.97|100.28 / 100.95|538.42 / 519.05|
+
+`power/…/7a44cca4` 通过 5 次同进程重启（PID 792，平均 10.68 秒）、2 次新进程冷启（PID 35988、34948，平均 7.95 秒）及 3 次正常关机。首次启动验证 SSH、Nu 0.118.0、真实 PTY 和 HTTPS。每轮记录 Winlogon、DWM、VirtIO 网络和块设备、VioGpu3D、PnP 以及 TermService 停止。七轮重启后每轮验证双卡绘制、读回和显式释放。
+
+- 热重启期间宿主进程句柄 1360–1396。NVIDIA 本地组提交量 172724224–172736512 字节，非本地组热启为 420777984、冷启为 416583680 字节。Intel 每轮均回到 0 项、0 字节。Rust 稳定阶段 Vulkan 连续 4 个本地分配样本均为 777 项，DX12 连续 5 个样本均为 795 项，均未见持续增长。
+- 最后一轮冷启空闲 CPU 0.27%，可用内存 7641 MiB，分区 9884.48 MiB，含 pagefile 8192 MiB、swapfile 256 MiB。26 个服务、37 个进程、2611 个 DLL。QEMU 的 3D 引擎按 PID 各取十个一秒样本，NVIDIA 平均 0.299%，Intel 0%。各次 QEMU 退出码为零，未观察到访问冲突、WHPX VP exit 4、解码异常或死锁。每份 stderr 都有 Ignoring request for interrupt vector 0 警告。
+
+##### 六 CAB 对照组 gui
+
+六 CAB 构建 `c551c75c` 源自哈希核对过的原始 ISO。重建证据使用 dist/v1 下的运行 ID 前缀。服务器及历史盘未改写。
+
+- `gpu/…/4b42b50e` 装入 Venera 0.2.5.193，WDDM 设备 1af4:1050 started=1、problem=0。会话 1 中 D3D11/12 分别读回三角形，Vulkan 指定 10de:27e0 和 8086:a788 各六次，中心 ff0000ff、背景 ffff0000。相同 PID 3488 的双卡 3D 引擎有活动，22 个采集周期内的峰值分别为 21.459% 和 0.736%。D3D 选择 Venera，实际窗口由 NVIDIA 扫出。没有将 Intel 离屏结果计为 Intel 客体窗口验收。
+- `power/…/728a668b` 在 WHPX、host CPU、8 vCPU、8 GiB、virtio-vga-gl、1 GiB hostmem、VirtIO 块设备和网络下通过。5 个客体发起的 QMP RESET 对应同一 PID 9876 和创建时间，随后冷启 PID 2460 和 13748。三次正常关机。每轮核对 Winlogon、VioGpu3D、DWM、TermService 停止、文件、注册表、配置和主机密钥。首次另验 PTY、Nu 0.118.0、UTF-8 和 HTTPS。早期独立运行 power1 的 DNS 失败仍留存。没有调整网络来跳过检查。
+- 热重启平均 10.73 秒，冷启平均 10.26 秒，计至客体新会话可通过 SSH 查询。七次重启后的双 GPU 探针均显式释放 Vulkan 对象。Intel 本地组每次为 0 字节、0 项。NVIDIA 本地组在 172728320–172744704 字节之间，非本地组均为 416583680 字节。热重启后进程句柄 1399–1435。最后一次启动的客体空闲 CPU 为 0.47%，可用内存 7638 MiB，系统分区 9921 MiB，含 8448 MiB 分页，26 个服务、37 个进程、2728 个 DLL。QEMU 3D 引擎按 PID 每秒一次取十个样本，NVIDIA 平均 0.285%，Intel 0%。该结果只覆盖验收时段。
+
+`present/…/0fe2e7f9` 使用同一显示包和生产者默认等待设置。三个主缓冲区 ID 为 30、32、34，分别为 4096000 字节、type 1、stride 5120、offset 0。trace 记录 377 条 SET_SCANOUT_BLOB 和 381 条 FLUSH。宿主交换链从 944×601 缩为 533×327，再以新 HWND 重开。六轮均通过硬件绘制、读回、同点实际像素、键盘、前台 Raw Input 和关闭检查，普通窗口还重建了客体交换链。
+
+|API 和模式|提交帧|有效桌面采样|首次返回 ms|提交 Hz|Present p50 / p95 μs|
+|---|---:|---:|---:|---:|---:|
+|D3D11 普通|60|7|444|11.30|1777 / 2776|
+|D3D11 无边框|60|9|492|11.30|3083 / 4812|
+|D3D12 普通|60|11|890|10.84|210 / 326|
+|D3D12 无边框|60|11|604|11.06|202 / 340|
+|Vulkan 普通|50|13|663|7.50|58 / 113|
+|Vulkan 无边框|25|7|650|8.15|65 / 164|
+
+首次返回从进入客体程序 main 起算。每帧主动休眠 80 或 120 ms，统计含读回、窗口变化及宿主采样干扰。Present 时长是客体 CPU 调用时间。桌面采样低于提交频率，不提供逐帧到屏延迟、峰值吞吐或 Independent Flip 结论。旧的 c34bd8b8、2733e98f、eb3bd4d9 样本中，普通窗口可能因指针移出客户区收不到 WM_MOUSEMOVE，窗口捕获与设定起点均未稳定解决。现在读取前台输入设备的非零位移，每轮至少两次。日志中可见反向的 (22,6) 和 (-22,-6)，仍须区分相对输入与绝对指针对齐。
+
+`present/…/f9fdd725` 使用 windows-rs、winit 和 wgpu 26，宿主静态链接 CRT，客体仅下发 EXE 和启动命令。每个后端同时显示两个相反颜色的 Win32 窗口，左窗缩放，右窗关闭并等 Destroyed 后重建，结束前等待 GPU 并销毁所有窗口。每轮向两个 Surface 各提交一次，目标间隔 100 ms。设备选择排除 CPU 类型，Vulkan 报 Venus NVIDIA，DX12 报 Venera 1af4:1050。下表为提交测量和稳定期的 QEMU 进程 WDDM 数据，包含 DWM、VirGL 和显示后端。
+
+|后端|帧 / 桌面采样|键 / 移动|首对返回 ms|持续秒 / 每窗 Hz|帧间隔 p50 / p95 ms|本地 / 非本地 MiB|
+|---|---:|---:|---:|---:|---:|---:|
+|Vulkan|600 / 48|47 / 7|1069|30.66 / 9.75|100.30 / 101.69|213.90 / 522.14|
+|DX12|600 / 56|53 / 7|983|30.00 / 9.97|100.34 / 100.88|538.41 / 519.05|
+
+每个后端去除首个建窗期样本后，Vulkan 连续 4 次为 775 项本地分配，DX12 连续 5 次为 792 项。两个后端各自的提交字节数也保持不变。没有测量数小时持续负载、不同驱动或真实键鼠设备的端到端延迟。
+
+#### Buildroot 兼容性
+
+`dist/m20/linux-display-r9bebxrp` 的 qemu.sha256、result.json 与三组 gpu.json 对应上述交付包。测试复制既有镜像和验收脚本，使用快照、WHPX 和 host CPU，未切换 Buildroot 默认工具。
+
+|镜像组|本轮结果|
+|---|---|
+|M2|VirGL OpenGL、Venus Vulkan、双 GPU 读回及引擎、scanout、重启通过。|
+|M2.2|Niri、默认 DMA-BUF、并发 EGL/Vulkan、动态显示、键鼠滚动、移动、关闭重开和重启通过。trace 有 52 次 unref、40 次 unmap、9 次 context destroy。488 个 fence 请求和响应逐 ID 配对，在途数归零。|
+|M3|默认 DMA-BUF 和 Zed 通过，两次启动报告 NVIDIA Venus、is_software_emulated=false，日志出现 ZED-PASS。|
+
+Zed 自检报告前台任务停顿 522 和 436 ms，另有后台任务告警。已有 Buildroot M3 的 boot.log 同处有 429 和 381 ms 的前台告警。均自行恢复，没有证据将差异归因于单个补丁。未观察到 renderer 崩溃或永久阻塞。
+
+#### 统一配置的资源对照
+
+在具有本机归档基线的工作区，原 V1 与五 CAB 盘分别在 dist/v1/controls 下创建独立差分盘。首个命令指定本机原 V1 构建 ID。若已按上文运行候选盘的 base 测试，可直接使用其结果。对照脚本要求四组 QEMU SHA-256 一致，归档输出为 `dist/v1/comparison-35336652e69948f6b59ad5b950793c6d-common.json`。
+
+```powershell
+task v1:test -- -Backend base -BuildId a5b7c838e69749cc882b6fcd102ef87e
+$id = Get-Content dist/v1/no-monitor
+task v1:test -- -Backend base -BuildId $id
+task v1:compare-gpu -- -CommonQemu -Candidate $id
+```
+
+CS64、官方 QEMU 11.2.0（CD9D629D）、Q35、WHPX、host CPU、8 vCPU、8 GiB、标准 VGA、无宿主显示。各组 1 次首启、5 次原地重启、2 次冷启。最后一轮等待 30 秒，CPU 采样 5 秒。容量单位 MiB，时间单位秒。M1 与 V0 为同机历史样本，两个 V1 为本轮依次实测。构建负载和采样日期不同，不宜单凭时差推断组件开销。
+
+|组与运行 ID|源 / 定制 WIM|基础 / 差分 QCOW2 分配|分区总量 / 扣除分页|可用内存|CPU %|
+|---|---:|---:|---:|---:|---:|
+|M1 c486c6c8|7440.20 / —|7842.12 / 658.94|10046.06 / 8126.06|7175.09|1.05|
+|V0 f56f77fd|240.94 / 261.52|858.88 / 53.38|9395.19 / 947.19|7752.29|0.04|
+|原 V1 0cd7f710|240.94 / 268.47|876.94 / 52.75|9413.87 / 965.87|7755.86|0.04|
+|五 CAB b160e38e|240.94 / 344.94|1080.25 / 59.00|9643.64 / 1195.64|7700.66|0.23|
+
+|组|CAB / 包 / 驱动|服务 / 进程 / DLL|构建|首次 SSH|冷启均值|重启均值|
+|---|---:|---:|---:|---:|---:|---:|
+|M1|— / 61 / 367|40 / 60 / 15813|133.67|107.79|9.47|12.07|
+|V0|1 / 6 / 152|21 / 34 / 2177|105.64|9.65|4.26|10.71|
+|原 V1|2 / 10 / 152|21 / 34 / 2217|96.39|14.92|9.40|10.95|
+|五 CAB|5 / 22 / 165|25 / 34 / 2603|221.93|14.79|9.39|11.15|
+
+Validation OS 按在线根目录清单扣除 pagefile 8192 和 swapfile 256。M1 用只读方式核对固定对照盘关机后的 NTFS 文件长度，pagefile 1920，未见 swapfile，扣除值为估计。M1 包和驱动来自在线 DISM 清单，Validation OS 来自离线清单，CAB 计显式选择项。五 CAB 的 API 清单为 22330 项。标准 VGA 对照不运行 GPU 应用，因此没有可比的四组显存、GPU 帧率或帧延迟。实际 GPU 数据见上方独立测试。
