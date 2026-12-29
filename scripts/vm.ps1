@@ -36,7 +36,14 @@ if ($V0) {
     if (!$Backend) { $Backend = "base" }
     $qemu = "$root\dist\m20\$Backend\qemu-system-x86_64.exe"
     $expected = if ($unified) {
+        $qemu = "$root\dist\v27\$Backend\qemu-system-x86_64.exe"
         $folder = Split-Path $qemu
+        $pin = Get-Content "$root/config/v27.json" -Raw | ConvertFrom-Json
+        $release = Get-Content "$folder/build.json" -Raw | ConvertFrom-Json
+        if ($release.qemuCommit -ne $pin.qemu -or $release.rendererCommit -ne $pin.renderer -or
+            $release.runtimeSHA256 -ne (Get-FileHash "$folder/runtime.json").Hash) {
+            throw 'Native release lock mismatch'
+        }
         $manifest = Get-Content "$folder/runtime.json" -Raw | ConvertFrom-Json
         foreach ($file in $manifest) {
             if ($file.name -notmatch '^[\w.-]+\.(exe|dll)$' -or

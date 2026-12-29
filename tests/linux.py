@@ -14,7 +14,19 @@ backend = sys.argv[1] if len(sys.argv) > 1 else "winq"
 native = backend.startswith("native-")
 root = Path.cwd()
 work = root / "dist/m20"
-exe = work / backend / "qemu-system-x86_64.exe"
+exe = (root / "dist/v27" if native else work) / backend / "qemu-system-x86_64.exe"
+if native:
+    pin = json.loads((root / "config/v27.json").read_text())
+    build = json.loads(exe.with_name("build.json").read_text())
+    if build["qemuCommit"] != pin["qemu"] or build["rendererCommit"] != pin["renderer"]:
+        raise RuntimeError("Native release lock mismatch")
+    manifest = exe.with_name("runtime.json").read_bytes()
+    if hashlib.sha256(manifest).hexdigest().upper() != build["runtimeSHA256"]:
+        raise RuntimeError("Runtime manifest mismatch")
+    for entry in json.loads(manifest):
+        path = exe.with_name(entry["name"])
+        if hashlib.sha256(path.read_bytes()).hexdigest().upper() != entry["Hash"]:
+            raise RuntimeError(f"Unexpected runtime file {path.name}")
 renderer = exe.with_name("libvirglrenderer-1.dll")
 run = Path(tempfile.mkdtemp(prefix=f"linux-{backend}-", dir=work))
 print(run, flush=True)

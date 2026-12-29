@@ -99,3 +99,11 @@ tasks:
   v2:test-present: pwsh -NoProfile -File scripts/vm.ps1 scanout -V2
   v2:test-logon: pwsh -NoProfile -File tests/v2-logon.ps1
   v2:storage: uv run scripts/v26-storage.py
+  v27:build: pwsh -NoProfile -File scripts/native.ps1
+  v27:audit: pwsh -NoProfile -File scripts/native.ps1 -AuditOnly
+  v27:meter: cl.exe /nologo /O2 /MT /EHsc /W4 /WX /Fo:dist/v27/meter.obj /Fe:dist/v27/meter.exe tests/v27-meter.cpp dxgi.lib gdi32.lib user32.lib ntdll.lib
+  v27:linux: uv run --no-project python tests/linux.py {{.BACKEND | default "native-min"}} m0 m1 m2 m22 m3 m4
+  v27:windows: pwsh -NoProfile -File scripts/vm.ps1 scanout -V2 -Backend {{.BACKEND | default "native-min"}} {{.CLI_ARGS}}
+  v27:power: pwsh -NoProfile -File scripts/vm.ps1 test -V2 -Backend {{.BACKEND | default "native-min"}} {{.CLI_ARGS}}
+  v27:lab: pwsh -NoProfile -File scripts/vm.ps1 lab -V2 -Backend {{.BACKEND | default "native-min"}} {{.CLI_ARGS}}
+  v27:stop: pwsh -NoProfile -File scripts/vm.ps1 stop -V2 -Lab -Backend {{.BACKEND | default "native-min"}}
