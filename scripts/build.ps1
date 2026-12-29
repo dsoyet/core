@@ -1,10 +1,10 @@
-param([switch]$V0,[switch]$V1,[ValidateSet("v1","dx","theme","monitor","support","lsm","diagnostic")][string]$Preset="v1")
+param([switch]$V0,[switch]$V1,[ValidateSet("v1","dx","theme","monitor","support","lsm","gui","diagnostic")][string]$Preset="v1")
 . "$PSScriptRoot/common.ps1"
 $variant = if ($V1) { 'v1' } else { 'v0' }
 if ($V1) { $V0 = $true }
 if ($V0) { $out += "\$variant"; CheckDirectory $out }
 if (!$admin) { throw 'Run task build from elevated PowerShell' }
-$diagnostic = $V1 -and $Preset -in "lsm","diagnostic"
+$diagnostic = $V1 -and $Preset -in "lsm","gui","diagnostic"
 if (!$diagnostic -and (Test-Path "$out\vm.json")) {
     $vm = Get-Content "$out\vm.json" -Raw | ConvertFrom-Json
     $active = Get-Process -Id $vm.pid -ErrorAction Ignore
