@@ -764,3 +764,16 @@ V0 固化后开展。Server Core M1 保持默认，保留 M0/M1、M2.0 回归和
 并行实验隔离源码、构建、差分盘、端口及 QMP，独占真实窗口和性能采样。测试签名仅限实验差分盘。以声明式 CAB 对照无 DWM 与 DWM，完整 graphics.pkg 仅诊断。三种 API 和后续 Rust 双后端均须验证真实宿主动态像素、键鼠、缩放、多窗口、关闭重开。要求连续五次原地重启、两次冷启、正常关机，无已知死锁、renderer 崩溃或持续异常资源增长。
 
 独立交付可复建后端及 SHA-256。用既有 Buildroot 镜像回归双 GPU、VirGL、Venus、默认 DMA-BUF、Niri、Zed、EGL/Vulkan 并发、动态显示、窗口重建与生命周期。按相同配置对照 V0、原 V1 最小候选、最终 V1 和 M1，在第 17、18 节指标外记录 CAB 数、显存、首帧时间、帧率、帧延迟、像素传输方式及持续稳定性，区分未测与失败。
+
+## 19. V2 — Validation OS 最小开发桌面
+
+沿用第 17、18 节隔离、安全、硬件证明与持久化要求，保留历史入口、镜像和 Buildroot。CS64 上独立工作树、构建、端口与差分盘，独占窗口采样。仅直接阻塞应用时修复图形底层并回归 Buildroot。不改宿主安全、默认后端或共享构建状态。不引入传统桌面、更新、Defender、Store、非必要运行时和媒体功能。新增系统组件须有最小依赖证据。
+
+- V2.0 核对 core 09e039e、v1-scanout f44472bae、v1-blob ff016af 及 display.zip SHA256 5C9F3F900E60F9B43C08A36B8DC01741417B5CB1FB0A6A4D195DD7D489A30ECC。固定源码、官方软件包、Venera 实际驱动和候选修复的来源、校验与安装。自原始 ISO 加 Apps、PnP、Graphics、Graphics-UXTheme、TerminalServices，保留 DWM，测试签名仅限 Venera 实验差分盘。
+- V2.1 本地会话自动启动 Rust winit/wgpu/windows-rs Shell，配置硬件 DX12/Vulkan、背景、应用和全局快捷键，含非 Super 入口。实测按键截获、启动、查看与切换窗口、关机重启、退出维护与独立 SSH。复用 Win32 和 DWM，无自研合成器或完整任务栏。
+- V2.2 优先官方 Windows Zed。检查 PE 普通和延迟导入、动态 DLL、API、DirectWrite 字体、GPU、用户路径、TLS。实测项目、文件、缩放输入、剪贴板编辑保存、退出重开、磁盘内容、多窗口及宿主动态像素和 GPU。定位具体失败后才考虑最小 CAB 或独立 dsoyet/zed core 分支，保留 buildroot。
+- V2.3 尽量以普通用户运行，调查登录与实际权限并披露限制。Zed 中验收 Nushell 终端、UTF-8 中文、Git clone/status/diff/commit、真实 Codex ACP 初始化、Agent 面板、Thread 和认证提示，不访问真实账号凭据或推理。验证 CA、OpenSSH Client 和受控远程构建测试。
+- V2.4 固定可信 Chromium，独立 Profile，保留 Sandbox 和证书验证，CDP 仅回环，外部经显式 SSH 转发。验证原生窗口、合成、JS/Wasm、本地 HTML/CSS/JS、HTTPS、下载、WebGL/2、WebGPU。记录 chrome://gpu、GPU 进程、适配器、ANGLE、Dawn、Device、D3D12/Vulkan。WebGL2 和 WebGPU 各自动态三角形、像素读回、宿主动态画面和 GPU 活动，拒绝软件路径。CDP 验收版本、Target 枚举创建关闭、导航、求值、DOM、网络事件、输入、截图与进程生命周期。
+- V2.5 声明式构建系统、软件、服务、环境与启动配置，只读基础盘，优先独立持久盘保存项目及各应用、SSH 用户数据，验证系统替换。Task 统一 build/run/ssh/stop/test/audit/compare。不得提交凭据、私钥、Profile、运行日志、镜像或大型二进制。
+
+验收 WHPX host、VirtIO 块和网络、SSH、Nu、HTTPS、Venera 三 API 硬件动态显示、五次原地重启、两次冷启、正常关机及上述开发流程。对照 V0、V1、V2、M1 的定制 WIM、基础盘及数据盘实占、系统及各应用内存、空闲 CPU/GPU、显存、DLL/CAB/驱动/服务/进程数、启动、桌面首帧与应用冷启动。提供实际报告、结构化结果、必要截图和失败复现，区分未测、失败与通过。授权分批提交推送并核对。
