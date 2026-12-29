@@ -1,0 +1,37 @@
+{
+  "zed": {
+    "version": "v1.33.0",
+    "commit": "3b41dc26161f439597e42a189131869c46775d8c",
+    "url": "https://github.com/zed-industries/zed/releases/download/v1.33.0/Zed-x86_64.exe",
+    "sha256": "24dc5959b4b39de3e547176bd09c0fb8a2705e0cc66625f56eff54d775f395d5"
+  },
+  "codex-acp": {
+    "version": "v0.16.0",
+    "commit": "bb590500e8646f6daf879b8b3c6a659fbd29017d",
+    "url": "https://github.com/zed-industries/codex-acp/releases/download/v0.16.0/codex-acp-0.16.0-x86_64-pc-windows-msvc.zip",
+    "sha256": "8f290b2956c9276c1748199641b87005e2236b04a22c23050473a2c7fad59cd7"
+  },
+  "git": {
+    "version": "v2.56.1.windows.2",
+    "commit": "730154c22e58a84361cf27e1c3a7fdfaee756f69",
+    "url": "https://github.com/git-for-windows/git/releases/download/v2.56.1.windows.2/MinGit-2.56.1.2-64-bit.zip",
+    "sha256": "e9a9cad9be796c049d2bf709aadb728d85615011675b8e0c67548bda66f30d28"
+  },
+  "innounp": {
+    "version": "2.72.0",
+    "commit": "aa211ee002394ce74dcffa2c35aac22454deaf06",
+    "url": "https://raw.githubusercontent.com/jrathlev/InnoUnpacker-Windows-GUI/aa211ee002394ce74dcffa2c35aac22454deaf06/innounp-2/bin/innounp-2.zip",
+    "sha256": "d987918fa192bd05c775492be3f49b73cba526d74102c6bf7d81839c6ca445fa"
+  },
+  "openssh": {
+    "version": "10.4.0.0p1-Preview",
+    "commit": "39d805023462aea5f994bdb793ea1f560378d3cf",
+    "url": "https://github.com/PowerShell/Win32-OpenSSH/releases/download/10.4.0.0p1-Preview/OpenSSH-Win64.zip",
+    "sha256": "b67ff8becd203502190ec42ac7787c24c2cd3325ed7700485fe7a1c83d2a7957"
+  },
+  "vcrt": {
+    "version": "14.44.35211",
+    "url": "https://download.visualstudio.microsoft.com/download/pr/45d3b8dd-bced-4b37-9974-142f748d710c/4aaf54db0bfc9435f7c3660e1a00237a4b556042bfeea64bde44c2e0194e6ee5/Microsoft.VC.14.44.17.14.CRT.Redist.X64.base.vsix",
+    "sha256": "4aaf54db0bfc9435f7c3660e1a00237a4b556042bfeea64bde44c2e0194e6ee5"
+  }
+}

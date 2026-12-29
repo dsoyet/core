@@ -1,0 +1,131 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Core graphics test</title>
+<style>
+  body { margin:0; background:black }
+  canvas { display:block; width:100vw; height:100vh }
+</style>
+<input id="entry">
+<a id="save" href="data:text/plain,Core%20download" download="core-test.txt">Download</a>
+<canvas width="512" height="512"></canvas>
+<script>
+const canvas = document.querySelector("canvas");
+const black = [0, 0, 0, 1];
+const colors = [[1, 0, 0, 1], [0, 0, 1, 1]];
+const proof = {samples: [], frames: 0};
+
+function webgl2() {
+  const gl = canvas.getContext("webgl2", {antialias: false});
+  if (!gl) throw Error("No WebGL2 context");
+  const debug = gl.getExtension("WEBGL_debug_renderer_info");
+  proof.renderer = debug && gl.getParameter(debug.UNMASKED_RENDERER_WEBGL);
+  const program = gl.createProgram();
+  function shader(type, source) {
+    const s = gl.createShader(type);
+    gl.shaderSource(s, "#version 300 es\n" + source);
+    gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(s));
+    gl.attachShader(program, s);
+  }
+  shader(gl.VERTEX_SHADER, `
+    const vec2 p[3] = vec2[3](vec2(-1,-1), vec2(1,-1), vec2(0,1));
+    void main() { gl_Position = vec4(p[gl_VertexID],0,1); }`);
+  shader(gl.FRAGMENT_SHADER, `
+    precision highp float;
+    uniform vec4 color;
+    out vec4 pixel;
+    void main() { pixel = color; }`);
+  gl.linkProgram(program);
+  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(program));
+  gl.useProgram(program);
+  gl.clearColor(...black);
+  const color = gl.getUniformLocation(program, "color");
+  function read(x, y) {
+    const pixel = new Uint8Array(4);
+    gl.readPixels(x, y, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel);
+    if (gl.getError() !== gl.NO_ERROR || gl.isContextLost()) throw Error("WebGL readback failed");
+    return [...pixel];
+  }
+  return (i, sample) => {
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.uniform4fv(color, colors[i]);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    if (sample) proof.samples.push({i, center: read(256, 256), corner: read(4, 508)});
+  };
+}
+
+async function webgpu() {
+  const adapter = await navigator.gpu?.requestAdapter();
+  if (!adapter) throw Error("No WebGPU adapter");
+  const {vendor, architecture, device, description, isFallbackAdapter} = adapter.info;
+  proof.adapter = {vendor, architecture, device, description, isFallbackAdapter};
+  const gpu = await adapter.requestDevice();
+  proof.maxTextureDimension2D = gpu.limits.maxTextureDimension2D;
+  gpu.onuncapturederror = e => proof.error = e.error.message;
+  gpu.lost.then(info => proof.error = "Lost device " + info.message);
+  const ctx = canvas.getContext("webgpu");
+  const format = navigator.gpu.getPreferredCanvasFormat();
+  ctx.configure({device: gpu, format, usage: GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.COPY_SRC});
+  const module = gpu.createShaderModule({code: `
+    @vertex fn vs(@builtin(vertex_index) i: u32) -> @builtin(position) vec4f {
+      let p = array(vec2f(-1,-1), vec2f(1,-1), vec2f(0,1));
+      return vec4f(p[i], 0, 1);
+    }
+    @group(0) @binding(0) var<uniform> color: vec4f;
+    @fragment fn fs() -> @location(0) vec4f { return color; }`});
+  const pipeline = await gpu.createRenderPipelineAsync({
+    layout: "auto", vertex: {module, entryPoint: "vs"},
+    fragment: {module, entryPoint: "fs", targets: [{format}]}
+  });
+  const buffer = gpu.createBuffer({size: 16, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST});
+  const group = gpu.createBindGroup({
+    layout: pipeline.getBindGroupLayout(0), entries: [{binding: 0, resource: {buffer}}]
+  });
+  const dst = gpu.createBuffer({size: 512, usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ});
+  return async (i, sample) => {
+    gpu.queue.writeBuffer(buffer, 0, new Float32Array(colors[i]));
+    const target = ctx.getCurrentTexture();
+    const cmd = gpu.createCommandEncoder();
+    const pass = cmd.beginRenderPass({colorAttachments: [{
+      view: target.createView(), clearValue: black, loadOp: "clear", storeOp: "store"
+    }]});
+    pass.setPipeline(pipeline);
+    pass.setBindGroup(0, group);
+    pass.draw(3);
+    pass.end();
+    if (sample) {
+      for (const [xy, offset] of [[256, 0], [4, 256]]) {
+        cmd.copyTextureToBuffer({texture: target, origin: [xy, xy]}, {buffer: dst, offset}, [1, 1]);
+      }
+    }
+    gpu.queue.submit([cmd.finish()]);
+    if (sample) {
+      await dst.mapAsync(GPUMapMode.READ);
+      const bytes = new Uint8Array(dst.getMappedRange());
+      function read(n) {
+        const [r,g,b,a] = bytes.slice(n, n + 4);
+        return format === "bgra8unorm" ? [b,g,r,a] : [r,g,b,a];
+      }
+      proof.samples.push({i, center: read(0), corner: read(256)});
+      dst.unmap();
+    }
+  };
+}
+
+async function animate(api) {
+  document.body.replaceChildren(canvas);
+  const draw = await (api === "webgpu" ? webgpu() : webgl2());
+  let last = -1;
+  async function frame(time) {
+    const i = Math.floor(time / 480) % 2;
+    try {
+      await draw(i, last !== i);
+      proof.frames++;
+      last = i;
+      if (!proof.error) requestAnimationFrame(frame);
+    } catch (e) { proof.error = String(e); }
+  }
+  requestAnimationFrame(frame);
+  return proof;
+}
+</script>
