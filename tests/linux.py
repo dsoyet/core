@@ -23,6 +23,11 @@ if "--load" in sys.argv and not load:
 if load:
     import linux_load
 
+if b'"qemu-system-x86_64.exe"' in subprocess.check_output([
+    "tasklist.exe", "/fi", "IMAGENAME eq qemu-system-x86_64.exe", "/fo", "csv", "/nh",
+]).lower():
+    sys.exit("Exclusive QEMU session required")
+
 root = Path.cwd()
 meter = root / "dist/v27/meter.exe"
 sample = meter.is_file()
@@ -298,7 +303,13 @@ def regress(stage, folder):
         raise RuntimeError("Expected one visible display")
     left = max(0, (user.GetSystemMetrics(0) - width) // 2)
     top = max(0, (user.GetSystemMetrics(1) - height) // 2 - 48)
-    if not user.SetWindowPos(w.HWND(hwnd), w.HWND(-1), left, top, 0, 0, 0x11):
+    procs = subprocess.check_output([
+        "tasklist.exe", "/fi", "IMAGENAME eq qemu-system-x86_64.exe", "/fo", "csv", "/nh",
+    ]).lower().splitlines()
+    if len(procs) != 1 or not procs[0].startswith(f'"qemu-system-x86_64.exe","{pid}",'.encode()):
+        raise RuntimeError("Lost exclusive QEMU session")
+    # Center this client without raising it over another workload.
+    if not user.SetWindowPos(w.HWND(hwnd), None, left, top, 0, 0, 0x15):
         raise c.WinError()
     if c.windll.dwmapi.DwmFlush() != 0:
         raise RuntimeError("Desktop composition unavailable")
