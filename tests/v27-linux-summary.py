@@ -152,6 +152,7 @@ def errors(run, extra):
     # A combined stderr may contain several stages, runs or machine-local paths.
     paths = [*extra, run.with_suffix(".err"), run / "stderr.log"]
     paths.extend(sorted((run.parent.parent / "v27").glob("*linux*.err")))
+    paths.extend(sorted((run.parent.parent / "v27").glob("*m4-local*.err")))
     messages = {}
     for path in paths:
         for block in (
@@ -184,6 +185,8 @@ def watchdog_elapsed(stage, meters):
 
 def failure(stage, message, boot, meters):
     # Emit a bounded category, never the command line, traceback or guest text.
+    if "BAD-CERT-CURL-28" in boot and "TLS-PASS" not in boot:
+        return "tlsControlTimeout"
     if "Obscured display" in message:
         return "obscuredDisplay"
     if "Kernel panic" in boot:
@@ -242,11 +245,17 @@ def stage_result(stage, images, failed, message):
             v for v in ("NVIDIA", "Intel") if "GPU Virtio-GPU Venus (" + v in boot
         ]
     if stage.name == "m22":
+        result["flips"] = gpu.get("flips")
+        result["engines3dPercent"] = [
+            round(e["CookedValue"], 3) for e in gpu.get("engines", [])
+            if e["InstanceName"].lower().endswith("_engtype_3d")
+        ]
         result["sync"] = metadata(stage / "sync.json") or None
         if (stage / "gpu.trace").is_file():
             trace = summary("--trace", stage / "gpu.trace")
             result["fences"] = trace["fences"]
             result["wgl"] = trace["wglEvents"]
+            result["glFrames"] = (trace["successBySource"] or {}).get("gl")
     if stage.name == "m4":
         result["tlsNegative"] = {
             "endpoint": "local" if "https://10.0.2.2:" in read(stage / "project.nu") else "wrong.host.badssl.com",
