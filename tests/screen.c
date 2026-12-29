@@ -18,6 +18,22 @@ int main(int argc, char **argv) {
         if (IsIconic(h)) ShowWindow(h,SW_SHOWNOACTIVATE);
         if (!(GetWindowLong(h,GWL_EXSTYLE)&WS_EX_TOPMOST))
             SetWindowPos(h,HWND_TOPMOST,16,16,0,0,SWP_NOACTIVATE|SWP_NOSIZE);
+        if (argc>3 && getenv("WINQ_BLOB_VK")) {
+            int tick=atoi(argv[3]);
+            if (tick==4 && !SetWindowPos(h,NULL,0,0,960,640,
+                                         SWP_NOZORDER|SWP_NOMOVE|SWP_NOACTIVATE)) return 2;
+            if (tick==9) {
+                printf("closing=%p ",(void*)h);
+                return PostMessage(h,WM_CLOSE,0,0)?0:3;
+            }
+            LPARAM pos=MAKELPARAM(300+40*(tick%2),240+10*(tick%2));
+            if (!PostMessage(h,WM_MOUSEMOVE,0,pos) ||
+                (argc>4 && (!PostMessage(h,WM_LBUTTONDOWN,MK_LBUTTON,pos) ||
+                            !PostMessage(h,WM_LBUTTONUP,0,pos))) ||
+                !PostMessage(h,WM_KEYDOWN,'A',0x001e0001) ||
+                !PostMessage(h,WM_KEYUP,'A',0xc01e0001)) return 4;
+            printf("hwnd=%p ",(void*)h);
+        }
         GetClientRect(h,&r);
         POINT pt={r.right/2,r.bottom/2};
         if (argc>2) { pt.x=r.right/4; pt.y=r.bottom/3; }

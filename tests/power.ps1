@@ -6,6 +6,7 @@ $report = @{
 }
 $smoke = $false
 try {
+    cl.exe /nologo /O2 /MT /EHsc /W4 /WX "/Fo:$run\gpu-memory.obj" "/Fe:$run\gpu-memory.exe" tests/gpu-memory.cpp dxgi.lib gdi32.lib
     foreach ($i in 0..7) {
         $warm = $i -in 1..5
         if ($warm) {
@@ -54,8 +55,10 @@ try {
             $record.rdp.stdout -notmatch 'STATE\s*:\s*1\s+STOPPED')) { throw 'Expected absent or stopped TermService' }
         if (!$i) {
             # Run real Venus work in session 1 before the local Nu prompt.
+            BuildDraw
+            scp.exe @opts "$run\draw.exe" 'Administrator@127.0.0.1:C:/Core/'
             $startup = Get-Content "$root\config\validation-os\start.cmd"
-            $draw = 'for %%i in (0 1) do C:\Core\draw-m23.exe %%i > C:\Core\power-%%i.txt 2>&1'
+            $draw = 'for %%i in (0 1) do C:\Core\draw.exe %%i > C:\Core\power-%%i.txt 2>&1'
             @($startup[0..($startup.Count-2)]; $draw; $startup[-1]) | Set-Content "$run\start.cmd" -Encoding ascii
             scp.exe @opts "$run\start.cmd" 'Administrator@127.0.0.1:C:/Windows/start.cmd'
         } else {
@@ -63,7 +66,7 @@ try {
                 $vendor = if ($index) { 'Intel' } else { 'NVIDIA' }
                 $lines = Guest "open --raw C:\Core\power-$index.txt"
                 $record[$vendor] = $lines
-                if (!($lines -match "^GPU .*$vendor.*driver venus") -or !($lines -match 'VENUS-DRAW-PASS') -or
+                if (!($lines -match "^GPU .*$vendor.*driver venus") -or !($lines -match 'VENUS-DRAW-PASS') -or !($lines -match '^released') -or
                     !($lines -match 'center=ff0000ff corner=ffff0000')) { throw "Missing $vendor readback" }
             }
             # Require fresh evidence after every restart.
@@ -74,6 +77,13 @@ try {
         $record.gpu = @(Get-Counter "\GPU Process Memory(pid_$($p.Id)_*)\Dedicated Usage",
             "\GPU Process Memory(pid_$($p.Id)_*)\Shared Usage" -ErrorAction SilentlyContinue |
             ForEach-Object CounterSamples | Select-Object Path,CookedValue,Timestamp)
+        if ($i) {
+            $record.kmt = & "$run\gpu-memory.exe" $p.Id | ConvertFrom-Json
+            if ($LASTEXITCODE -or $record.kmt.pid -ne $p.Id -or
+                $record.kmt.adapters.vendor -notcontains 'NVIDIA' -or $record.kmt.adapters.vendor -notcontains 'Intel') {
+                throw 'Missing per-process GPU memory data'
+            }
+        }
         Write-Host "Boot $i verified in QEMU $($p.Id), handles $($record.handles)"
         SaveJson $report $path
         if ($i -eq 7) {

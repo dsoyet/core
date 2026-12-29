@@ -5,6 +5,7 @@
 #include <d3d12.h>
 #include <wrl/client.h>
 #include <cstdio>
+#include "timing.h"
 using Microsoft::WRL::ComPtr;
 #define TRY(expr) do { HRESULT status=(expr); if(FAILED(status)){printf("%s failed %08lx\n",#expr,status);return 1;} } while(0)
 
@@ -17,6 +18,7 @@ static LRESULT CALLBACK events(HWND h,UINT m,WPARAM w,LPARAM l) {
 }
 
 int main(int argc,char **argv) {
+    start_timing();
     setbuf(stdout,nullptr);
     SetErrorMode(SEM_FAILCRITICALERRORS|SEM_NOGPFAULTERRORBOX);
     bool twelve=argc>1 && atoi(argv[1])==12;
@@ -169,9 +171,11 @@ int main(int argc,char **argv) {
             printf("target=%08x ",pixel);
             if(pixel!=(bg[0]?0xff0000ff:0xffff0000)) {puts("mismatch"); return 5;}
         }
+        begin_present();
         HRESULT hr=chain->Present(1,0);
         if(frame%5==0 || hr!=S_OK) printf("frame=%d present=%08lx keys=%u moves=%u\n",frame,hr,keys,moves);
         if(hr!=S_OK) return 4;
+        end_present();
         if(verify) {
             DWM_TIMING_INFO t={};
             t.cbSize=sizeof t;

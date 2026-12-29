@@ -53,3 +53,8 @@ tasks:
   v1:test-power: pwsh -NoProfile -File scripts/vm.ps1 power -V1 {{.CLI_ARGS}}
   v1:display: pwsh -NoProfile -File scripts/display.ps1
   v1:compare-gpu: pwsh -NoProfile -File scripts/compare-v1.ps1 {{.CLI_ARGS}}
+  v1:gui: pwsh -NoProfile -File scripts/gui.ps1
+  v1:test-gui:
+    deps: [v1:gui]
+    cmds:
+      - pwsh -NoProfile -File scripts/vm.ps1 present -V1 -Backend display -Native -Gui {{.CLI_ARGS}}

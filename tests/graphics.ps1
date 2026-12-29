@@ -2,6 +2,17 @@ $env:PATH = "$root\dist\m20\ucrt64\bin;$env:PATH"
 gcc.exe -Os -Wall -s tests/window.c -o "$run\window.exe" -lgdi32 -ldxguid
 $opts = @('-F','none','-P',"$sshPort",'-o','BatchMode=yes','-o','StrictHostKeyChecking=yes','-o',"UserKnownHostsFile=$run\known_hosts")
 function Guest([string]$cmd) { ssh.exe @sshArgs $cmd 2>> "$run\ssh.err" }
+function BuildDraw([switch]$Wsi) {
+    $source = "$root\..\buildroot\external\probe\draw.c"
+    if ((Get-FileHash $source).Hash -ne '880316A3779BB33DB1889119E2EBC7802335608BCAF9C1B3A6341FF349C4B51C') {
+        throw 'Unexpected Buildroot Vulkan probe'
+    }
+    Copy-Item $source $run
+    $relative = [IO.Path]::GetRelativePath($root,$run).Replace('\','/')
+    git apply "--directory=$relative" tests/wsi.patch
+    $flags = @(if ($Wsi) { '-DWSI' })
+    gcc.exe -O2 @flags -I $m23 -I tests "$run\draw.c" -lvulkan-1 -o "$run\draw.exe"
+}
 function Ready {
     $PSNativeCommandUseErrorActionPreference = $false
     foreach ($attempt in 1..60) {

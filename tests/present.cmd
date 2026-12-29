@@ -12,8 +12,8 @@ for %%v in (11 12) do (
     present.exe %%v full > p%%v-full.txt 2>&1
 )
 echo vk>phase.txt
-wsi.exe 0 > pvk.txt 2>&1
+draw.exe 0 > pvk.txt 2>&1
 echo vk-full>phase.txt
 set CORE_FULLSCREEN=1
-wsi.exe 0 > pvk-full.txt 2>&1
+draw.exe 0 > pvk-full.txt 2>&1
 echo done>phase.txt

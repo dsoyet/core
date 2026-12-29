@@ -84,6 +84,11 @@ impl Probe {
             .with_position(PhysicalPosition::new(x, 48))
             .with_inner_size(PhysicalSize::new(608, 704));
         let window = Arc::new(event_loop.create_window(attrs).unwrap());
+        // The previous backend can leave the guest console in the foreground.
+        window.focus_window();
+        window
+            .set_cursor_position(PhysicalPosition::new(304, 352))
+            .unwrap();
         let RawWindowHandle::Win32(raw) = window.window_handle().unwrap().as_raw() else {
             panic!("expected Win32 window");
         };

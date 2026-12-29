@@ -1,8 +1,17 @@
 diff --git a/draw.c b/draw.c
-index 74543a5..114eaf0 100644
 --- a/draw.c
 +++ b/draw.c
-@@ -59,10 +59,17 @@ int main(int argc, char **argv) {
+@@ -52,17 +52,27 @@
+ #include "window.h"
+ #endif
+ #endif
++#include <windows.h>
++#include "timing.h"
+ int main(int argc, char **argv) {
++    start_timing();
+ #ifdef WSI
+ #ifdef _WIN32
+     setbuf(stdout,NULL);
      HINSTANCE module=GetModuleHandle(NULL);
      WNDCLASSA wc={.lpfnWndProc=DefWindowProcA, .hInstance=module, .lpszClassName="VenusProbe"};
      REQUIRE(RegisterClassA(&wc));
@@ -24,7 +33,17 @@ index 74543a5..114eaf0 100644
  #else
      if (argc==2 && !strcmp(argv[1],"egl")) egl_window();
      window("Vulkan");
-@@ -218,6 +225,8 @@ int main(int argc, char **argv) {
+@@ -142,7 +152,8 @@
+     }, NULL, &image));
+     VkMemoryRequirements req;
+     vkGetImageMemoryRequirements(device,image,&req);
+-    CHECK(vkBindImageMemory(device,image,allocate(req,0),0));
++    VkDeviceMemory local=allocate(req,0);
++    CHECK(vkBindImageMemory(device,image,local,0));
+     VkImageSubresourceRange range={VK_IMAGE_ASPECT_COLOR_BIT,0,1,0,1};
+     VkImageView view;
+     CHECK(vkCreateImageView(device,&(VkImageViewCreateInfo){INFO(IMAGE_VIEW_CREATE_INFO),
+@@ -218,6 +229,8 @@
      if (pixels[N*N/2+N/2]!=0xff0000ff || pixels[0]!=0xffff0000) return 1;
      puts("VENUS-DRAW-PASS");
  #ifdef WSI
@@ -33,7 +52,15 @@ index 74543a5..114eaf0 100644
      VkSurfaceCapabilitiesKHR caps;
      CHECK(vkGetPhysicalDeviceSurfaceCapabilitiesKHR(gpu,ws,&caps));
      REQUIRE(caps.supportedUsageFlags & VK_IMAGE_USAGE_TRANSFER_DST_BIT);
-@@ -277,11 +286,13 @@ int main(int argc, char **argv) {
+@@ -271,17 +284,21 @@
+ #ifndef _WIN32
+         feedback();
+ #endif
++        begin_present();
+         CHECK(vkQueuePresentKHR(queue,&(VkPresentInfoKHR){INFO(PRESENT_INFO_KHR),.swapchainCount=1,
+             .pSwapchains=&swap,.pImageIndices=&idx}));
++        end_present();
+         puts("VULKAN-QUEUED");
  #ifdef _WIN32
          MSG msg;
          while (PeekMessage(&msg,NULL,0,0,PM_REMOVE)) {
@@ -49,7 +76,7 @@ index 74543a5..114eaf0 100644
  #else
          if (!animate) break;
          REQUIRE(wl_display_roundtrip(display) >= 0);
-@@ -290,7 +301,21 @@ int main(int argc, char **argv) {
+@@ -290,10 +307,38 @@
      }
  #ifdef _WIN32
      CHECK(vkDeviceWaitIdle(device));
@@ -71,3 +98,20 @@ index 74543a5..114eaf0 100644
  #else
      dispatch();
  #endif
+ #endif
++    CHECK(vkDeviceWaitIdle(device));
++    vkUnmapMemory(device,host);
++    vkDestroyCommandPool(device,pool,NULL);
++    vkDestroyPipeline(device,pipe,NULL);
++    vkDestroyPipelineLayout(device,layout,NULL);
++    for (unsigned i=0;i<2;i++) vkDestroyShaderModule(device,stages[i].module,NULL);
++    vkDestroyImageView(device,view,NULL);
++    vkDestroyImage(device,image,NULL);
++    vkDestroyBuffer(device,buf,NULL);
++    vkFreeMemory(device,local,NULL);
++    vkFreeMemory(device,host,NULL);
++    vkDestroyDevice(device,NULL);
++    vkDestroyInstance(instance,NULL);
++    puts("released");
+     return 0;
+ }

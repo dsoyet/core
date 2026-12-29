@@ -1,8 +1,9 @@
-param([Parameter(Mandatory)][string]$Action, [switch]$Winq, [switch]$Native, [ValidateSet('base','winq','display')][string]$Backend,[switch]$V0,[switch]$V1,[ValidatePattern("^[a-f0-9]{32}$")][string]$BuildId,[ValidateSet("M0","M1")][string]$Control)
+param([Parameter(Mandatory)][string]$Action, [switch]$Winq, [switch]$Native, [switch]$Gui, [ValidateSet('base','winq','display')][string]$Backend,[switch]$V0,[switch]$V1,[ValidatePattern("^[a-f0-9]{32}$")][string]$BuildId,[ValidateSet("M0","M1")][string]$Control)
 . "$PSScriptRoot/common.ps1"
 $variant = if ($V1) { 'v1' } else { 'v0' }
 if ($V1) { $V0 = $true }
 if ($Backend -eq "display" -and !$V1) { throw "Experimental backend requires V1" }
+if ($Gui -and (!$V1 -or $Action -ne 'present')) { throw "GUI probe requires V1 presentation" }
 if ($Native -and ($Backend -ne 'display' -or $Action -notin 'gpu','present','power')) {
     throw "Native scanout requires a display GPU run"
 }
