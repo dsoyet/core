@@ -311,12 +311,13 @@ function StartGuest {
             $index = @(Get-ChildItem -LiteralPath $run -Filter 'power-*.trace').Count
             $trace = "power-$index.trace"
         }
-        $params += '-trace',"enable=win32_vk_*,file=$trace"
         if ($Action -in 'test','lab') {
             foreach ($event in 'cmd_ctx_create','cmd_ctx_destroy','fence_ctrl','fence_resp') {
                 $params += '-trace',"enable=virtio_gpu_$event"
             }
         }
+        # QEMU uses the file option of the last -trace argument.
+        $params += '-trace',"enable=win32_vk_*,file=$trace"
     }
     if ($Backend) { $params += '-L',"$(Split-Path $qemu)\share" }
     if ((Get-Item "$run\run.qcow2").LinkType) { throw 'Unexpected disk link' }

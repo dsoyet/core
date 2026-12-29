@@ -1,6 +1,7 @@
 """uv run --no-project python tests/v27-summary.py RUN_DIR [METER.jsonl]
 
 Use --trace TRACE or --meter METER.jsonl for individual lifecycle logs.
+Use --power RUN_DIR for Windows power.json or Linux power result.json.
 Frame timing describes guest call returns or host completions after the submit
 fence, including idle gaps. Neither is display latency. P95 uses nearest rank.
 Meter ranges are [min,max]. CPU percent uses one logical processor as 100.
@@ -202,6 +203,55 @@ def meter(path, pid):
     }
 
 
+def lifecycle(run):
+    """Summarize either OS without including SSH details, profile data or logs."""
+    windows = (run / "power.json").is_file()
+    report = json.loads((run / ("power.json" if windows else "result.json")).read_text(encoding="utf-8-sig"))
+    data = {"run": run.name, "guest": "Windows" if windows else "Linux",
+            "passed": report["passed"], "sessions": []}
+    if windows:
+        data["guestResetEvents"] = sum(
+            e["event"] == "RESET" and e["data"]["guest"] for e in report["resets"]
+        )
+        data["runtime"] = {Path(r["Path"]).name: r["Hash"] for r in report["runtime"]}
+        procs = {}
+        for b in report["boots"]:
+            rec = procs.setdefault(b["ticks"], {"pid": b["pid"], "boots": []})
+            if rec["pid"] != b["pid"]:
+                raise ValueError("Process identity changed")
+            shell = "\n".join(b.get("shell", []))
+            first = re.search(r"first_present_us=(\d+)", shell)
+            rec["boots"].append({
+                "sshSeconds": round(b["sshSeconds"], 3),
+                "shellPresentUs": int(first[1]) if first else None,
+                "restricted": "admin_effective=0 integrity=8192" in shell,
+                "readbacks": [v for v in ("NVIDIA", "Intel") if "VENUS-DRAW-PASS" in b.get(v, [])],
+                "handles": b.get("handles"), "privateBytes": b.get("privateBytes"),
+                "committedBytes": {
+                    a["vendor"]: [a["local"]["committedBytes"], a["nonlocal"]["committedBytes"]]
+                    for a in (b.get("kmt") or {}).get("adapters", [])
+                },
+            })
+            rec["poweroff"] = b.get("shutdown", False)
+        sessions = list(procs.values())
+    else:
+        data.update({k: report.get(k) for k in ("images", "runtime", "timer", "kernel_timer", "accel")})
+        sessions = report["sessions"]
+    for i, session in enumerate(sessions):
+        pid = session.get("pid")
+        path = run / f"meter-{pid if windows else i}.jsonl"
+        if path.is_file() and path.stat().st_size:
+            session["meter"] = meter(path, pid)
+        trace = run / f"power-{i}.trace"
+        if trace.is_file():
+            session["trace"] = host(trace)
+        data["sessions"].append(session)
+    return data
+
+
+if len(sys.argv) == 3 and sys.argv[1] == "--power":
+    print(json.dumps(lifecycle(Path(sys.argv[2])), separators=(",", ":")))
+    sys.exit(0)
 if len(sys.argv) == 3 and sys.argv[1] in ("--trace", "--meter"):
     path = Path(sys.argv[2])
     if sys.argv[1] == "--trace":
