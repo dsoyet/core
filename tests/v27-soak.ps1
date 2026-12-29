@@ -1,6 +1,7 @@
 # Run against an isolated, already booted V2.6 native-min lab. Keep both
 # quarter points of the host client unobscured. No host input is synthesized.
-param([ValidateRange(1,86400)][int]$Seconds = 7200, [switch]$Etw, [switch]$Diagnostics)
+param([ValidateRange(1,86400)][int]$Seconds = 7200, [switch]$Etw, [switch]$Diagnostics,
+      [ValidateSet(512,768)][int]$CanvasWidth = 512)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot
 $vm = Get-Content "$root\dist\v2\test\vm.json" -Raw | ConvertFrom-Json
@@ -162,9 +163,12 @@ function New-SoakWindow([int]$index) {
     $null = Invoke-SoakCdp 'Browser.setWindowBounds' @{windowId=$window.windowId;bounds=$tile}
     # Distinct palettes disambiguate the two actual guest windows on the host.
     if ($index) { $null = Invoke-SoakPage $session 'colors.splice(0,2,[0,1,0,1],[1,1,0,1])' }
+    if ($CanvasWidth -ne 512) { $null = Invoke-SoakPage $session "canvas.width=$CanvasWidth" }
     $proof = Invoke-SoakPage $session 'animate("webgl2")'
     Assert-SoakRenderer $proof.renderer
-    @{window=$window.windowId;session=$session;bounds=$tile;renderer=$proof.renderer;frames=0}
+    $size = Invoke-SoakPage $session '((gl)=>[gl.drawingBufferWidth,gl.drawingBufferHeight])(canvas.getContext("webgl2"))'
+    if ($size.Count -ne 2 -or $size[0] -ne $CanvasWidth -or $size[1] -ne 512) { throw 'WebGL2 buffer size mismatch' }
+    @{window=$window.windowId;session=$session;bounds=$tile;renderer=$proof.renderer;frames=0;size=$size;readbacks=0}
 }
 
 # Read physical desktop pixels only. Leave z-order, position, focus and input untouched.
@@ -231,8 +235,18 @@ function Measure-Soak {
         }
         $sample.engines = @(& "$PSScriptRoot\engines.ps1" -Target $vm.pid -Seconds 2)
         foreach ($page in $pages) {
-            $state = Invoke-SoakPage $page.session '({frames:proof.frames,error:proof.error,visible:!document.hidden,states:[...new Set(proof.samples.splice(0).map(s=>s.i))]})'
+            $state = Invoke-SoakPage $page.session @"
+(() => {
+    const samples = proof.samples.splice(0);
+    const correct = samples.every(s => s.corner.join() === "0,0,0,255" &&
+        s.center.join() === colors[s.i].map(c => c * 255).join());
+    return {frames:proof.frames, error:proof.error, visible:!document.hidden,
+            states:[...new Set(samples.map(s => s.i))], correct, readbacks:samples.length};
+})()
+"@
             $sample.guest += $state
+            if (!$state.correct) { throw "Incorrect WebGL2 pixels on window $($page.window)" }
+            $page.readbacks += $state.readbacks
             if (!$state.visible -or $state.error -or $state.frames -le $page.frames -or $state.states.Count -ne 2) {
                 throw "WebGL2 stopped or context lost on window $($page.window)"
             }

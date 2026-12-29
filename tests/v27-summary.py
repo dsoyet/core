@@ -361,7 +361,16 @@ def lifecycle(run):
         data["runtime"] = {Path(r["Path"]).name: r["Hash"] for r in report["runtime"]}
         procs = {}
         checkpoints = {}
-        for b in report["boots"]:
+        for index, b in enumerate(report["boots"]):
+            # ConfirmValidation persists the network result before the PID
+            # checks. A failed, partial boot is never a completed cycle.
+            if not report["passed"] and not {"ticks", "pid"} <= b.keys():
+                data["incompleteBoot"] = {"index": index, "sshSeconds": b.get("sshSeconds")}
+                if index == 0 and (run / "boots.txt").is_file():
+                    pids = [int(line.split()[0]) for line in lines(run / "boots.txt") if line.strip()]
+                    if len(pids) == 1 and (run / f"meter-{pids[0]}.jsonl").is_file():
+                        procs[None] = {"pid": pids[0], "boots": []}
+                break
             rec = procs.setdefault(b["ticks"], {"pid": b["pid"], "boots": []})
             if rec["pid"] != b["pid"]:
                 raise ValueError("Process identity changed")
