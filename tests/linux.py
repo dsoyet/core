@@ -1,5 +1,5 @@
 from pathlib import Path
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 import inspect
 import json
 import re
@@ -148,6 +148,53 @@ cmd.extend(["-vga", "std"])
     return code.replace(before_boot, setup + before_boot)
 
 
+@contextmanager
+def local_rejection(project):
+    """Serve an untrusted, name-matching certificate to the copied M4 client."""
+    import socket
+    import ssl
+    import threading
+
+    ucrt = root / "dist/m20/ucrt64"
+    context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+    with tempfile.TemporaryDirectory(dir=run) as temp:
+        cert, key = Path(temp) / "test.pem", Path(temp) / "test.key"
+        subprocess.run([
+            ucrt / "bin/openssl.exe", "req", "-config", ucrt / "etc/ssl/openssl.cnf",
+            "-x509", "-newkey", "rsa:2048", "-noenc", "-days", "1",
+            "-subj", "/CN=10.0.2.2", "-addext", "subjectAltName=IP:10.0.2.2",
+            "-keyout", key, "-out", cert,
+        ], check=True, capture_output=True)
+        context.load_cert_chain(cert, key)
+
+    with socket.create_server(("127.0.0.1", 0)) as server:
+        port = server.getsockname()[1]
+        source = project.read_text()
+        target = "https://wrong.host.badssl.com/"
+        if source.count(target) != 1:
+            raise RuntimeError("Unexpected M4 TLS endpoint")
+        project.write_text(source.replace(target, f"https://10.0.2.2:{port}/"))
+
+        def handshake():
+            try:
+                with server.accept()[0] as client:
+                    client.settimeout(8)
+                    with context.wrap_socket(client, server_side=True):
+                        outcome = "accepted"
+            except ssl.SSLError as exc:
+                outcome = exc.reason
+            except OSError:
+                return
+            (project.parent / "local-tls.txt").write_text(outcome or "unknown")
+
+        worker = threading.Thread(target=handshake, daemon=True)
+        worker.start()
+        yield
+        worker.join(10)
+        if (project.parent / "local-tls.txt").read_text() != "TLSV1_ALERT_UNKNOWN_CA":
+            raise RuntimeError("Missing unknown-CA alert from guest")
+
+
 def regress(stage, folder):
     src = root.parent / "buildroot/dist" / folder
     dst = run / stage
@@ -254,7 +301,8 @@ def regress(stage, folder):
         source = source.replace('capture_window(vm.pid, images / "cube.ppm")',
                                 'capture_window(vm.pid, images / "cube.ppm", live=True)')
         gpu.write_text(source.replace('"sdl,gl=on"', '"win32-vulkan", "-d", "guest_errors"'))
-    subprocess.run([sys.executable, "test.py", stage], cwd=dst, check=True)
+    with local_rejection(dst / "project.nu") if local_tls else nullcontext():
+        subprocess.run([sys.executable, "test.py", stage], cwd=dst, check=True)
     result = json.loads((dst / "gpu.json").read_text())
     if Path(result["dll"]) != renderer or result["sha256"] != renderer_hash:
         raise RuntimeError("Unexpected renderer")
@@ -291,7 +339,8 @@ def regress(stage, folder):
 failures = {}
 folders = {"m0": "m23/m0", "m1": ".", "m2": "m23/m2",
            "m22": "m23/native", "m3": "m3", "m4": "m4"}
-stages = ["m0"] if console else sys.argv[2:] or ("m2", "m22", "m3")
+local_tls = sys.argv[2:] == ["m4", "--local-cert"]
+stages = ["m0"] if console else ["m4"] if local_tls else sys.argv[2:] or ("m2", "m22", "m3")
 for stage in stages:
     folder = folders[stage]
     try:
@@ -302,7 +351,7 @@ for stage in stages:
 (run / "result.json").write_text(json.dumps({
     "backend": backend, "renderer_sha256": renderer_hash,
     "timer": timer, "kernel_timer": kernel_timer or "default", "accel": accel, "meter": sample,
-    "failures": failures, "passed": not failures
+    "m4_local_cert": local_tls, "failures": failures, "passed": not failures
 }, indent=2))
 if failures:
     sys.exit("Failed Buildroot stages: " + ", ".join(failures))

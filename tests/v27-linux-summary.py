@@ -248,6 +248,11 @@ def stage_result(stage, images, failed, message):
             result["fences"] = trace["fences"]
             result["wgl"] = trace["wglEvents"]
     if stage.name == "m4":
+        result["tlsNegative"] = {
+            "endpoint": "local" if "https://10.0.2.2:" in read(stage / "project.nu") else "wrong.host.badssl.com",
+            "curl": int(m[1]) if (m := re.search(r"BAD-CERT-CURL-(\d+)", boot)) else None,
+            "alert": read(stage / "local-tls.txt").strip() or None,
+        }
         result["resumeLogin"] = "login: " in resume
         result["resumePoweroff"] = "reboot: Power down" in resume
         result["acpInitializeV1"] = (
