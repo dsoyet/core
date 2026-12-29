@@ -359,6 +359,8 @@ def lifecycle(run):
             e["event"] == "RESET" and e["data"]["guest"] for e in report["resets"]
         )
         data["runtime"] = {Path(r["Path"]).name: r["Hash"] for r in report["runtime"]}
+        if report["boots"] and (probe := report["boots"][0].get("httpsProbe")):
+            data["initialHTTPS"] = {k: probe[k] for k in ("startedUtc", "elapsedMs", "exitCode")}
         procs = {}
         checkpoints = {}
         for index, b in enumerate(report["boots"]):
