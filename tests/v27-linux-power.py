@@ -16,6 +16,8 @@ import time
 import uuid
 from pathlib import Path
 
+from qemu_session import require_exclusive
+
 root = Path.cwd()
 release = root / "dist/v27"
 source = root.parent / "buildroot/dist/m23/native"
@@ -179,6 +181,14 @@ def serial(vm, log, session, reboots, start):
                 raise RuntimeError("Guest or renderer failure")
         return data
 
+    def poweroff():
+        send(b"systemctl poweroff")
+        tail = vm.stdout.read()
+        log.write(tail)
+        if vm.wait(timeout=10) or b"reboot: Power down" not in tail:
+            raise RuntimeError("Unclean shutdown")
+        session["poweroff"] = True
+
     def send(line):
         for byte in line + b"\n":
             vm.stdin.write(bytes([byte]))
@@ -210,21 +220,22 @@ def serial(vm, log, session, reboots, start):
             expect(cursor)
             time.sleep(0.3)
             start = time.monotonic()
+            try:
+                require_exclusive(vm.pid)
+            except RuntimeError:
+                poweroff()
+                raise
             if i < reboots:
                 send(b"systemctl reboot")
                 expect(b"reboot: Restarting system")
             else:
-                send(b"systemctl poweroff")
-                tail = vm.stdout.read()
-                log.write(tail)
-                if vm.wait(timeout=10) or b"reboot: Power down" not in tail:
-                    raise RuntimeError("Unclean shutdown")
-                session["poweroff"] = True
+                poweroff()
         finally:
             timer.cancel()
 
 
 def exercise(index, reboots):
+    require_exclusive()
     session = {"boots": [], "poweroff": False}
     report["sessions"].append(session)
     path = run / f"meter-{index}.jsonl"

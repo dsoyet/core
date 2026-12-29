@@ -38,6 +38,9 @@ try {
             $null = $reader.ReadLine()
             Monitor @{execute='qmp_capabilities'}
         }
+        if ($unified -and (Get-Process qemu-system-x86_64 -ErrorAction Ignore | Where-Object Id -ne $p.Id)) {
+            throw 'Lost exclusive QEMU session during Windows power test'
+        }
         if (!(Monitor @{execute='query-status'}).running) { throw 'QMP expected a running guest' }
         ConfirmValidation
         $record = $report.boots[-1]
@@ -121,6 +124,9 @@ try {
             $report.idle3d = @(Get-Counter "\GPU Engine(pid_$($p.Id)_*engtype_3D)\Utilization Percentage" -SampleInterval 1 -MaxSamples 10 |
                 ForEach-Object CounterSamples | Select-Object Timestamp,InstanceName,CookedValue)
             if (!$report.idle3d) { throw 'Missing idle GPU samples' }
+        }
+        if ($unified -and (Get-Process qemu-system-x86_64 -ErrorAction Ignore | Where-Object Id -ne $p.Id)) {
+            throw 'Lost exclusive QEMU session before power transition'
         }
         if ($i -ge $warmCount) {
             $client.Dispose()
