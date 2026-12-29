@@ -162,17 +162,27 @@ async function triangle(api) {
         assert(frame, "Missing dynamic frame " + i);
         assert.deepEqual(frame.center, i ? [0,0,255,255] : [255,0,0,255]);
         assert.deepEqual(frame.corner, [0,0,0,255]);
+        if (api === "webgpu") {
+            assert.deepEqual(frame.second, i ? [255,0,0,255] : [0,0,255,255]);
+            assert.deepEqual(frame.secondCorner, [0,0,0,255]);
+        }
     }
     if (api === "webgpu") {
+        proof.release = await evaluate("stopGraphics()");
+        assert.equal(proof.release, "destroyed");
+        assert.deepEqual(proof.compute, [1,0,0,1,0,0,1,1]);
+        assert(samples.some(s => /p24=0000ff\b.*p64=ff0000\b/.test(s)) &&
+               samples.some(s => /p24=ff0000\b.*p64=0000ff\b/.test(s)),
+               "Missing opposite red and blue host pixels from the two canvases");
         assert(proof.adapter && proof.adapter.isFallbackAdapter === false && proof.maxTextureDimension2D > 0);
         assert(!software.test(JSON.stringify(proof.adapter)));
         assert(report.dawn?.some(d => d.status === "Available" && /D3D12|Vulkan/i.test(d.adapter) &&
             !software.test(d.adapter) && !d.adapter.includes("<CPU>")), "No available hardware Dawn backend");
     } else {
         assert(proof.renderer && !software.test(proof.renderer), "Unconfirmed hardware renderer");
+        assert(samples.some(s => /p44=0000ff\b/.test(s)) && samples.some(s => /p44=ff0000\b/.test(s)),
+            "Missing physical red and blue center pixels");
     }
-    assert(samples.some(s => /p44=0000ff\b/.test(s)) && samples.some(s => /p44=ff0000\b/.test(s)),
-        "Missing physical red and blue center pixels");
     assert(proof.activity.some(s => s.percent > 0), "Missing QEMU GPU activity");
     return proof;
 }

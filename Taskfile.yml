@@ -91,6 +91,7 @@ tasks:
   v26:test-network: pwsh -NoProfile -File tests/v2-browser.ps1 -Test -Suite network -Repeat
   v2:test-browser: pwsh -NoProfile -File tests/v2-browser.ps1 -Test
   v2:test-zed: pwsh -NoProfile -File tests/v2-zed.ps1 -Test
+  v26:dawn: pwsh -NoProfile -File tests/v26-dawn.ps1 {{.CLI_ARGS}}
   v2:test-dev: pwsh -NoProfile -File tests/v2-dev.ps1
   v2:compare: pwsh -NoProfile -File scripts/compare-v2.ps1
   v2:test-present: pwsh -NoProfile -File scripts/vm.ps1 scanout -V2

@@ -56,46 +56,94 @@ function webgl2() {
 
 async function webgpu() {
   const adapter = await navigator.gpu?.requestAdapter();
-  if (!adapter) throw Error("No WebGPU adapter");
+  if (!adapter) {
+    const compat = await navigator.gpu?.requestAdapter({featureLevel: "compatibility"});
+    throw Error("No WebGPU adapter, compatibility request " + (compat ? "available" : "unavailable"));
+  }
   const {vendor, architecture, device, description, isFallbackAdapter} = adapter.info;
   proof.adapter = {vendor, architecture, device, description, isFallbackAdapter};
   const gpu = await adapter.requestDevice();
   proof.maxTextureDimension2D = gpu.limits.maxTextureDimension2D;
   gpu.onuncapturederror = e => proof.error = e.error.message;
-  gpu.lost.then(info => proof.error = "Lost device " + info.message);
-  const ctx = canvas.getContext("webgpu");
+  const second = canvas.cloneNode();
+  document.body.style.display = "flex";
+  document.body.append(second);
   const format = navigator.gpu.getPreferredCanvasFormat();
-  ctx.configure({device: gpu, format, usage: GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.COPY_SRC});
+  const contexts = [canvas, second].map(c => {
+    c.style.width = "50vw";
+    const ctx = c.getContext("webgpu");
+    ctx.configure({device: gpu, format, usage: GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.COPY_SRC});
+    return ctx;
+  });
+  let closing = false;
+  gpu.lost.then(info => {
+    if (!closing || info.reason !== "destroyed") proof.error = "Lost device " + info.message;
+  });
+  // Compute the two colors once, read the buffer on the host and consume it in both render passes.
+  const compute = await gpu.createComputePipelineAsync({
+    layout: "auto", compute: {entryPoint: "cs", module: gpu.createShaderModule({code: `
+      @group(0) @binding(0) var<storage,read_write> result: array<vec4f, 2>;
+      @compute @workgroup_size(2) fn cs(@builtin(local_invocation_index) i: u32) {
+        result[i] = vec4f(f32(1u-i), 0, f32(i), 1);
+      }`})}
+  });
+  const buffer = gpu.createBuffer({size: 32,
+    usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_SRC});
+  const dst = gpu.createBuffer({size: 1024, usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ});
+  function bind(pipeline) {
+    return gpu.createBindGroup({
+      layout: pipeline.getBindGroupLayout(0), entries: [{binding: 0, resource: {buffer}}]
+    });
+  }
+  const encoder = gpu.createCommandEncoder();
+  const cs = encoder.beginComputePass();
+  cs.setPipeline(compute);
+  cs.setBindGroup(0, bind(compute));
+  cs.dispatchWorkgroups(1);
+  cs.end();
+  encoder.copyBufferToBuffer(buffer, 0, dst, 0, 32);
+  gpu.queue.submit([encoder.finish()]);
+  await dst.mapAsync(GPUMapMode.READ, 0, 32);
+  proof.compute = [...new Float32Array(dst.getMappedRange(0, 32))];
+  dst.unmap();
   const module = gpu.createShaderModule({code: `
-    @vertex fn vs(@builtin(vertex_index) i: u32) -> @builtin(position) vec4f {
+    struct Vertex { @builtin(position) position: vec4f, @location(0) color: vec4f }
+    @group(0) @binding(0) var<uniform> palette: array<vec4f, 2>;
+    @vertex fn vs(@builtin(vertex_index) i: u32, @builtin(instance_index) index: u32) -> Vertex {
       let p = array(vec2f(-1,-1), vec2f(1,-1), vec2f(0,1));
-      return vec4f(p[i], 0, 1);
+      return Vertex(vec4f(p[i], 0, 1), palette[index]);
     }
-    @group(0) @binding(0) var<uniform> color: vec4f;
-    @fragment fn fs() -> @location(0) vec4f { return color; }`});
+    @fragment fn fs(@location(0) color: vec4f) -> @location(0) vec4f { return color; }`});
   const pipeline = await gpu.createRenderPipelineAsync({
     layout: "auto", vertex: {module, entryPoint: "vs"},
     fragment: {module, entryPoint: "fs", targets: [{format}]}
   });
-  const buffer = gpu.createBuffer({size: 16, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST});
-  const group = gpu.createBindGroup({
-    layout: pipeline.getBindGroupLayout(0), entries: [{binding: 0, resource: {buffer}}]
-  });
-  const dst = gpu.createBuffer({size: 512, usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ});
+  const group = bind(pipeline);
+  window.releaseWebGPU = async () => {
+    closing = true;
+    await gpu.queue.onSubmittedWorkDone();
+    for (const ctx of contexts) ctx.unconfigure();
+    dst.destroy();
+    buffer.destroy();
+    gpu.destroy();
+    return (await gpu.lost).reason;
+  };
   return async (i, sample) => {
-    gpu.queue.writeBuffer(buffer, 0, new Float32Array(colors[i]));
-    const target = ctx.getCurrentTexture();
+    if (closing) return;
     const cmd = gpu.createCommandEncoder();
-    const pass = cmd.beginRenderPass({colorAttachments: [{
-      view: target.createView(), clearValue: black, loadOp: "clear", storeOp: "store"
-    }]});
-    pass.setPipeline(pipeline);
-    pass.setBindGroup(0, group);
-    pass.draw(3);
-    pass.end();
-    if (sample) {
-      for (const [xy, offset] of [[256, 0], [4, 256]]) {
-        cmd.copyTextureToBuffer({texture: target, origin: [xy, xy]}, {buffer: dst, offset}, [1, 1]);
+    for (const [n, ctx] of contexts.entries()) {
+      const target = ctx.getCurrentTexture();
+      const pass = cmd.beginRenderPass({colorAttachments: [{
+        view: target.createView(), clearValue: black, loadOp: "clear", storeOp: "store"
+      }]});
+      pass.setPipeline(pipeline);
+      pass.setBindGroup(0, group);
+      pass.draw(3, 1, 0, i ^ n);
+      pass.end();
+      if (sample) {
+        for (const [xy, offset] of [[256, 0], [4, 256]]) {
+          cmd.copyTextureToBuffer({texture: target, origin: [xy, xy]}, {buffer: dst, offset: n*512+offset}, [1, 1]);
+        }
       }
     }
     gpu.queue.submit([cmd.finish()]);
@@ -106,7 +154,7 @@ async function webgpu() {
         const [r,g,b,a] = bytes.slice(n, n + 4);
         return format === "bgra8unorm" ? [b,g,r,a] : [r,g,b,a];
       }
-      proof.samples.push({i, center: read(0), corner: read(256)});
+      proof.samples.push({i, center: read(0), corner: read(256), second: read(512), secondCorner: read(768)});
       dst.unmap();
     }
   };
@@ -115,14 +163,21 @@ async function webgpu() {
 async function animate(api) {
   document.body.replaceChildren(canvas);
   const draw = await (api === "webgpu" ? webgpu() : webgl2());
-  let last = -1;
+  let last = -1, stopped = false, pending;
+  window.stopGraphics = async () => {
+    stopped = true;
+    await pending;
+    return window.releaseWebGPU?.();
+  };
   async function frame(time) {
     const i = Math.floor(time / 480) % 2;
     try {
-      await draw(i, last !== i);
+      if (stopped) return;
+      pending = draw(i, last !== i);
+      await pending;
       proof.frames++;
       last = i;
-      if (!proof.error) requestAnimationFrame(frame);
+      if (!stopped && !proof.error) requestAnimationFrame(frame);
     } catch (e) { proof.error = String(e); }
   }
   requestAnimationFrame(frame);

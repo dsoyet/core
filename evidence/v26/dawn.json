@@ -1,0 +1,169 @@
+{
+  "guest": "Validation OS V2 (9 CAB), restricted local session",
+  "display": "legacy SDL + WINQ Vulkan",
+  "driver": {
+    "name": "venera_d3d12.dll",
+    "sha256": "7873997217834C8C416CABA9C06894259A9BCD1494D222A8D0BFCA8345D10202"
+  },
+  "dawn": "2dbf4a96a139011949c7c57d096c4302482131f5",
+  "probeSHA256": "E6C97BDD05467AF5A9EB6C177DFAE6D23300E0DFA86958A8E7B9D804CA1CE621",
+  "native": [
+    "Backend=dxgi SignatureFlags=0 Session=1",
+    "DXGI=1af4:1050 LUID=000000000000392b flags=0",
+    "D3D12CreateDevice=0x00000000 venera_d3d12=1",
+    "FeatureLevel=0xc100 hr=0x00000000",
+    "ResourceBindingTier=3 hr=0x00000000",
+    "ShaderModel=0x67 hr=0x00000000",
+    "Backend=d3d12 SignatureFlags=0 Session=1",
+    "DXGI=1af4:1050 LUID=000000000000392b flags=0",
+    "Dawn adapters=1",
+    "Adapter=1af4:1050 type=2 externalImages=1 device=VirtIO GPU (Venus) with Venera D3D10/11/12 driver=D3D12 driver version 0.0.0.0",
+    "CreateDevice=1",
+    "Toggles: lazy_clear_resource_on_first_use use_d3d12_resource_heap_tier2 use_d3d12_render_pass use_d3d12_residency_management use_dxc allow_experimental_apis timestamp_quantization d3d12_use_temp_buffer_in_depth_stencil_texture_and_buffer_copy_with_non_zero_buffer_offset apply_clear_big_integer_color_value_with_draw d3d12_create_not_zeroed_heap d3d12_relax_buffer_texture_copy_pitch_and_offset_alignment enable_integer_range_analysis_in_robustness blob_cache_hash_validation d3d12_use_hlsl_2021",
+    "Backend=vulkan SignatureFlags=0 Session=1",
+    "Dawn adapters=2",
+    "Adapter=10de:27e0 type=1 externalImages=0 device=Virtio-GPU Venus (NVIDIA GeForce RTX 4080 Laptop GPU) driver=venus: Mesa 26.1.0",
+    "CreateDevice=1",
+    "Toggles: lazy_clear_resource_on_first_use use_temporary_buffer_in_texture_to_texture_copy vulkan_use_d32s8 vulkan_use_s8 allow_experimental_apis vulkan_use_demote_to_helper_invocation_extension use_placeholder_fragment_in_vertex_only_pipeline timestamp_quantization use_vulkan_zero_initialize_workgroup_memory_extension vulkan_use_image_robust_access_2 vulkan_use_buffer_robust_access_2 use_vulkan_memory_model enable_integer_range_analysis_in_robustness use_spirv_1_4 blob_cache_hash_validation vulkan_use_dynamic_rendering enable_spirv_validation vulkan_use_create_render_pass_2 use_spirv_maximal_reconvergence wait_is_thread_safe vulkan_disguise_transpose_matrix_multiply vulkan_use_descriptor_update_template spirv_float_controls_32bit spirv_float_controls_16bit",
+    "Adapter=8086:a788 type=2 externalImages=0 device=Virtio-GPU Venus (Intel(R) RaptorLake-S Mobile Graphics Controller) driver=venus: Mesa 26.1.0",
+    "CreateDevice=1",
+    "Toggles: lazy_clear_resource_on_first_use use_temporary_buffer_in_texture_to_texture_copy vulkan_use_d32s8 allow_experimental_apis vulkan_use_demote_to_helper_invocation_extension use_placeholder_fragment_in_vertex_only_pipeline timestamp_quantization use_vulkan_zero_initialize_workgroup_memory_extension vulkan_split_buffer_texture_copy_for_array_layers vulkan_use_image_robust_access_2 vulkan_use_buffer_robust_access_2 vulkan_use_storage_input_output_16 use_vulkan_memory_model enable_integer_range_analysis_in_robustness use_spirv_1_4 blob_cache_hash_validation vulkan_use_dynamic_rendering enable_spirv_validation vulkan_use_create_render_pass_2 use_spirv_subgroup_uniform_control_flow wait_is_thread_safe vulkan_disguise_transpose_matrix_multiply polyfill_bool_vec_dynamic_load polyfill_bool_vec_dynamic_store vulkan_use_descriptor_update_template spirv_float_controls_32bit spirv_float_controls_16bit",
+    "Backend=module SignatureFlags=0 Session=1",
+    "LoadLibraryEx=0 path=C:\\Windows\\System32\\DriverStore\\FileRepository\\venera.inf_amd64_d3399aef217f189c\\venera_d3d12.dll",
+    "Backend=dxgi SignatureFlags=5 Session=1",
+    "DXGI=1af4:1050 LUID=000000000000392b flags=0",
+    "D3D12CreateDevice=0x887a0004 venera_d3d12=0",
+    "Backend=d3d12 SignatureFlags=5 Session=1",
+    "DXGI=1af4:1050 LUID=000000000000392b flags=0",
+    "Dawn log[3] D3D12CreateDevice failed with DXGI_ERROR_UNSUPPORTED (0x887A0004)",
+    "Dawn adapters=0",
+    "Backend=vulkan SignatureFlags=5 Session=1",
+    "Dawn log[3] Couldn't load Vulkan: DynamicLib.Open: vulkan-1.dll Windows Error: 87",
+    "Dawn adapters=0",
+    "Backend=module SignatureFlags=5 Session=1",
+    "LoadLibraryEx=577 path=C:\\Windows\\System32\\DriverStore\\FileRepository\\venera.inf_amd64_d3399aef217f189c\\venera_d3d12.dll"
+  ],
+  "chromium": "162.0.8246.0",
+  "chromiumDawn": "1c7391e21307ebc4c5404448b28b7fbe143e2548",
+  "launches": [
+    {
+      "extraSwitches": [
+        "--use-webgpu-adapter=opengles",
+        "--force-webgpu-compat"
+      ],
+      "gpuPID": 2768,
+      "sandboxed": true,
+      "signatureFlags": 5,
+      "loaded": [
+        "dxgi.dll",
+        "D3DCompiler_47.dll",
+        "d3d11.dll",
+        "venera_d3d11.dll",
+        "venera_vulkan_virtio.dll",
+        "d3d12.dll",
+        "D3D12Core.dll",
+        "D3DSCache.dll"
+      ],
+      "renderer": "ANGLE (VirtIO, VirtIO GPU (Venus) with Venera D3D10/11/12 (0x00001050) Direct3D11 vs_5_0 ps_5_0, D3D11-0.0.0.0)",
+      "dawn": [
+        {
+          "adapter": "<CPU> D3D12 backend - Microsoft Basic Render Driver",
+          "status": "Blocklisted - crbug.com/40057808: CPU adapters not fully tested or conformant."
+        }
+      ],
+      "requestAdapter": null,
+      "compatibility": null,
+      "closed": true,
+      "remainingProcesses": 0
+    },
+    {
+      "extraSwitches": [
+        "--use-webgpu-adapter=d3d11",
+        "--force-webgpu-compat"
+      ],
+      "gpuPID": 2788,
+      "sandboxed": true,
+      "signatureFlags": 5,
+      "loaded": [
+        "dxgi.dll",
+        "D3DCompiler_47.dll",
+        "d3d11.dll",
+        "venera_d3d11.dll",
+        "venera_vulkan_virtio.dll",
+        "d3d12.dll",
+        "D3D12Core.dll",
+        "D3DSCache.dll"
+      ],
+      "renderer": "ANGLE (VirtIO, VirtIO GPU (Venus) with Venera D3D10/11/12 (0x00001050) Direct3D11 vs_5_0 ps_5_0, D3D11-0.0.0.0)",
+      "dawn": [
+        {
+          "adapter": "<CPU> D3D12 backend - Microsoft Basic Render Driver",
+          "status": "Blocklisted - crbug.com/40057808: CPU adapters not fully tested or conformant."
+        }
+      ],
+      "requestAdapter": null,
+      "compatibility": null,
+      "closed": true,
+      "remainingProcesses": 0
+    },
+    {
+      "extraSwitches": [
+        "--use-angle=vulkan"
+      ],
+      "gpuPID": 3788,
+      "sandboxed": true,
+      "signatureFlags": 5,
+      "loaded": [
+        "dxgi.dll",
+        "D3DCompiler_47.dll",
+        "d3d11.dll",
+        "venera_d3d11.dll",
+        "venera_vulkan_virtio.dll",
+        "d3d12.dll",
+        "D3D12Core.dll",
+        "d3d10warp.dll",
+        "D3DSCache.dll"
+      ],
+      "renderer": "ANGLE (VirtIO, VirtIO GPU (Venus) with Venera D3D10/11/12 (0x00001050) Direct3D11 vs_5_0 ps_5_0, D3D11-0.0.0.0)",
+      "dawn": [
+        {
+          "adapter": "<CPU> D3D12 backend - Microsoft Basic Render Driver",
+          "status": "Blocklisted - crbug.com/40057808: CPU adapters not fully tested or conformant."
+        }
+      ],
+      "requestAdapter": null,
+      "compatibility": null,
+      "closed": true,
+      "remainingProcesses": 0
+    },
+    {
+      "extraSwitches": [],
+      "gpuPID": 3984,
+      "sandboxed": true,
+      "signatureFlags": 5,
+      "loaded": [
+        "dxgi.dll",
+        "D3DCompiler_47.dll",
+        "d3d11.dll",
+        "venera_d3d11.dll",
+        "venera_vulkan_virtio.dll",
+        "d3d12.dll",
+        "D3D12Core.dll",
+        "d3d10warp.dll",
+        "D3DSCache.dll"
+      ],
+      "renderer": "ANGLE (VirtIO, VirtIO GPU (Venus) with Venera D3D10/11/12 (0x00001050) Direct3D11 vs_5_0 ps_5_0, D3D11-0.0.0.0)",
+      "dawn": [
+        {
+          "adapter": "<CPU> D3D12 backend - Microsoft Basic Render Driver",
+          "status": "Blocklisted - crbug.com/40057808: CPU adapters not fully tested or conformant."
+        }
+      ],
+      "requestAdapter": null,
+      "compatibility": null,
+      "closed": true,
+      "remainingProcesses": 0
+    }
+  ],
+  "webgpu": "No WebGPU adapter"
+}
