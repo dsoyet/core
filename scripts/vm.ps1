@@ -345,6 +345,9 @@ function StartGuest {
     $disk = & $img info --output=json "$run\run.qcow2" | ConvertFrom-Json
     if ($disk.format -ne 'qcow2' -or $disk.'full-backing-filename' -ne $base) { throw 'Unexpected backing file' }
     $style = if ($V2 -or $graphics) { "Normal" } else { "Hidden" }
+    if ($V2 -and $Action -in 'test','scanout','lab' -and (Get-Process qemu-system-x86_64 -ErrorAction Ignore)) {
+        throw 'Exclusive QEMU session required for V2 display tests'
+    }
     $p = Start-Process $qemu -ArgumentList $params -WindowStyle $style -WorkingDirectory $run -PassThru `
         -RedirectStandardError "$run\qemu.err" -RedirectStandardOutput "$run\qemu.log"
     $state = @{pid=$p.Id;ticks=$p.StartTime.Ticks;run=$run;args=$params}

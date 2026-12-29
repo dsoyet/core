@@ -1,0 +1,37 @@
+{
+  "passed": false,
+  "pid": 40156,
+  "hwnd": "0000000000991566",
+  "cycles": 10,
+  "stage": "baseline",
+  "error": "transition-timeout",
+  "visible": 1,
+  "identityChecks": 97,
+  "resized": 0,
+  "minimizedBackground": 0,
+  "restoredForeground": 0,
+  "fullscreen": 0,
+  "windowed": 0,
+  "samples": 0,
+  "minMatchPct": 100,
+  "lastNonBlack": 0,
+  "bounds": [
+    264,
+    264,
+    1568,
+    1128
+  ],
+  "physicalInputTested": false,
+  "zoom": {
+    "maximized": false,
+    "fullscreen": false,
+    "returnedMaximized": false,
+    "restoredNormal": false,
+    "bounds": [
+      0,
+      0,
+      0,
+      0
+    ]
+  }
+}

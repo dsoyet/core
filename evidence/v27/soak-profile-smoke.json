@@ -1,0 +1,1217 @@
+{
+  "passed": true,
+  "requestedSeconds": 45,
+  "qemu": 30756,
+  "checkpoints": 2,
+  "launch": "QMP shell shortcut",
+  "inputTest": false,
+  "hwnd": 13174280,
+  "variant": "diagnostics",
+  "diagnostics": "deferred",
+  "rendererSha256": "C7B97EDBCD408F39BE5D3CED6B33B7ED56133AD911ABD48FD6751591B2549319",
+  "browserPid": 2100,
+  "product": "Chrome/162.0.8246.0",
+  "gpu": {
+    "renderer": "ANGLE (VirtIO, VirtIO GPU (Venus) with Venera D3D10/11/12 (0x00001050) Direct3D11 vs_5_0 ps_5_0, D3D11-0.0.0.0)",
+    "pid": 2292,
+    "sandboxed": true
+  },
+  "windows": [
+    {
+      "frames": 2944,
+      "bounds": {
+        "height": 800,
+        "top": 0,
+        "left": 0,
+        "width": 640
+      },
+      "window": 1887824023,
+      "renderer": "ANGLE (VirtIO, VirtIO GPU (Venus) with Venera D3D10/11/12 (0x00001050) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+    },
+    {
+      "frames": 2938,
+      "bounds": {
+        "height": 800,
+        "top": 0,
+        "left": 640,
+        "width": 640
+      },
+      "window": 1887824025,
+      "renderer": "ANGLE (VirtIO, VirtIO GPU (Venus) with Venera D3D10/11/12 (0x00001050) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+    }
+  ],
+  "memoryLeadMs": 7215,
+  "durationMs": 49039,
+  "memoryExit": 0,
+  "memorySummary": {
+    "type": "summary",
+    "status": "ok",
+    "stage": "done",
+    "error": 0,
+    "elapsedMs": 57609,
+    "events": 104,
+    "lost": 0,
+    "lostBuffers": 0,
+    "rejected": 0
+  },
+  "meter": {
+    "pid": 30756,
+    "samples": 155,
+    "exitCode": 0,
+    "ageMs": [
+      51,
+      77054
+    ],
+    "workingSetBytes": [
+      2719744,
+      9870446592
+    ],
+    "privateBytes": [
+      1740800,
+      9449185280
+    ],
+    "modules": [
+      4,
+      131
+    ],
+    "cpuPercent": {
+      "samples": 154,
+      "mean": 169.94,
+      "peak": 462.5
+    },
+    "handleSamples": 154,
+    "handles": [
+      52,
+      2058
+    ],
+    "handleTypes": {
+      "ALPC Port": [
+        1,
+        17
+      ],
+      "Desktop": [
+        0,
+        1
+      ],
+      "Directory": [
+        1,
+        3
+      ],
+      "DxgkCompositionObject": [
+        0,
+        1
+      ],
+      "DxgkDisplayManagerObject": [
+        0,
+        1
+      ],
+      "DxgkSharedResource": [
+        0,
+        9
+      ],
+      "DxgkSharedSyncObject": [
+        0,
+        3
+      ],
+      "EtwRegistration": [
+        4,
+        219
+      ],
+      "Event": [
+        10,
+        476
+      ],
+      "File": [
+        19,
+        186
+      ],
+      "IRTimer": [
+        2,
+        29
+      ],
+      "IoCompletion": [
+        1,
+        37
+      ],
+      "Key": [
+        1,
+        672
+      ],
+      "Mutant": [
+        0,
+        17
+      ],
+      "SchedulerSharedData": [
+        1,
+        1
+      ],
+      "Section": [
+        6,
+        273
+      ],
+      "Semaphore": [
+        0,
+        172
+      ],
+      "Thread": [
+        1,
+        136
+      ],
+      "Timer": [
+        0,
+        128
+      ],
+      "TpWorkerFactory": [
+        1,
+        2
+      ],
+      "WaitCompletionPacket": [
+        4,
+        7
+      ],
+      "WindowStation": [
+        0,
+        2
+      ]
+    },
+    "windowSamples": 155,
+    "visible": [
+      0,
+      1
+    ],
+    "hwnds": [
+      "WINQ-Vulkan-0x0000000000C90608"
+    ],
+    "clientSizes": [
+      "1280x800",
+      "936x576"
+    ],
+    "moduleSamples": 154,
+    "sdlModules": [],
+    "gpu": {
+      "NVIDIA-0x00000000_0x000106ed": {
+        "samples": 150,
+        "local": {
+          "committedBytes": [
+            3854336,
+            267644928
+          ],
+          "usageBytes": [
+            3854336,
+            267644928
+          ],
+          "allocations": [
+            23,
+            1024
+          ]
+        },
+        "nonlocal": {
+          "committedBytes": [
+            8253440,
+            994095104
+          ],
+          "usageBytes": [
+            8253440,
+            994095104
+          ],
+          "allocations": [
+            13,
+            562
+          ]
+        }
+      },
+      "Intel-0x00000000_0x00011d6f": {
+        "samples": 150,
+        "local": {
+          "committedBytes": [
+            0,
+            0
+          ],
+          "usageBytes": [
+            0,
+            0
+          ],
+          "allocations": [
+            0,
+            0
+          ]
+        },
+        "nonlocal": {
+          "committedBytes": [
+            0,
+            0
+          ],
+          "usageBytes": [
+            0,
+            0
+          ],
+          "allocations": [
+            0,
+            0
+          ]
+        }
+      }
+    }
+  },
+  "commitmentChanges": [
+    {
+      "ageMs": 7050,
+      "adapter": "NVIDIA-0x00000000_0x000106ed",
+      "local": [
+        123510784,
+        425
+      ],
+      "nonlocal": [
+        257929216,
+        257
+      ],
+      "privateBytes": 9105522688
+    },
+    {
+      "ageMs": 8059,
+      "adapter": "NVIDIA-0x00000000_0x000106ed",
+      "local": [
+        162029568,
+        511
+      ],
+      "nonlocal": [
+        394244096,
+        260
+      ],
+      "privateBytes": 9151479808
+    },
+    {
+      "ageMs": 9063,
+      "adapter": "NVIDIA-0x00000000_0x000106ed",
+      "local": [
+        222089216,
+        682
+      ],
+      "nonlocal": [
+        463597568,
+        372
+      ],
+      "privateBytes": 9315008512
+    },
+    {
+      "ageMs": 9559,
+      "adapter": "NVIDIA-0x00000000_0x000106ed",
+      "local": [
+        218521600,
+        834
+      ],
+      "nonlocal": [
+        781283328,
+        387
+      ],
+      "privateBytes": 9318637568
+    },
+    {
+      "ageMs": 19060,
+      "adapter": "NVIDIA-0x00000000_0x000106ed",
+      "local": [
+        238018560,
+        971
+      ],
+      "nonlocal": [
+        944689152,
+        444
+      ],
+      "privateBytes": 9390977024
+    },
+    {
+      "ageMs": 70559,
+      "adapter": "NVIDIA-0x00000000_0x000106ed",
+      "local": [
+        267505664,
+        990
+      ],
+      "nonlocal": [
+        917594112,
+        540
+      ],
+      "privateBytes": 9443500032
+    },
+    {
+      "ageMs": 71059,
+      "adapter": "NVIDIA-0x00000000_0x000106ed",
+      "local": [
+        213929984,
+        832
+      ],
+      "nonlocal": [
+        781283328,
+        387
+      ],
+      "privateBytes": 9362309120
+    },
+    {
+      "ageMs": 75571,
+      "adapter": "NVIDIA-0x00000000_0x000106ed",
+      "local": [
+        204668928,
+        777
+      ],
+      "nonlocal": [
+        738705408,
+        338
+      ],
+      "privateBytes": 9319690240
+    },
+    {
+      "ageMs": 76055,
+      "adapter": "NVIDIA-0x00000000_0x000106ed",
+      "local": [
+        174354432,
+        529
+      ],
+      "nonlocal": [
+        401256448,
+        263
+      ],
+      "privateBytes": 9229725696
+    },
+    {
+      "ageMs": 76557,
+      "adapter": "NVIDIA-0x00000000_0x000106ed",
+      "local": [
+        3854336,
+        23
+      ],
+      "nonlocal": [
+        8253440,
+        13
+      ],
+      "privateBytes": 8722976768
+    }
+  ],
+  "measurements": [
+    {
+      "elapsedMs": 7,
+      "pairs": {
+        "0000ff/f3f3f3": 1,
+        "ff0000/ffff00": 4,
+        "0000ff/ffff00": 2,
+        "0000ff/00ff00": 4,
+        "ff0000/00ff00": 3
+      },
+      "frames": [
+        265,
+        258
+      ],
+      "gpuPid": 2292,
+      "engine3dPeakPercent": 25.872974801462366,
+      "host": {
+        "deltaMs": -29,
+        "handles": 2026,
+        "files": 161,
+        "committedBytes": {
+          "NVIDIA": [
+            250818560,
+            985919488
+          ],
+          "Intel": [
+            0,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "elapsedMs": 45016,
+      "pairs": {
+        "ff0000/00ff00": 4,
+        "ff0000/ffff00": 4,
+        "0000ff/ffff00": 2,
+        "0000ff/00ff00": 4
+      },
+      "frames": [
+        2944,
+        2938
+      ],
+      "gpuPid": 2292,
+      "engine3dPeakPercent": 23.73460648023952,
+      "host": {
+        "deltaMs": -37,
+        "handles": 2021,
+        "files": 167,
+        "committedBytes": {
+          "NVIDIA": [
+            267644928,
+            991686656
+          ],
+          "Intel": [
+            0,
+            0
+          ]
+        }
+      }
+    }
+  ],
+  "startupAndSlowCalls": [
+    {
+      "method": "Browser.getVersion",
+      "elapsedMs": 19,
+      "ok": true,
+      "startup": true
+    },
+    {
+      "method": "SystemInfo.getInfo",
+      "elapsedMs": 3,
+      "ok": true,
+      "startup": true
+    },
+    {
+      "method": "SystemInfo.getProcessInfo",
+      "elapsedMs": 25,
+      "ok": true,
+      "startup": true
+    },
+    {
+      "method": "Target.createTarget",
+      "elapsedMs": 43,
+      "ok": true,
+      "startup": true
+    },
+    {
+      "method": "Target.attachToTarget",
+      "elapsedMs": 27,
+      "ok": true,
+      "startup": true
+    },
+    {
+      "method": "Browser.getWindowForTarget",
+      "elapsedMs": 25,
+      "ok": true,
+      "startup": true
+    },
+    {
+      "method": "Page.navigate",
+      "elapsedMs": 38,
+      "ok": true,
+      "startup": true
+    },
+    {
+      "method": "Page.getFrameTree",
+      "elapsedMs": 56,
+      "ok": true,
+      "startup": true
+    },
+    {
+      "method": "Runtime.evaluate",
+      "elapsedMs": 6,
+      "ok": true,
+      "startup": true
+    },
+    {
+      "method": "Runtime.evaluate",
+      "elapsedMs": 9,
+      "ok": true,
+      "startup": true
+    },
+    {
+      "method": "Browser.setWindowBounds",
+      "elapsedMs": 28,
+      "ok": true,
+      "startup": true
+    },
+    {
+      "method": "Runtime.evaluate",
+      "elapsedMs": 401,
+      "ok": true,
+      "startup": true
+    },
+    {
+      "method": "Target.createTarget",
+      "elapsedMs": 38,
+      "ok": true,
+      "startup": true
+    },
+    {
+      "method": "Target.attachToTarget",
+      "elapsedMs": 24,
+      "ok": true,
+      "startup": true
+    },
+    {
+      "method": "Browser.getWindowForTarget",
+      "elapsedMs": 28,
+      "ok": true,
+      "startup": true
+    },
+    {
+      "method": "Page.navigate",
+      "elapsedMs": 33,
+      "ok": true,
+      "startup": true
+    },
+    {
+      "method": "Page.getFrameTree",
+      "elapsedMs": 26,
+      "ok": true,
+      "startup": true
+    },
+    {
+      "method": "Runtime.evaluate",
+      "elapsedMs": 6,
+      "ok": true,
+      "startup": true
+    },
+    {
+      "method": "Runtime.evaluate",
+      "elapsedMs": 5,
+      "ok": true,
+      "startup": true
+    },
+    {
+      "method": "Browser.setWindowBounds",
+      "elapsedMs": 31,
+      "ok": true,
+      "startup": true
+    },
+    {
+      "method": "Runtime.evaluate",
+      "elapsedMs": 35,
+      "ok": true,
+      "startup": true
+    },
+    {
+      "method": "Runtime.evaluate",
+      "elapsedMs": 284,
+      "ok": true,
+      "startup": true
+    }
+  ],
+  "driverMemory": [
+    {
+      "pid": 1284,
+      "api": 11,
+      "browserGPU": false,
+      "events": 53,
+      "range": {
+        "total": [
+          205213696,
+          205213696
+        ],
+        "allocated": [
+          86409216,
+          86409216
+        ],
+        "used": [
+          11476992,
+          11509760
+        ]
+      },
+      "snapshots": [
+        [
+          14187,
+          205213696,
+          86409216,
+          11476992
+        ],
+        [
+          29218,
+          205213696,
+          86409216,
+          11476992
+        ],
+        [
+          44234,
+          205213696,
+          86409216,
+          11493120
+        ],
+        [
+          57234,
+          205213696,
+          86409216,
+          11509760
+        ]
+      ]
+    },
+    {
+      "pid": 2292,
+      "api": 11,
+      "browserGPU": true,
+      "events": 51,
+      "range": {
+        "total": [
+          123408384,
+          123408384
+        ],
+        "allocated": [
+          104857600,
+          104857600
+        ],
+        "used": [
+          22663680,
+          27906560
+        ]
+      },
+      "snapshots": [
+        [
+          14187,
+          123408384,
+          104857600,
+          22663680
+        ],
+        [
+          29218,
+          123408384,
+          104857600,
+          24760832
+        ],
+        [
+          44234,
+          123408384,
+          104857600,
+          27906560
+        ],
+        [
+          57234,
+          123408384,
+          104857600,
+          27905024
+        ]
+      ]
+    }
+  ],
+  "rendererMemory": [
+    {
+      "ctx": 4,
+      "id": 4,
+      "vendor": "0x10de",
+      "device": "0x27e0",
+      "immediate": 0,
+      "startTickMs": 352824437,
+      "snapshots": [
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          70453,
+          73764864,
+          4194304,
+          0,
+          0,
+          4,
+          0
+        ]
+      ],
+      "last": {
+        "event": "pre_destroy",
+        "tickMs": 352894890,
+        "ageMs": 70453,
+        "ctx": 4,
+        "id": 4,
+        "vendor": "0x10de",
+        "device": "0x27e0",
+        "immediate": 0,
+        "allocs": 4,
+        "frees": 0,
+        "allocBytes": 73764864,
+        "freeBytes": 0,
+        "liveBytes": 73764864,
+        "peakBytes": 73764864,
+        "importBytes": 0,
+        "importLiveBytes": 0,
+        "deviceLocalLiveBytes": 4194304,
+        "deferredPeak": 0,
+        "deferred": {
+          "DESCRIPTOR_SET_LAYOUT": 0,
+          "PIPELINE_LAYOUT": 0,
+          "PIPELINE": 0,
+          "RENDER_PASS": 0,
+          "SHADER_MODULE": 0,
+          "FRAMEBUFFER": 0,
+          "SAMPLER": 0,
+          "IMAGE_VIEW": 0,
+          "BUFFER_VIEW": 0,
+          "DESCRIPTOR_UPDATE_TEMPLATE": 0,
+          "SAMPLER_YCBCR_CONVERSION": 0,
+          "PIPELINE_CACHE": 0,
+          "EVENT": 0,
+          "QUERY_POOL": 0,
+          "ACCELERATION_STRUCTURE_KHR": 0
+        }
+      }
+    },
+    {
+      "ctx": 4,
+      "id": 58,
+      "vendor": "0x10de",
+      "device": "0x27e0",
+      "immediate": 0,
+      "startTickMs": 352825765,
+      "snapshots": [
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "last": {
+        "event": "pre_destroy",
+        "tickMs": 352826031,
+        "ageMs": 266,
+        "ctx": 4,
+        "id": 58,
+        "vendor": "0x10de",
+        "device": "0x27e0",
+        "immediate": 0,
+        "allocs": 1,
+        "frees": 1,
+        "allocBytes": 4096,
+        "freeBytes": 4096,
+        "liveBytes": 0,
+        "peakBytes": 4096,
+        "importBytes": 0,
+        "importLiveBytes": 0,
+        "deviceLocalLiveBytes": 0,
+        "deferredPeak": 6,
+        "deferred": {
+          "DESCRIPTOR_SET_LAYOUT": 3,
+          "PIPELINE_LAYOUT": 1,
+          "PIPELINE": 1,
+          "RENDER_PASS": 0,
+          "SHADER_MODULE": 0,
+          "FRAMEBUFFER": 0,
+          "SAMPLER": 1,
+          "IMAGE_VIEW": 0,
+          "BUFFER_VIEW": 0,
+          "DESCRIPTOR_UPDATE_TEMPLATE": 0,
+          "SAMPLER_YCBCR_CONVERSION": 0,
+          "PIPELINE_CACHE": 0,
+          "EVENT": 0,
+          "QUERY_POOL": 0,
+          "ACCELERATION_STRUCTURE_KHR": 0
+        }
+      }
+    },
+    {
+      "ctx": 8,
+      "id": 95,
+      "vendor": "0x10de",
+      "device": "0x27e0",
+      "immediate": 0,
+      "startTickMs": 352826171,
+      "snapshots": [
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          63110,
+          128671744,
+          31588352,
+          29970432,
+          50,
+          114,
+          57
+        ]
+      ],
+      "last": {
+        "event": "pre_destroy",
+        "tickMs": 352895000,
+        "ageMs": 68829,
+        "ctx": 8,
+        "id": 95,
+        "vendor": "0x10de",
+        "device": "0x27e0",
+        "immediate": 0,
+        "allocs": 114,
+        "frees": 107,
+        "allocBytes": 165568512,
+        "freeBytes": 66932736,
+        "liveBytes": 98635776,
+        "peakBytes": 132702208,
+        "importBytes": 45797376,
+        "importLiveBytes": 2457600,
+        "deviceLocalLiveBytes": 29065216,
+        "deferredPeak": 101,
+        "deferred": {
+          "DESCRIPTOR_SET_LAYOUT": 0,
+          "PIPELINE_LAYOUT": 0,
+          "PIPELINE": 0,
+          "RENDER_PASS": 0,
+          "SHADER_MODULE": 0,
+          "FRAMEBUFFER": 0,
+          "SAMPLER": 0,
+          "IMAGE_VIEW": 101,
+          "BUFFER_VIEW": 0,
+          "DESCRIPTOR_UPDATE_TEMPLATE": 0,
+          "SAMPLER_YCBCR_CONVERSION": 0,
+          "PIPELINE_CACHE": 0,
+          "EVENT": 0,
+          "QUERY_POOL": 0,
+          "ACCELERATION_STRUCTURE_KHR": 0
+        }
+      }
+    },
+    {
+      "ctx": 14,
+      "id": 4,
+      "vendor": "0x10de",
+      "device": "0x27e0",
+      "immediate": 0,
+      "startTickMs": 352827406,
+      "snapshots": [
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          67047,
+          154898432,
+          8388608,
+          12288000,
+          0,
+          6,
+          0
+        ]
+      ],
+      "last": {
+        "event": "pre_destroy",
+        "tickMs": 352894453,
+        "ageMs": 67047,
+        "ctx": 14,
+        "id": 4,
+        "vendor": "0x10de",
+        "device": "0x27e0",
+        "immediate": 0,
+        "allocs": 6,
+        "frees": 0,
+        "allocBytes": 154898432,
+        "freeBytes": 0,
+        "liveBytes": 154898432,
+        "peakBytes": 154898432,
+        "importBytes": 12288000,
+        "importLiveBytes": 12288000,
+        "deviceLocalLiveBytes": 8388608,
+        "deferredPeak": 0,
+        "deferred": {
+          "DESCRIPTOR_SET_LAYOUT": 0,
+          "PIPELINE_LAYOUT": 0,
+          "PIPELINE": 0,
+          "RENDER_PASS": 0,
+          "SHADER_MODULE": 0,
+          "FRAMEBUFFER": 0,
+          "SAMPLER": 0,
+          "IMAGE_VIEW": 0,
+          "BUFFER_VIEW": 0,
+          "DESCRIPTOR_UPDATE_TEMPLATE": 0,
+          "SAMPLER_YCBCR_CONVERSION": 0,
+          "PIPELINE_CACHE": 0,
+          "EVENT": 0,
+          "QUERY_POOL": 0,
+          "ACCELERATION_STRUCTURE_KHR": 0
+        }
+      }
+    },
+    {
+      "ctx": 15,
+      "id": 33,
+      "vendor": "0x10de",
+      "device": "0x27e0",
+      "immediate": 0,
+      "startTickMs": 352827578,
+      "snapshots": [
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          66640,
+          24580096,
+          0,
+          0,
+          0,
+          7,
+          0
+        ]
+      ],
+      "last": {
+        "event": "pre_destroy",
+        "tickMs": 352894218,
+        "ageMs": 66640,
+        "ctx": 15,
+        "id": 33,
+        "vendor": "0x10de",
+        "device": "0x27e0",
+        "immediate": 0,
+        "allocs": 7,
+        "frees": 0,
+        "allocBytes": 24580096,
+        "freeBytes": 0,
+        "liveBytes": 24580096,
+        "peakBytes": 24580096,
+        "importBytes": 0,
+        "importLiveBytes": 0,
+        "deviceLocalLiveBytes": 0,
+        "deferredPeak": 0,
+        "deferred": {
+          "DESCRIPTOR_SET_LAYOUT": 0,
+          "PIPELINE_LAYOUT": 0,
+          "PIPELINE": 0,
+          "RENDER_PASS": 0,
+          "SHADER_MODULE": 0,
+          "FRAMEBUFFER": 0,
+          "SAMPLER": 0,
+          "IMAGE_VIEW": 0,
+          "BUFFER_VIEW": 0,
+          "DESCRIPTOR_UPDATE_TEMPLATE": 0,
+          "SAMPLER_YCBCR_CONVERSION": 0,
+          "PIPELINE_CACHE": 0,
+          "EVENT": 0,
+          "QUERY_POOL": 0,
+          "ACCELERATION_STRUCTURE_KHR": 0
+        }
+      }
+    },
+    {
+      "ctx": 19,
+      "id": 4,
+      "vendor": "0x10de",
+      "device": "0x27e0",
+      "immediate": 0,
+      "startTickMs": 352836921,
+      "snapshots": [
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          51969,
+          123412480,
+          33554432,
+          0,
+          30,
+          95,
+          38
+        ]
+      ],
+      "last": {
+        "event": "pre_destroy",
+        "tickMs": 352889281,
+        "ageMs": 52360,
+        "ctx": 19,
+        "id": 4,
+        "vendor": "0x10de",
+        "device": "0x27e0",
+        "immediate": 0,
+        "allocs": 95,
+        "frees": 38,
+        "allocBytes": 134291456,
+        "freeBytes": 10878976,
+        "liveBytes": 123412480,
+        "peakBytes": 125820928,
+        "importBytes": 0,
+        "importLiveBytes": 0,
+        "deviceLocalLiveBytes": 33554432,
+        "deferredPeak": 53,
+        "deferred": {
+          "DESCRIPTOR_SET_LAYOUT": 0,
+          "PIPELINE_LAYOUT": 0,
+          "PIPELINE": 0,
+          "RENDER_PASS": 0,
+          "SHADER_MODULE": 0,
+          "FRAMEBUFFER": 0,
+          "SAMPLER": 0,
+          "IMAGE_VIEW": 53,
+          "BUFFER_VIEW": 0,
+          "DESCRIPTOR_UPDATE_TEMPLATE": 0,
+          "SAMPLER_YCBCR_CONVERSION": 0,
+          "PIPELINE_CACHE": 0,
+          "EVENT": 0,
+          "QUERY_POOL": 0,
+          "ACCELERATION_STRUCTURE_KHR": 0
+        }
+      }
+    }
+  ],
+  "trace": {
+    "successBySource": {
+      "surface": {
+        "status": {
+          "0": 81
+        },
+        "count": 81,
+        "intervalUs": {
+          "median": 31203.5,
+          "p95": 32897
+        },
+        "rateHz": 1.079,
+        "prepareUs": {
+          "median": 58,
+          "p95": 84
+        },
+        "submitUs": {
+          "median": 42,
+          "p95": 60
+        },
+        "presentUs": {
+          "median": 35,
+          "p95": 46
+        },
+        "waitUs": {
+          "median": 495,
+          "p95": 744
+        }
+      },
+      "gl": {
+        "status": {
+          "-1000001004": 1,
+          "0": 4
+        },
+        "count": 4,
+        "intervalUs": {
+          "median": 49635,
+          "p95": 2750175
+        },
+        "rateHz": 1.066,
+        "prepareUs": {
+          "median": 1140.5,
+          "p95": 21919
+        },
+        "submitUs": {
+          "median": 28.5,
+          "p95": 43
+        },
+        "presentUs": {
+          "median": 53.0,
+          "p95": 265
+        },
+        "waitUs": {
+          "median": 318.0,
+          "p95": 547
+        }
+      },
+      "blob": {
+        "status": {
+          "0": 2932
+        },
+        "count": 2932,
+        "intervalUs": {
+          "median": 16764,
+          "p95": 19442
+        },
+        "rateHz": 43.144,
+        "prepareUs": {
+          "median": 44.5,
+          "p95": 61
+        },
+        "submitUs": {
+          "median": 27.0,
+          "p95": 37
+        },
+        "presentUs": {
+          "median": 114.0,
+          "p95": 154
+        },
+        "waitUs": {
+          "median": 223.0,
+          "p95": 301
+        }
+      }
+    },
+    "fences": {
+      "requests": 23036,
+      "responses": 23036,
+      "pending": 0,
+      "unmatchedResponses": 0
+    },
+    "bufferEvents": {
+      "retain": 3,
+      "release": 3,
+      "unmatchedStarts": 0,
+      "unmatchedEnds": 0
+    },
+    "wglEvents": {
+      "create": 3,
+      "delete": 3,
+      "unmatchedStarts": 0,
+      "unmatchedEnds": 0
+    },
+    "guestContextCommands": {
+      "create": 5,
+      "destroy": 3,
+      "unmatchedStarts": 2,
+      "unmatchedEnds": 0
+    },
+    "setScanoutBlobCommands": null,
+    "flushCommands": null,
+    "guestBlobCommands": {
+      "create": 149,
+      "unref": 32,
+      "reuseBeforeUnref": 0,
+      "outstanding": 117,
+      "bytes": 218550272,
+      "peak": 144,
+      "peakBytes": 473985024,
+      "mostFrequentSizes": [
+        [
+          16384,
+          32
+        ],
+        [
+          262144,
+          24
+        ],
+        [
+          20480,
+          15
+        ],
+        [
+          4096000,
+          12
+        ],
+        [
+          135168,
+          10
+        ],
+        [
+          65536,
+          8
+        ],
+        [
+          4096,
+          7
+        ],
+        [
+          8388608,
+          7
+        ]
+      ]
+    }
+  }
+}

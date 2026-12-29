@@ -1,7 +1,8 @@
 {
   "sources": {
-    "qemu": "5518254caca70b15617b1c6a66d7596408ddaa1b",
+    "qemu": "a1c87498d96e71d11e3cfbb2d0ae60a2f296062c",
     "renderer": "8bcec45ff8bd7e829522a245fb127079680c6980",
+    "diagnosticRenderer": "8b9f14f2556cf8a1962162fabe4448a2effb3d07",
     "keycodemapdb": "f5772a62ec52591ff6870b7e8ef32482371f22c6",
     "toolchainSHA256": "5650E2FF625C6FEF0FD84A04DAD5BCA18F70558ACCBE761E673EECA764DED93A"
   },
@@ -38,9 +39,9 @@
     },
     "native-min": {
       "peCount": 19,
-      "peBytes": 40017316,
-      "archiveBytes": 12181577,
-      "archiveSHA256": "980da4e4a38e7571c5a812cd69684f0ba6d2d428a7ba029e8a3f0adfbf72e368",
+      "peBytes": 40020036,
+      "archiveBytes": 12182702,
+      "archiveSHA256": "3b14da2581488c5f57c546a6e098c8f9aa88f1f2b4bd637bd5939f0d270b4898",
       "peSHA256": {
         "libbz2-1.dll": "1790bf6473c9d48db14c1f0ee8124142327556d281299ea2a72ee361118ee01a",
         "libepoxy-0.dll": "dc4055b53d0d6507740e9f3be18c9f2b1318faa531b9b2913eef3c5332fffedc",
@@ -60,7 +61,7 @@
         "libwinpthread-1.dll": "8aea76a1541fa76faf73b2c44eeb718dacd988d05c5c6970761a5c4ef94b776c",
         "libz-1.dll": "95cff90b9096e42749ba2b3394aa33d7d8ad49e02f467b8c4e741c6406bb291d",
         "libzstd.dll": "c9385b280b42360556b7f343be97615f02ab247a13131fbc5010940da1ed5f42",
-        "qemu-system-x86_64.exe": "63eee61d88054a9c6fa2bc41ce72fe622a57f926f11d1ba31198ff78bc9d90a2"
+        "qemu-system-x86_64.exe": "74e4fda48bdf31db7e6a9923c02fbde6d167a2da52fb8511bed91faadb4b36da"
       },
       "build": {
         "variant": "native-min",
@@ -84,7 +85,7 @@
             "DBUS_DISPLAY"
           ]
         },
-        "qemuCommit": "5518254caca70b15617b1c6a66d7596408ddaa1b",
+        "qemuCommit": "a1c87498d96e71d11e3cfbb2d0ae60a2f296062c",
         "keycodemapdb": "f5772a62ec52591ff6870b7e8ef32482371f22c6",
         "qemu": "QEMU emulator version 11.2.0 (winq-11.2)",
         "displays": [
@@ -97,7 +98,7 @@
           "   -display backend,option=value,option=value...",
           "For a short list of the suboptions for each display, see the top-level -help output; more detail is in the documentation."
         ],
-        "runtimeSHA256": "D994941ACFCE7A3AFC1FD3918639286688B8063F6E50D960409ADE3B757A0185"
+        "runtimeSHA256": "14B48883261C0938DC127B50459A5F7873742C1C9C67388E0DA2E51778D80B77"
       },
       "imports": {
         "libbz2-1.dll": {
@@ -181,9 +182,9 @@
     },
     "native-compat": {
       "peCount": 22,
-      "peBytes": 45690177,
-      "archiveBytes": 14455889,
-      "archiveSHA256": "0653a861000e7a755f7dda215d7c2120c57d109a43d085630ab636f88685a65b",
+      "peBytes": 45692897,
+      "archiveBytes": 14455993,
+      "archiveSHA256": "94bdcf49eec1dbb438d1e22d80e9256a081537e79a6065c40ecbd5a4078b7599",
       "peSHA256": {
         "libbz2-1.dll": "1790bf6473c9d48db14c1f0ee8124142327556d281299ea2a72ee361118ee01a",
         "libepoxy-0.dll": "dc4055b53d0d6507740e9f3be18c9f2b1318faa531b9b2913eef3c5332fffedc",
@@ -204,7 +205,7 @@
         "libwinpthread-1.dll": "8aea76a1541fa76faf73b2c44eeb718dacd988d05c5c6970761a5c4ef94b776c",
         "libz-1.dll": "95cff90b9096e42749ba2b3394aa33d7d8ad49e02f467b8c4e741c6406bb291d",
         "libzstd.dll": "c9385b280b42360556b7f343be97615f02ab247a13131fbc5010940da1ed5f42",
-        "qemu-system-x86_64.exe": "c72250dacab7657cc9a7a8c4c7bf6279163af6277e4c3a839ee0bd3d8405c57d",
+        "qemu-system-x86_64.exe": "5b6a245934883260179e1f5357f372d97342b7d4376918525198d8779bb16dd2",
         "SDL2.dll": "7fa24ddb2eb8a5a456456b503e0615618074a5f644baff489590e8a9e48eec38",
         "SDL3.dll": "14999b0289da085915de5f3932cee1970d239440a9bf76b665feea75d8772258"
       },
@@ -225,7 +226,7 @@
             "GTK"
           ]
         },
-        "qemuCommit": "5518254caca70b15617b1c6a66d7596408ddaa1b",
+        "qemuCommit": "a1c87498d96e71d11e3cfbb2d0ae60a2f296062c",
         "keycodemapdb": "f5772a62ec52591ff6870b7e8ef32482371f22c6",
         "qemu": "QEMU emulator version 11.2.0 (winq-11.2)",
         "displays": [
@@ -241,7 +242,7 @@
           "   -display backend,option=value,option=value...",
           "For a short list of the suboptions for each display, see the top-level -help output; more detail is in the documentation."
         ],
-        "runtimeSHA256": "A372B8633DA1C189CAF10F2B3806D6E14652704D2BECDE69F00DBF9F76623D4B"
+        "runtimeSHA256": "ACB858F5B926429F785A27E6593C610B95E4C0DE22D17619186C2AC586C7A3D7"
       },
       "imports": {
         "libbz2-1.dll": {
@@ -345,7 +346,7 @@
       "peCount": 4,
       "peBytes": 4774526,
       "archiveBytes": 1520761,
-      "archiveSHA256": "a2b788f3fede45165da5e00a06b79bb710b99fdc0ad92763332023b6408a0b53",
+      "archiveSHA256": "564113b4f5155532260dda30b229dbd3abb9c8adc898a5d1bc1aece26240bc4f",
       "peSHA256": {
         "libepoxy-0.dll": "dc4055b53d0d6507740e9f3be18c9f2b1318faa531b9b2913eef3c5332fffedc",
         "libgcc_s_seh-1.dll": "8f02112916a37b44dd19d9d4be0dbc226525a2692b77910ea087bc2a4c300cbb",
