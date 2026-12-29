@@ -1,5 +1,7 @@
 # core
 
+V2.6 和 V2.7 的 [镜像、原生显示构建及验收](V27.md) 位于 `v26-v27` 分支。使用 `task v27:lab -- -Image <镜像编号>` 在独立系统盘和数据子盘启动原生无 SDL 版本，随后用 `task v27:stop` 关机。原有入口保持不变。
+
 M1 在 CS64 上从官方 WIM 离线构建 Windows Server 2025 Standard Server Core。输入路径见 `scripts/common.ps1`。默认使用 Scoop QEMU 11.2.0 的 x86_64 模拟器、qemu-img 和 EDK2，固定 `-cpu host -accel whpx`，不回退至 TCG。使用 PowerShell 7 和 Task，SSH agent 须提供唯一的登录密钥。
 
 ## 操作
