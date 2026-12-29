@@ -1,5 +1,8 @@
-param([Parameter(Mandatory)][string]$Action, [switch]$Winq, [switch]$Native, [switch]$Gui, [ValidateSet('base','winq','display','native-min','native-compat')][string]$Backend,[switch]$V0,[switch]$V1,[switch]$V2,[switch]$BrowserNetwork,[switch]$Lab,[ValidatePattern("^[a-f0-9]{32}$")][string]$BuildId,[ValidateSet("M0","M1")][string]$Control)
+param([Parameter(Mandatory)][string]$Action, [switch]$Winq, [switch]$Native, [switch]$Gui, [ValidateSet('base','winq','display','native-min','native-compat')][string]$Backend,[switch]$V0,[switch]$V1,[switch]$V2,[switch]$BrowserNetwork,[switch]$Lab,[ValidatePattern("^[a-f0-9]{32}$")][string]$Image,[ValidatePattern("^[a-f0-9]{32}$")][string]$BuildId,[ValidateSet("M0","M1")][string]$Control)
 . "$PSScriptRoot/common.ps1"
+if ($Image -and (!$V2 -or $Action -notin 'test','scanout','lab')) {
+    throw 'V2.6 images are read-only parents for isolated tests'
+}
 if ($BrowserNetwork -and (!$V2 -or $Action -ne 'provision')) { throw 'BrowserNetwork requires V2 provisioning' }
 if ($Lab -and (!$V2 -or $Action -notin 'ssh','stop','audit')) { throw 'Invalid lab action' }
 $unified = $Backend -in 'native-min','native-compat'
@@ -208,6 +211,22 @@ if ($V2) {
         $parent = "$build\$parentId"
         $base = "$parent\run.qcow2"
         if (!(Get-Item $base).IsReadOnly) { throw 'Parent is writable' }
+        if ($Image) {
+            $folder = "$root\dist\v26\images\$Image"
+            $meta = Get-Content "$folder\image.json" -Raw | ConvertFrom-Json
+            $system = "$folder\system.qcow2"
+            $info = & $img info --output=json -f qcow2 $system | ConvertFrom-Json
+            if ($meta.build -ne $id -or $meta.provisioned -ne $parentId -or
+                $meta.image -ne $Image -or $info.'full-backing-filename' -ne $base -or
+                !(Get-Item $system).IsReadOnly -or (Get-Item $system).LinkType -or
+                (Get-FileHash $system).Hash -ne $meta.sha256 -or
+                (Get-FileHash $base).Hash -ne $meta.provisionedSha256 -or
+                (Get-FileHash $seed).Hash -ne $meta.seedSha256 -or
+                (Get-FileHash "$build\base.qcow2").Hash -ne $meta.baseSha256) {
+                throw 'V2.6 image chain mismatch'
+            }
+            $base = $system
+        }
         $temporary = $Action -in 'lab','test','scanout'
         if ($temporary) {
             $out += '\test'

@@ -42,7 +42,7 @@ async function connect() {
             }
         }
         else if (["Network.responseReceived", "Page.loadEventFired", "Browser.downloadProgress",
-            "Browser.downloadWillBegin", "Network.webSocketFrameReceived", "Network.loadingFailed"].includes(msg.method)) events.push(msg);
+            "Browser.downloadWillBegin", "Network.webSocketFrameReceived", "Network.loadingFailed", "Tracing.tracingComplete"].includes(msg.method)) events.push(msg);
     };
     ws.onclose = () => {
         for (const reject of pending.values()) reject({error: {message: "Connection closed"}});
@@ -212,8 +212,8 @@ async function run() {
     if (suite !== "full") {
         assert.equal(port, "2213");
         try {
-            const {runChecks} = await import("./v26-network.js");
-            await runChecks({suite, check, tab, evaluate, navigate, call, poll, events, guestModules,
+            const {runChecks} = suite === "downloads" ? await import("./v26-downloads.js") : await import("./v26-network.js");
+            await runChecks({suite, report, check, tab, evaluate, navigate, call, poll, events, guestModules,
                 port, knownHosts, page: (...args) => page(...args)});
         } finally {
             await check("browserClose", closeBrowser);
