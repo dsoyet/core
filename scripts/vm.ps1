@@ -14,7 +14,11 @@ if ($V0) {
     $out += "\$variant"
     CheckDirectory $out
     if ($Control) { $out += "\controls"; CheckDirectory $out }
-    if ($V1) { if ($Backend -ne "display") { $Backend = "winq" }; if ($Control) { throw "Invalid control" } }
+    if ($V1) {
+        if ($Control) { throw "Invalid control" }
+        if (!$Backend) { $Backend = 'winq' }
+        if ($Backend -eq 'base' -and $Action -notin 'test','stop') { throw 'V1 base is a headless comparison only' }
+    }
     if (!$Backend) { $Backend = "base" }
     $qemu = "$root\dist\m20\$Backend\qemu-system-x86_64.exe"
     $expected = if ($Backend -eq "display") {
@@ -65,6 +69,12 @@ if ($V1 -and $Action -eq 'vga-control') {
 }
 $base = if ($Control) { "$root\dist\build-$id\base.qcow2" } else { "$build\base.qcow2" }
 if (!(Get-Item $base).IsReadOnly) { throw 'Expected read-only base' }
+if ($V1 -and $Backend -eq 'base') {
+    $out += '\controls'
+    $build = "$out\build-$id"
+    CheckDirectory $out
+    CheckDirectory $build
+}
 if ($V0 -and !$V1 -and $Backend -eq 'winq') {
     $accepted = Get-Content "$build\active"
     if ($accepted -notmatch '^[0-9a-f]{32}$') { throw 'Invalid official run' }
