@@ -17,6 +17,12 @@ native = backend.startswith("native-")
 console = sys.argv[1:] == ["native-min", "m0", "--console"]
 if "--console" in sys.argv and not console:
     sys.exit("Console capture requires native-min m0 --console")
+load = sys.argv[1:] == ["native-min", "m22", "--load"]
+if "--load" in sys.argv and not load:
+    sys.exit("Concurrent GPU load requires native-min m22 --load")
+if load:
+    import linux_load
+
 root = Path.cwd()
 meter = root / "dist/v27/meter.exe"
 sample = meter.is_file()
@@ -240,6 +246,9 @@ def regress(stage, folder):
         gpu_path.write_text(gpu_path.read_text().replace("venus=on", "venus=on,stats=on"))
         events = ["cmd_res_unref", "cmd_ctx_destroy", "cmd_res_unmap_blob",
                   "fence_ctrl", "fence_resp", "inc_inflight_fences", "dec_inflight_fences"]
+        if load:
+            events.append("cmd_ctx_create")
+            code = linux_load.install(dst, code)
         traces = "".join(f"virtio_gpu_{e}\n" for e in events)
         (dst / "events").write_text(traces + ("win32_vk_*\n" if native else ""))
         code = code.replace('"-accel", "whpx"', '"-D", "gpu.trace", "-trace", "events=events", "-accel", "whpx"')
@@ -334,6 +343,8 @@ def regress(stage, folder):
         counts["drained"] = bool(sent and sorted(sent) == sorted(done) and pending and pending[-1] == "0"
                                  and counts["inc_inflight_fences"] == counts["dec_inflight_fences"] == len(sent))
         (dst / "sync.json").write_text(json.dumps(counts, indent=2))
+        if load:
+            linux_load.finish(dst, trace, counts)
         if not all(counts.values()):
             raise RuntimeError(counts)
     if stage == "m3" and "ZED-PASS" not in boot:
@@ -348,7 +359,7 @@ failures = {}
 folders = {"m0": "m23/m0", "m1": ".", "m2": "m23/m2",
            "m22": "m23/native", "m3": "m3", "m4": "m4"}
 local_tls = sys.argv[2:] == ["m4", "--local-cert"]
-stages = ["m0"] if console else ["m4"] if local_tls else sys.argv[2:] or ("m2", "m22", "m3")
+stages = ["m22"] if load else ["m0"] if console else ["m4"] if local_tls else sys.argv[2:] or ("m2", "m22", "m3")
 for stage in stages:
     folder = folders[stage]
     try:
@@ -358,6 +369,7 @@ for stage in stages:
         print(stage, exc, file=sys.stderr, flush=True)
 (run / "result.json").write_text(json.dumps({
     "backend": backend, "renderer_sha256": renderer_hash,
+    **({"load_rounds": linux_load.ROUNDS} if load else {}),
     "timer": timer, "kernel_timer": kernel_timer or "default", "accel": accel, "meter": sample,
     "m4_local_cert": local_tls, "failures": failures, "passed": not failures
 }, indent=2))

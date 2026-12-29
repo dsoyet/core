@@ -109,6 +109,7 @@ tasks:
   v27:window-build: cl.exe /nologo /O1 /MT /EHsc /std:c++17 /W4 /WX /Fo:dist/v27/window.obj /Fe:dist/v27/window.exe tests/v27-window.cpp user32.lib gdi32.lib dwmapi.lib
   v27:window: dist/v27/window.exe {{.CLI_ARGS}}
   v27:linux-power: uv run --no-project python tests/v27-linux-power.py
+  v27:linux-load: uv run --no-project python -B tests/linux.py native-min m22 --load
   v27:linux: uv run --no-project python tests/linux.py {{.BACKEND | default "native-min"}} m0 m1 m2 m22 m3 m4
   v27:linux-m4-local: uv run --no-project python tests/linux.py {{.BACKEND | default "native-min"}} m4 --local-cert
   v27:windows: pwsh -NoProfile -File scripts/vm.ps1 scanout -V2 -Backend {{.BACKEND | default "native-min"}} {{.CLI_ARGS}}
