@@ -108,6 +108,12 @@ def capture_console(vm, images, cmd, send, expect, log, phase):
         raise RuntimeError("No visible console transition")
 
 
+# One suite can span many minutes. Freeze helper sources at startup so a
+# later worktree update cannot mix new source lines with old code objects.
+observer_source = inspect.getsource(observe) if sample else ""
+console_source = inspect.getsource(capture_console) if console else ""
+
+
 def instrument(code):
     before_boot = "\ntimings = {}\n"
     vm_scope = "\n    ) as vm:\n"
@@ -125,7 +131,7 @@ idx = cmd.index("-append") + 1
 args = [a for a in cmd[idx].split() if a != "nomodeset" and not a.startswith("console=")]
 cmd[idx] = " ".join(args + ["nomodeset", "console=tty0", "console=ttyS0"])
 cmd.extend(["-vga", "std"])
-""" + inspect.getsource(capture_console)
+""" + console_source
         launch = "cmd, cwd=images, stdin=subprocess.PIPE"
         restart = '                start = time.monotonic()\n                send(b"reboot")'
         shutdown = '                send(b"poweroff")'
@@ -137,7 +143,7 @@ cmd.extend(["-vga", "std"])
             call = f'                capture_console(vm, images, cmd, send, expect, log, "{phase}")\n'
             code = code.replace(site, call + site)
     if sample:
-        setup += "\nfrom contextlib import contextmanager\n\n" + inspect.getsource(observe)
+        setup += "\nfrom contextlib import contextmanager\n\n" + observer_source
         code = code.replace(vm_scope, f"\n    ) as vm, observe(vm, {str(meter)!r}, images, logfile):\n")
     return code.replace(before_boot, setup + before_boot)
 
@@ -204,7 +210,9 @@ def regress(stage, folder):
         code = code.replace('"-nographic"', f'"-serial", "stdio", "-display", "{display}"')
     if console:
         shutil.copyfile(root / "tests/v27-screen.ps1", dst / "v27-screen.ps1")
-    harness.write_text(instrument(code))
+    code = instrument(code)
+    compile(code, str(harness), "exec")
+    harness.write_text(code)
     if stage in ("m0", "m1"):
         subprocess.run([sys.executable, "test.py", stage], cwd=dst, check=True)
         print(stage, "serial passed, review boot.png and reboot.png" if console else "passed", flush=True)
