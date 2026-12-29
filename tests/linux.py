@@ -14,6 +14,9 @@ if len(sys.argv) > 1 and sys.argv[1] not in ("winq", "display", "native-min", "n
     sys.exit("Usage: python tests/linux.py [winq|display|native-min|native-compat] [stages...]")
 backend = sys.argv[1] if len(sys.argv) > 1 else "winq"
 native = backend.startswith("native-")
+console = sys.argv[1:] == ["native-min", "m0", "--console"]
+if "--console" in sys.argv and not console:
+    sys.exit("Console capture requires native-min m0 --console")
 root = Path.cwd()
 meter = root / "dist/v27/meter.exe"
 sample = meter.is_file()
@@ -78,6 +81,33 @@ def observe(vm, meter, images, logfile):
         raise RuntimeError(f"Incomplete or mismatched PID evidence in {path}")
 
 
+def capture_console(vm, images, cmd, send, expect, log, phase):
+    """Run in the disposable M0 harness. The two desktop PNGs require visual review."""
+    marker = "CORE-VGA-" + phase.upper()
+    send(f"(echo {marker} && hello) >/dev/tty1; echo VGA-RC:$?".encode())
+    expect(b"\nVGA-RC:")
+    status = vm.stdout.readline()
+    log.write(status)
+    if status.strip() != b"0":
+        raise RuntimeError(f"Writing {marker} to tty1 failed, see boot.log")
+    path = images / "console.json"
+    report = ({"pid": vm.pid, "hwnd": 0, "args": cmd, "host": [], "visualVerdict": "review-required"}
+              if phase == "boot" else json.loads(path.read_text()))
+    if vm.poll() is not None or vm.pid != report["pid"]:
+        raise RuntimeError("M0 console process changed")
+    png = images / f"{phase}.png"
+    report["hwnd"] = int(subprocess.check_output(
+        ["pwsh", "-NoProfile", "-File", images / "v27-screen.ps1", "-CapturePid", str(vm.pid),
+         "-ExpectedHwnd", str(report["hwnd"]), "-PngFile", png],
+        stdin=subprocess.DEVNULL, creationflags=subprocess.CREATE_NO_WINDOW, timeout=20,
+    ))
+    report["host"].append({"hwnd": report["hwnd"], "file": png.name, "marker": marker,
+                           "sha256": hashlib.sha256(png.read_bytes()).hexdigest()})
+    path.write_text(json.dumps(report, indent=2))
+    if phase == "reboot" and report["host"][0]["sha256"] == report["host"][1]["sha256"]:
+        raise RuntimeError("No visible console transition")
+
+
 def instrument(code):
     before_boot = "\ntimings = {}\n"
     vm_scope = "\n    ) as vm:\n"
@@ -88,6 +118,24 @@ def instrument(code):
         setup += f'\ncmd[cmd.index("-append") + 1] += " {kernel_timer}"\n'
     if accel != "whpx":
         setup += f'\ncmd[cmd.index("-accel") + 1] = "{accel}"\n'
+    if console:
+        # Keep ttyS0 last for the original ash login. Affect only the copied harness.
+        setup += """
+idx = cmd.index("-append") + 1
+args = [a for a in cmd[idx].split() if a != "nomodeset" and not a.startswith("console=")]
+cmd[idx] = " ".join(args + ["nomodeset", "console=tty0", "console=ttyS0"])
+cmd.extend(["-vga", "std"])
+""" + inspect.getsource(capture_console)
+        launch = "cmd, cwd=images, stdin=subprocess.PIPE"
+        restart = '                start = time.monotonic()\n                send(b"reboot")'
+        shutdown = '                send(b"poweroff")'
+        if (any(code.count(s) != 1 for s in (launch, restart, shutdown, '"-serial", "stdio"', '"-append",'))
+                or '"-vga"' in code):
+            raise RuntimeError("Unexpected M0 console contract")
+        code = code.replace(launch, launch + ", creationflags=subprocess.CREATE_NO_WINDOW")
+        for site, phase in ((restart, "boot"), (shutdown, "reboot")):
+            call = f'                capture_console(vm, images, cmd, send, expect, log, "{phase}")\n'
+            code = code.replace(site, call + site)
     if sample:
         setup += "\nfrom contextlib import contextmanager\n\n" + inspect.getsource(observe)
         code = code.replace(vm_scope, f"\n    ) as vm, observe(vm, {str(meter)!r}, images, logfile):\n")
@@ -154,10 +202,12 @@ def regress(stage, folder):
     if stage in ("m0", "m1"):
         display = "win32-vulkan" if native else "sdl"
         code = code.replace('"-nographic"', f'"-serial", "stdio", "-display", "{display}"')
+    if console:
+        shutil.copyfile(root / "tests/v27-screen.ps1", dst / "v27-screen.ps1")
     harness.write_text(instrument(code))
     if stage in ("m0", "m1"):
         subprocess.run([sys.executable, "test.py", stage], cwd=dst, check=True)
-        print(stage, "passed", flush=True)
+        print(stage, "serial passed, review boot.png and reboot.png" if console else "passed", flush=True)
         return
     gpu = dst / "gpu.py"
     gpu.write_text(gpu.read_text().replace("version 11.0.0", "version 11.2.0"))
@@ -233,7 +283,8 @@ def regress(stage, folder):
 failures = {}
 folders = {"m0": "m23/m0", "m1": ".", "m2": "m23/m2",
            "m22": "m23/native", "m3": "m3", "m4": "m4"}
-for stage in sys.argv[2:] or ("m2", "m22", "m3"):
+stages = ["m0"] if console else sys.argv[2:] or ("m2", "m22", "m3")
+for stage in stages:
     folder = folders[stage]
     try:
         regress(stage, folder)
