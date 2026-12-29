@@ -1,5 +1,5 @@
 // cl /nologo /O1 /MT /EHsc /std:c++17 tests/v27-window.cpp /Fodist/ /Fedist/v27-window.exe user32.lib gdi32.lib dwmapi.lib
-// v27-window.exe QEMU_PID [cycles] on a stationary desktop. No keyboard or mouse injection.
+// v27-window.exe QEMU_PID [cycles [zoom]] on a stationary desktop. No keyboard or mouse injection.
 #define NOMINMAX
 #include <windows.h>
 #include <dwmapi.h>
@@ -18,6 +18,8 @@ static int minMatch = 100, nonBlack;
 static const char* stage = "target";
 static RECT initial, monitor, observed;
 static bool changed;
+static RECT zoomBounds;
+static bool maximized, zoomFull, returnedMaximized, restoredNormal;
 
 static void require(bool condition, const char* failure) {
     if (!condition) throw failure;
@@ -167,7 +169,65 @@ static void moveTo(const RECT& r) {
     sample(r);
 }
 
-static void run(DWORD cycles) {
+static RECT normalPosition(bool zoomed) {
+    WINDOWPLACEMENT wp{};
+    wp.length = sizeof(wp);
+    require(GetWindowPlacement(window, &wp), "placement");
+    const UINT expected = zoomed ? SW_SHOWMAXIMIZED : SW_SHOWNORMAL;
+    require(!popup() && !IsIconic(window) && (IsZoomed(window) != FALSE) == zoomed &&
+            wp.showCmd == expected, "placement-state");
+    // WINDOWPLACEMENT uses workspace coordinates, GetWindowRect uses screen coordinates.
+    return wp.rcNormalPosition;
+}
+
+static void testZoom(const RECT& work) {
+    stage = "maximize";
+    checkWindow();
+    const RECT normal = normalPosition(false);
+    require(ShowWindowAsync(window, SW_MAXIMIZE), "maximize-request");
+    const auto end = GetTickCount64() + 3000;
+    for (;;) {
+        checkWindow();
+        // A maximized frame can extend beyond the work area. Remember the actual OS bounds.
+        if (IsZoomed(window) && !IsIconic(window) && !popup() && focused() &&
+            observed.left <= work.left && observed.top <= work.top &&
+            observed.right >= work.right && observed.bottom >= work.bottom) break;
+        require(GetTickCount64() < end, "maximize-timeout");
+        Sleep(20);
+    }
+    zoomBounds = observed;
+    sample(zoomBounds);
+    RECT saved = normalPosition(true);
+    require(EqualRect(&normal, &saved), "maximize-normal-bounds");
+    maximized = true;
+
+    stage = "zoom-fullscreen";
+    checkWindow();
+    require(PostMessageW(window, WM_APP + 1, 0, 0), "fullscreen-request");
+    waitFor(monitor, true);
+    sample(monitor, true);
+    zoomFull = true;
+
+    stage = "return-maximized";
+    checkWindow();
+    require(PostMessageW(window, WM_APP + 1, 0, 0), "windowed-request");
+    waitFor(zoomBounds);
+    sample(zoomBounds);
+    saved = normalPosition(true);
+    require(EqualRect(&normal, &saved), "lost-normal-bounds");
+    returnedMaximized = true;
+
+    stage = "restore-normal";
+    checkWindow();
+    require(ShowWindowAsync(window, SW_RESTORE), "restore-request");
+    waitFor(initial);
+    sample(initial);
+    saved = normalPosition(false);
+    require(EqualRect(&normal, &saved), "restored-normal-bounds");
+    restoredNormal = true;
+}
+
+static void run(DWORD cycles, bool zoom) {
     require(cycles <= 100, "cycles-out-of-range");
     require(SetThreadDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2) != nullptr, "dpi");
     process = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION | SYNCHRONIZE, FALSE, pid);
@@ -229,33 +289,47 @@ static void run(DWORD cycles) {
     }
     stage = "original-size";
     moveTo(initial);
+    if (zoom) testZoom(work);
     stage = "complete";
 }
 
 int main(int argc, char** argv) {
     DWORD cycles = 5;
+    bool zoom = argc == 4 && !strcmp(argv[3], "zoom");
     const char* failure = nullptr;
     try {
-        require(argc == 2 || argc == 3, "usage-pid-cycles");
+        require(argc == 2 || argc == 3 || zoom, "usage-pid-cycles-zoom");
         pid = number(argv[1]);
-        if (argc == 3) cycles = number(argv[2]);
-        run(cycles);
+        if (argc >= 3) cycles = number(argv[2]);
+        run(cycles, zoom);
     } catch (const char* reason) {
         failure = reason;
     }
     printf("{\"passed\":%s,\"pid\":%lu,\"hwnd\":\"%p\",\"cycles\":%lu,\"stage\":\"%s\",\"error\":\"%s\","
            "\"visible\":%d,\"identityChecks\":%d,\"resized\":%d,\"minimizedBackground\":%d,"
            "\"restoredForeground\":%d,\"fullscreen\":%d,\"windowed\":%d,\"samples\":%d,"
-           "\"minMatchPct\":%d,\"lastNonBlack\":%d,\"bounds\":[%ld,%ld,%ld,%ld],\"physicalInputTested\":false}\n",
+           "\"minMatchPct\":%d,\"lastNonBlack\":%d,\"bounds\":[%ld,%ld,%ld,%ld],\"physicalInputTested\":false",
            failure ? "false" : "true", pid, window, cycles, stage, failure ? failure : "",
            visible, checks, resized, minimized, restored, entered, exited, sampled, minMatch, nonBlack,
            observed.left, observed.top, observed.right, observed.bottom);
+    if (zoom) {
+        printf(",\"zoom\":{\"maximized\":%s,\"fullscreen\":%s,\"returnedMaximized\":%s,"
+               "\"restoredNormal\":%s,\"bounds\":[%ld,%ld,%ld,%ld]}",
+               maximized ? "true" : "false", zoomFull ? "true" : "false",
+               returnedMaximized ? "true" : "false", restoredNormal ? "true" : "false",
+               zoomBounds.left, zoomBounds.top, zoomBounds.right, zoomBounds.bottom);
+    }
+    puts("}");
     if (failure && changed) {
         // Restore geometry only when the original QEMU still owns the same window.
         try {
             checkWindow();
             if (IsIconic(window)) ShowWindowAsync(window, SW_RESTORE);
-            if (popup()) PostMessageW(window, WM_APP + 1, 0, 0);
+            if (popup()) {
+                PostMessageW(window, WM_APP + 1, 0, 0);
+                if (maximized && !returnedMaximized) waitFor(zoomBounds);
+            }
+            if (zoom && IsZoomed(window)) ShowWindowAsync(window, SW_RESTORE);
             SetWindowPos(window, nullptr, initial.left, initial.top, initial.right-initial.left,
                          initial.bottom-initial.top, SWP_NOZORDER | SWP_NOACTIVATE | SWP_ASYNCWINDOWPOS);
         } catch (const char*) {}
