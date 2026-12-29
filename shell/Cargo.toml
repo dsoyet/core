@@ -1,0 +1,16 @@
+[package]
+name = "shell"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+pollster = "0.4"
+wgpu = { version = "26", default-features = false, features = ["std", "vulkan", "dx12"] }
+windows = { version = "0.58", features = ["Win32_UI_WindowsAndMessaging", "Win32_UI_Input_KeyboardAndMouse", "Win32_Graphics_Gdi", "Win32_Security", "Win32_System_Threading", "Win32_System_WindowsProgramming", "Win32_System_Console"] }
+winit = { version = "0.30", default-features = false, features = ["rwh_06"] }
+
+[profile.dev]
+debug = 0

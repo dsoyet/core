@@ -1,0 +1,48 @@
+{
+  "backend": "vulkan",
+  "launcher": ["Alt+F2", "Ctrl+Alt+Space"],
+  "apps": [
+    {
+      "label": "&Zed",
+      "path": "C:\\Core\\apps\\zed\\Zed.exe",
+      "args": "--user-data-dir U:\\Zed U:\\Projects",
+      "cwd": "U:\\Projects",
+      "env": {
+        "GPUI_DISABLE_DIRECT_COMPOSITION": "1",
+        "DXVK_FILTER_DEVICE_NAME": "NVIDIA",
+        "DXVK_CONFIG_FILE": "NUL",
+        "DXVK_CONFIG": "dxgi.hideNvidiaGpu = False;dxgi.hideNvkGpu = False",
+        "DXVK_LOG_PATH": "none"
+      },
+      "keys": ["Super+Z"]
+    },
+    {
+      "label": "&Nushell",
+      "path": "C:\\Core\\nu.exe",
+      "cwd": "U:\\Projects",
+      "keys": ["Ctrl+Alt+Enter"],
+      "console": true
+    },
+    {
+      "label": "&Browser",
+      "path": "C:\\Core\\apps\\chromium\\chrome.exe",
+      "args": "--user-data-dir=U:\\Chromium --disable-features=SkiaGraphite --no-first-run --no-default-browser-check --remote-debugging-address=127.0.0.1 --remote-debugging-port=9222",
+      "cwd": "U:\\Projects",
+      "keys": ["Super+B"]
+    },
+    {
+      "label": "&Restart",
+      "path": "C:\\Windows\\System32\\shutdown.exe",
+      "args": "/r /t 0",
+      "cwd": "C:\\Core",
+      "confirm": true
+    },
+    {
+      "label": "&Shut down",
+      "path": "C:\\Windows\\System32\\shutdown.exe",
+      "args": "/s /t 0",
+      "cwd": "C:\\Core",
+      "confirm": true
+    }
+  ]
+}
