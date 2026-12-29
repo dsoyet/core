@@ -6,8 +6,8 @@ $src = "$dir\scan"
 $vr = "$out\v1\blob"
 $vrBuild = "$vr-build"
 $exe = "$dest\qemu-system-x86_64.exe"
-$qemuRev = '57977b0ca973239af4063bfcdafbbb951886c866'
-$vrRev = '11cb8b869afcf570f34ff8184f1d5724a72f89ef'
+$qemuRev = '987c73201f3c010fd14d6a9c46a53e8575457033'
+$vrRev = '039196261d67cc6770939fb6e6b0b95ad288d59a'
 $keyRev = 'f5772a62ec52591ff6870b7e8ef32482371f22c6'
 $tools = (Get-FileHash "$dir\toolchain.ready").Hash
 if ($tools -ne '5650E2FF625C6FEF0FD84A04DAD5BCA18F70558ACCBE761E673EECA764DED93A' -or
