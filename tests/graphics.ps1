@@ -77,6 +77,7 @@ try {
         . "$root\tests\gpu.ps1"
         scp.exe @opts config/shell.json 'Administrator@127.0.0.1:C:/Core/shell/'
         scp.exe @opts config/v2/session.cmd config/v2/desktop.cmd 'Administrator@127.0.0.1:C:/Core/'
+        if ($BrowserNetwork) { Install-BrowserNetwork }
         $launcher = "$root\dist\v2\stage\user.exe"
         scp.exe @opts $launcher 'Administrator@127.0.0.1:C:/Core/'
         $expectedHash = (Get-FileHash $launcher).Hash

@@ -1,5 +1,6 @@
 #include <windows.h>
 #include <tlhelp32.h>
+#include <sddl.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -34,7 +35,21 @@ static void print_network_capabilities(HANDLE process) {
                 internet |= IsWellKnownSid(cap.Sid, WinCapabilityInternetClientSid);
                 local |= IsWellKnownSid(cap.Sid, WinCapabilityPrivateNetworkClientServerSid);
             }
-            if (internet || local) printf(",\"networkCaps\":{\"internetClient\":%d,\"privateNetwork\":%d}", internet, local);
+            if (internet || local) {
+                printf(",\"networkCaps\":{\"internetClient\":%d,\"privateNetwork\":%d", internet, local);
+                BYTE data[sizeof(TOKEN_MANDATORY_LABEL) + SECURITY_MAX_SID_SIZE];
+                WCHAR *sid;
+                if (GetTokenInformation(token, TokenAppContainerSid, data, sizeof data, &bytes) &&
+                    ConvertSidToStringSidW(((TOKEN_APPCONTAINER_INFORMATION *)data)->TokenAppContainer, &sid)) {
+                    printf(",\"packageSid\":\"%ls\"", sid);
+                    LocalFree(sid);
+                }
+                if (GetTokenInformation(token, TokenIntegrityLevel, data, sizeof data, &bytes)) {
+                    PSID integrity = ((TOKEN_MANDATORY_LABEL *)data)->Label.Sid;
+                    printf(",\"integrity\":%lu", *GetSidSubAuthority(integrity, *GetSidSubAuthorityCount(integrity) - 1));
+                }
+                putchar('}');
+            }
         }
         free(caps);
     }
