@@ -79,7 +79,7 @@ struct Sample {
     }
 };
 
-static bool collect(HANDLE process, std::vector<Sample> &samples) {
+static bool collect(HANDLE process, bool nvidiaOnly, std::vector<Sample> &samples) {
     wchar_t path[MAX_PATH];
     DWORD length = ARRAYSIZE(path);
     if (!QueryFullProcessImageNameW(process, 0, path, &length)) return false;
@@ -94,7 +94,7 @@ static bool collect(HANDLE process, std::vector<Sample> &samples) {
         if (hr == DXGI_ERROR_NOT_FOUND) break;
         Sample s = {};
         if (FAILED(hr) || FAILED(adapter->GetDesc1(&s.desc))) return false;
-        if (s.desc.VendorId != 0x10de && s.desc.VendorId != 0x8086) continue;
+        if (s.desc.VendorId != 0x10de && (nvidiaOnly || s.desc.VendorId != 0x8086)) continue;
         if (!s.measure(process)) return false;
         samples.push_back(s);
     }
@@ -104,12 +104,13 @@ static bool collect(HANDLE process, std::vector<Sample> &samples) {
 
 int main(int argc, char **argv) {
     char *end = nullptr;
-    DWORD pid = argc == 2 ? strtoul(argv[1], &end, 10) : 0;
+    bool nvidiaOnly = argc == 3 && !strcmp(argv[2], "nvidia");
+    DWORD pid = (argc == 2 || nvidiaOnly) ? strtoul(argv[1], &end, 10) : 0;
     if (!pid || *end) return 2;
     HANDLE process = OpenProcess(PROCESS_QUERY_INFORMATION, FALSE, pid);
     if (!process) return 2;
     std::vector<Sample> samples;
-    bool ok = collect(process, samples);
+    bool ok = collect(process, nvidiaOnly, samples);
     CloseHandle(process);
     if (!ok) return 1;
     printf("{\"pid\":%lu,\"adapters\":[", pid);

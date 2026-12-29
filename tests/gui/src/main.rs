@@ -14,8 +14,8 @@ use winit::{
 };
 
 const SMALL: PhysicalSize<u32> = PhysicalSize::new(544, 640);
-const PERIOD: Duration = Duration::from_millis(300);
-const TICKS: u32 = 33;
+const PERIOD: Duration = Duration::from_millis(100);
+const TICKS: u32 = 300;
 
 struct Pane {
     window: Arc<Window>,
@@ -36,6 +36,7 @@ struct Probe {
     reopened: bool,
     keys: u32,
     moves: u32,
+    submitted: Vec<Instant>,
 }
 
 impl Probe {
@@ -73,6 +74,7 @@ impl Probe {
             reopened: false,
             keys: 0,
             moves: 0,
+            submitted: Vec::with_capacity(TICKS as usize),
         }
     }
 
@@ -188,6 +190,7 @@ impl ApplicationHandler for Probe {
             }
             self.next = Instant::now() + PERIOD;
             self.draw();
+            self.submitted.push(Instant::now());
             self.ticks += 1;
             if self.ticks == 20 {
                 self.device.poll(wgpu::PollType::Wait).unwrap();
@@ -199,6 +202,7 @@ impl ApplicationHandler for Probe {
 }
 
 fn main() {
+    let start = Instant::now();
     let backend = std::env::args().nth(1).expect("usage: gui dx12|vulkan");
     let mut probe = Probe::new(match backend.as_str() {
         "vulkan" => wgpu::Backends::VULKAN,
@@ -206,6 +210,20 @@ fn main() {
         _ => panic!("usage: gui dx12|vulkan"),
     });
     EventLoop::new().unwrap().run_app(&mut probe).unwrap();
+    let mut intervals: Vec<_> = probe
+        .submitted
+        .windows(2)
+        .map(|pair| (pair[1] - pair[0]).as_micros())
+        .collect();
+    intervals.sort_unstable();
+    println!(
+        "pairs={} first_pair_us={} span_us={} pair_p50_us={} pair_p95_us={}",
+        probe.submitted.len(),
+        (probe.submitted[0] - start).as_micros(),
+        (*probe.submitted.last().unwrap() - probe.submitted[0]).as_micros(),
+        intervals[intervals.len() / 2],
+        intervals[intervals.len() * 95 / 100],
+    );
     let report = format!(
         "backend={backend} hardware=1 keys={} moves={} resize={} reopen={} frames={}",
         probe.keys,

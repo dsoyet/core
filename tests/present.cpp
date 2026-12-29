@@ -6,13 +6,14 @@
 #include <wrl/client.h>
 #include <cstdio>
 #include "timing.h"
+#include "pointer.h"
 using Microsoft::WRL::ComPtr;
 #define TRY(expr) do { HRESULT status=(expr); if(FAILED(status)){printf("%s failed %08lx\n",#expr,status);return 1;} } while(0)
 
 static unsigned keys, moves;
 static LRESULT CALLBACK events(HWND h,UINT m,WPARAM w,LPARAM l) {
     if(m==WM_KEYDOWN) ++keys;
-    if(m==WM_MOUSEMOVE) ++moves;
+    if(m==WM_INPUT && pointer_changed(l)) ++moves;
     if(m==WM_DESTROY) PostQuitMessage(0);
     return DefWindowProc(h,m,w,l);
 }
@@ -33,6 +34,7 @@ int main(int argc,char **argv) {
         full?GetSystemMetrics(SM_CXSCREEN):720,full?GetSystemMetrics(SM_CYSCREEN):520,
         nullptr,nullptr,wc.hInstance,nullptr);
     if(!h) return 2;
+    if(!watch_pointer(h)) return 2;
     printf("d3d=%d full=%d visible=%d\n",twelve?12:11,full,IsWindowVisible(h));
     ComPtr<IDXGIFactory2> factory;
     TRY(CreateDXGIFactory2(0,IID_PPV_ARGS(&factory)));

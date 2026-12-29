@@ -1,12 +1,13 @@
 diff --git a/draw.c b/draw.c
 --- a/draw.c
 +++ b/draw.c
-@@ -52,17 +52,27 @@
+@@ -52,17 +52,29 @@
  #include "window.h"
  #endif
  #endif
 +#include <windows.h>
 +#include "timing.h"
++#include "pointer.h"
  int main(int argc, char **argv) {
 +    start_timing();
  #ifdef WSI
@@ -26,6 +27,7 @@ diff --git a/draw.c b/draw.c
 +    HWND hwnd=CreateWindowExA(WS_EX_TOPMOST,wc.lpszClassName,"Vulkan",(full?WS_POPUP:WS_OVERLAPPEDWINDOW)|WS_VISIBLE,
 +                              full?0:60,full?0:60,width,height,NULL,NULL,module,NULL);
 +    REQUIRE(hwnd && IsWindowVisible(hwnd));
++    REQUIRE(watch_pointer(hwnd));
 +    RECT client;
 +    GetClientRect(hwnd,&client);
 +    width=client.right;
@@ -33,7 +35,7 @@ diff --git a/draw.c b/draw.c
  #else
      if (argc==2 && !strcmp(argv[1],"egl")) egl_window();
      window("Vulkan");
-@@ -142,7 +152,8 @@
+@@ -142,7 +154,8 @@
      }, NULL, &image));
      VkMemoryRequirements req;
      vkGetImageMemoryRequirements(device,image,&req);
@@ -43,7 +45,7 @@ diff --git a/draw.c b/draw.c
      VkImageSubresourceRange range={VK_IMAGE_ASPECT_COLOR_BIT,0,1,0,1};
      VkImageView view;
      CHECK(vkCreateImageView(device,&(VkImageViewCreateInfo){INFO(IMAGE_VIEW_CREATE_INFO),
-@@ -218,6 +229,8 @@
+@@ -218,6 +231,8 @@
      if (pixels[N*N/2+N/2]!=0xff0000ff || pixels[0]!=0xffff0000) return 1;
      puts("VENUS-DRAW-PASS");
  #ifdef WSI
@@ -52,7 +54,7 @@ diff --git a/draw.c b/draw.c
      VkSurfaceCapabilitiesKHR caps;
      CHECK(vkGetPhysicalDeviceSurfaceCapabilitiesKHR(gpu,ws,&caps));
      REQUIRE(caps.supportedUsageFlags & VK_IMAGE_USAGE_TRANSFER_DST_BIT);
-@@ -271,17 +284,21 @@
+@@ -271,17 +286,21 @@
  #ifndef _WIN32
          feedback();
  #endif
@@ -64,7 +66,7 @@ diff --git a/draw.c b/draw.c
  #ifdef _WIN32
          MSG msg;
          while (PeekMessage(&msg,NULL,0,0,PM_REMOVE)) {
-+            if (msg.message==WM_MOUSEMOVE) ++mouse;
++            if (msg.message==WM_INPUT && pointer_changed(msg.lParam)) ++mouse;
 +            if (msg.message==WM_KEYDOWN) ++key;
              TranslateMessage(&msg);
              DispatchMessage(&msg);
@@ -76,7 +78,7 @@ diff --git a/draw.c b/draw.c
  #else
          if (!animate) break;
          REQUIRE(wl_display_roundtrip(display) >= 0);
-@@ -290,10 +307,38 @@
+@@ -290,10 +309,38 @@
      }
  #ifdef _WIN32
      CHECK(vkDeviceWaitIdle(device));

@@ -8,6 +8,8 @@ $path = "build-$id\$clone\presentation"
 SaveJson $probe $path
 gcc.exe -Os -s tests/screen.c -o "$run\screen.exe" -lgdi32
 if ($Gui) {
+    BuildMeter
+    $probe.memory = @()
     $phases = 'vulkan','dx12'
     $batch = 'gui.cmd'
     scp.exe @opts dist/gui/debug/gui.exe tests/gui.cmd 'Administrator@127.0.0.1:C:/Core/'
@@ -48,7 +50,8 @@ try {
         if ((Guest 'ls C:\Core | where name =~ phase.txt | is-not-empty') -eq 'true') { break }
         Start-Sleep 1
     }
-    foreach ($i in 1..200) {
+    $watch = [Diagnostics.Stopwatch]::StartNew()
+    foreach ($i in 1..300) {
         $phase = (Guest 'open --raw C:\Core\phase.txt').Trim()
         if ($phase -eq 'done') { break }
         if ($phase -notin $phases) { throw 'Invalid phase' }
@@ -58,7 +61,12 @@ try {
             Monitor @{execute='human-monitor-command';arguments=@{'command-line'='sendkey a'}}
         }
         $file = "$phase-$i.ppm"
-        try { Monitor @{execute='screendump';arguments=@{filename=$file}} }
+        if ($Gui -and ($i % 10) -eq 1) {
+            $memory = & "$run\gpu-memory.exe" $p.Id nvidia | ConvertFrom-Json
+            if ($LASTEXITCODE -or $memory.pid -ne $p.Id) { throw 'Missing GPU sample' }
+            $probe.memory += @{phase=$phase; ms=$watch.ElapsedMilliseconds; gpu=$memory.adapters[0]}
+        }
+        try { if (!$Native) { Monitor @{execute='screendump';arguments=@{filename=$file}} } }
         catch {
             if ($_.Exception.Message -notmatch 'no surface') { throw }
             "$file no surface" | Add-Content "$run\scanout.log"
@@ -87,14 +95,14 @@ try {
         if ($Gui) {
             $probe.phases[$phase] = @{
                 samples=$frames.Count
-                guest=[bool]($log -match "^PASS backend=$phase hardware=1 keys=[1-9]\d* moves=[1-9]\d* resize=1 reopen=1 frames=[1-9]\d*" -and !($log -match '^FAIL'))
+                guest=[bool]($log -match "^PASS backend=$phase hardware=1 keys=[1-9]\d* moves=[1-9]\d* resize=1 reopen=1 frames=600$" -and !($log -match '^FAIL'))
                 dynamic=[bool](($frames -match ' p24=0000ff .*p64=ff0000 ') -and ($frames -match ' p24=ff0000 .*p64=0000ff '))
             }
             continue
         }
         $probe.phases[$phase] = @{
             samples=@($frames).Count
-            input=[bool]($log -match 'keys=[1-9]\d* moves=[1-9]')
+            input=[bool]($log -match 'keys=[1-9]\d* moves=([2-9]|[1-9]\d+)')
             closed=[bool]($log -match '^closed')
             resized=[bool]($log -match '^resized')
             readback=if ($phase -like 'vk*') { [bool](($log -match 'VENUS-DRAW-PASS') -and ($log -match '^released')) }

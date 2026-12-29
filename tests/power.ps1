@@ -1,12 +1,12 @@
 # Sourced after Ready on a fresh child of the accepted Venera disk.
 $path = "build-$id\$clone\power"
 $report = @{
-    build=$id;clone=$clone;parent=$accepted;backend=$Backend;passed=$false
+    build=$id;clone=$clone;parent=$accepted;backend=$Backend;native=[bool]$Native;passed=$false
     boots=@();resets=@();runtime=Get-FileHash $qemu,"$(Split-Path $qemu)\libvirglrenderer-1.dll" | Select-Object Path,Hash
 }
 $smoke = $false
 try {
-    cl.exe /nologo /O2 /MT /EHsc /W4 /WX "/Fo:$run\gpu-memory.obj" "/Fe:$run\gpu-memory.exe" tests/gpu-memory.cpp dxgi.lib gdi32.lib
+    BuildMeter
     foreach ($i in 0..7) {
         $warm = $i -in 1..5
         if ($warm) {
@@ -89,6 +89,9 @@ try {
         if ($i -eq 7) {
             ValidationAudit
             $report.counts = SampleGuest
+            $report.idle3d = @(Get-Counter "\GPU Engine(pid_$($p.Id)_*engtype_3D)\Utilization Percentage" -SampleInterval 1 -MaxSamples 10 |
+                ForEach-Object CounterSamples | Select-Object Timestamp,InstanceName,CookedValue)
+            if (!$report.idle3d) { throw 'Missing idle GPU samples' }
         }
         if ($i -ge 5) {
             $client.Dispose()

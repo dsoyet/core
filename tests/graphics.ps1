@@ -2,6 +2,9 @@ $env:PATH = "$root\dist\m20\ucrt64\bin;$env:PATH"
 gcc.exe -Os -Wall -s tests/window.c -o "$run\window.exe" -lgdi32 -ldxguid
 $opts = @('-F','none','-P',"$sshPort",'-o','BatchMode=yes','-o','StrictHostKeyChecking=yes','-o',"UserKnownHostsFile=$run\known_hosts")
 function Guest([string]$cmd) { ssh.exe @sshArgs $cmd 2>> "$run\ssh.err" }
+function BuildMeter {
+    cl.exe /nologo /O2 /MT /EHsc /W4 /WX "/Fo:$run\gpu-memory.obj" "/Fe:$run\gpu-memory.exe" tests/gpu-memory.cpp dxgi.lib gdi32.lib
+}
 function BuildDraw([switch]$Wsi) {
     $source = "$root\..\buildroot\external\probe\draw.c"
     if ((Get-FileHash $source).Hash -ne '880316A3779BB33DB1889119E2EBC7802335608BCAF9C1B3A6341FF349C4B51C') {
