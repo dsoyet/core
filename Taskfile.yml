@@ -93,3 +93,5 @@ tasks:
   v2:test-dev: pwsh -NoProfile -File tests/v2-dev.ps1
   v2:compare: pwsh -NoProfile -File scripts/compare-v2.ps1
   v2:test-present: pwsh -NoProfile -File scripts/vm.ps1 scanout -V2
+  v2:test-logon: pwsh -NoProfile -File tests/v2-logon.ps1
+  v2:storage: uv run scripts/v26-storage.py

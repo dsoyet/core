@@ -1,0 +1,344 @@
+{
+  "cabs": {
+    "Apps": {
+      "archives": 4,
+      "updates": [
+        "Microsoft-WinVOS-Apps-merged-Package",
+        "Microsoft-Windows-AdvancedTaskManager-Package",
+        "Microsoft-Windows-Console-Host-Full-Package",
+        "Microsoft-Windows-RichEdit-Package",
+        "Microsoft-WinVOS-UI-Package"
+      ],
+      "payload": {
+        "exe": 24,
+        "dll": 40
+      }
+    },
+    "Audio": {
+      "archives": 4,
+      "updates": [
+        "Microsoft-WinVOS-Audio-merged-Package",
+        "Microsoft-OneCore-AppModel-ResourcePolicy-Group-Package",
+        "Microsoft-OneCore-Audio-AudioCore-Package",
+        "Microsoft-OneCore-Config-AppRuntime-Windows-Package",
+        "Microsoft-Windows-ResourceManager-Group-Package",
+        "Multimedia-MMECoreBase-Package",
+        "Multimedia-MMECoreWdmAudio-Package"
+      ],
+      "payload": {
+        "dll": 51,
+        "exe": 4,
+        "sys": 1
+      }
+    },
+    "Fonts": {
+      "archives": 2,
+      "updates": [
+        "Microsoft-WinVOS-Fonts-merged-Package",
+        "Microsoft-OneCore-Fonts-BitmapFonts-Package"
+      ],
+      "payload": {
+        "ttf": 50,
+        "ttc": 2
+      }
+    },
+    "Graphics": {
+      "archives": 4,
+      "updates": [
+        "Microsoft-WinVOS-Graphics-merged-Package",
+        "Microsoft-OneCore-CoreDrivers-Package",
+        "Microsoft-OneCore-Heat-Package",
+        "Microsoft-Win3-Graphics-Package",
+        "Microsoft-Win3-Graphics-RuntimeDependencies-Package",
+        "Microsoft-WinVOS-UI-Shared-Package",
+        "Multimedia-MMECoreBase-Package"
+      ],
+      "payload": {
+        "sys": 34,
+        "dll": 196,
+        "exe": 10
+      }
+    },
+    "Graphics-UXTheme": {
+      "archives": 4,
+      "updates": [
+        "Microsoft-WinVOS-Graphics-UXTheme-merged-Package",
+        "Microsoft-Windows-DirectUI-Package",
+        "Microsoft-Windows-Theming-Package",
+        "Microsoft-Windows-Theming-Core-Package"
+      ],
+      "payload": {
+        "dll": 29,
+        "sys": 1
+      }
+    },
+    "PnP": {
+      "archives": 4,
+      "updates": [
+        "Microsoft-WinVOS-PnP-merged-Package",
+        "Microsoft-ClientCore-Pnp-Package",
+        "Microsoft-OneCore-MinDevcon-Package",
+        "Microsoft-OneCore-OverlayFilter-Package",
+        "Microsoft-OneCore-Pnp-Full-Package"
+      ],
+      "payload": {
+        "dll": 23,
+        "exe": 12,
+        "sys": 1
+      }
+    },
+    "TerminalServices": {
+      "archives": 4,
+      "updates": [
+        "Microsoft-WinVOS-TerminalServices-merged-Package",
+        "Microsoft-Windows-TerminalServices-MiscRedirection-Package",
+        "Windows-ClientCore-TerminalServices-Package",
+        "Windows-ClientCore-TerminalServices-Shared-Package"
+      ],
+      "payload": {
+        "dll": 49,
+        "sys": 4,
+        "exe": 6
+      }
+    },
+    "CJKFonts": {
+      "archives": 2,
+      "updates": [],
+      "payload": {
+        "ttf": 1,
+        "ttc": 1
+      }
+    },
+    "DeveloperTools": {
+      "archives": 4,
+      "updates": [
+        "Microsoft-WinVOS-DeveloperTools-merged-Package",
+        "Microsoft-Windows-EventViewer-Package",
+        "Microsoft-Windows-MMC-Package",
+        "Microsoft-Windows-NetFx-Shared-Package"
+      ],
+      "payload": {
+        "dll": 91,
+        "exe": 12
+      }
+    }
+  },
+  "scanned": 238,
+  "logonProviders": [],
+  "v1": {
+    "build": "35336652e69948f6b59ad5b950793c6d",
+    "run": "7a44cca473e74393ad9192f348d7c23e",
+    "wimBytes": 361691526,
+    "drivers": 165,
+    "dlls": 2611,
+    "services": [
+      "BFE",
+      "CoreMessagingRegistrar",
+      "CryptSvc",
+      "DcomLaunch",
+      "Dhcp",
+      "DiagTrack",
+      "DispBrokerDesktopSvc",
+      "Dnscache",
+      "FontCache",
+      "LSM",
+      "ProfSvc",
+      "RpcEptMapper",
+      "RpcSs",
+      "SamSs",
+      "Schedule",
+      "SystemEventsBroker",
+      "TestSirepSvc",
+      "Themes",
+      "TimeBrokerSvc",
+      "UserManager",
+      "lmhosts",
+      "mpssvc",
+      "nsi",
+      "sshd",
+      "vgpusrv",
+      "winmgmt"
+    ],
+    "processes": {
+      "System": 1,
+      "Registry": 1,
+      "smss.exe": 1,
+      "csrss.exe": 2,
+      "wininit.exe": 1,
+      "winlogon.exe": 1,
+      "services.exe": 1,
+      "lsass.exe": 1,
+      "svchost.exe": 12,
+      "fontdrvhost.exe": 2,
+      "dwm.exe": 1,
+      "vgpusrv.exe": 1,
+      "sshd.exe": 3,
+      "viogpuap.exe": 1,
+      "conhost.exe": 3,
+      "userinit.exe": 1,
+      "cmd.exe": 1,
+      "nu.exe": 3
+    },
+    "base": {
+      "bytes": 1132724224,
+      "attribution": {
+        "app.nu": 88801280,
+        "cab.Apps": 79736832,
+        "cab.Graphics": 195289088,
+        "cab.Graphics-UXTheme": 22982656,
+        "cab.PnP": 17563648,
+        "cab.TerminalServices": 31092736,
+        "coreOther": 4096,
+        "nonNTFS": 10945024,
+        "ntfsMetadata": 89997312,
+        "otherSystem": 550031360,
+        "qcowOverhead": 589824,
+        "sharedComponents": 44777472,
+        "unassignedNTFS": 912896
+      }
+    }
+  },
+  "v2": {
+    "build": "1eb74a3c22804195af68087c25d4ba4b",
+    "run": "8a069ba409814bb0bdd7c6ff8df464c4",
+    "wimBytes": 447419682,
+    "drivers": 165,
+    "dlls": 2887,
+    "services": [
+      "AudioEndpointBuilder",
+      "Audiosrv",
+      "BFE",
+      "BrokerInfrastructure",
+      "CoreMessagingRegistrar",
+      "CryptSvc",
+      "DcomLaunch",
+      "Dhcp",
+      "DiagTrack",
+      "DispBrokerDesktopSvc",
+      "Dnscache",
+      "FontCache",
+      "LSM",
+      "ProfSvc",
+      "RpcEptMapper",
+      "RpcSs",
+      "SamSs",
+      "Schedule",
+      "SystemEventsBroker",
+      "TestSirepSvc",
+      "Themes",
+      "TimeBrokerSvc",
+      "UserManager",
+      "lmhosts",
+      "mpssvc",
+      "nsi",
+      "sshd",
+      "vgpusrv",
+      "winmgmt"
+    ],
+    "processes": {
+      "System": 1,
+      "Registry": 1,
+      "smss.exe": 1,
+      "csrss.exe": 2,
+      "wininit.exe": 1,
+      "winlogon.exe": 1,
+      "services.exe": 1,
+      "lsass.exe": 1,
+      "svchost.exe": 14,
+      "fontdrvhost.exe": 2,
+      "dwm.exe": 1,
+      "vgpusrv.exe": 1,
+      "sshd.exe": 3,
+      "viogpuap.exe": 1,
+      "conhost.exe": 4,
+      "userinit.exe": 1,
+      "cmd.exe": 2,
+      "user.exe": 1,
+      "shell.exe": 1,
+      "nu.exe": 2
+    },
+    "base": {
+      "bytes": 2648637440,
+      "attribution": {
+        "app.acp": 187650048,
+        "app.browser-test.html": 8192,
+        "app.chromium": 694501376,
+        "app.git": 128581632,
+        "app.nu": 88801280,
+        "app.shell": 5550080,
+        "app.ssh": 3366912,
+        "app.zed": 298442752,
+        "cab.Apps": 79736832,
+        "cab.Audio": 24018944,
+        "cab.CJKFonts": 27004928,
+        "cab.DeveloperTools": 43675648,
+        "cab.Fonts": 94326784,
+        "cab.Graphics": 195289088,
+        "cab.Graphics-UXTheme": 22982656,
+        "cab.PnP": 17563648,
+        "cab.TerminalServices": 31092736,
+        "coreOther": 4096,
+        "nonNTFS": 10945024,
+        "ntfsMetadata": 92626944,
+        "otherSystem": 554745856,
+        "qcowOverhead": 851968,
+        "sharedComponents": 44777472,
+        "unassignedNTFS": 2092544
+      }
+    },
+    "parent": "3e81d43b73bc4a93ab4e8f0489be45ed",
+    "provisioned": {
+      "bytes": 303300608,
+      "attribution": {
+        "app.browser-test.html": 8192,
+        "app.chromium": 8192,
+        "app.git": 98304,
+        "app.shell": 49152,
+        "cab.Apps": 122880,
+        "cab.Audio": 40960,
+        "cab.CJKFonts": 20480,
+        "cab.DeveloperTools": 122880,
+        "cab.Graphics": 225280,
+        "cab.Graphics-UXTheme": 81920,
+        "cab.PnP": 49152,
+        "cab.TerminalServices": 253952,
+        "coreOther": 892928,
+        "nonNTFS": 655360,
+        "ntfsMetadata": 16015360,
+        "otherSystem": 28053504,
+        "paging": 131072,
+        "qcowOverhead": 720896,
+        "sharedComponents": 688128,
+        "unassignedNTFS": 5500928,
+        "venera": 249561088
+      }
+    },
+    "seedBytes": 68681728,
+    "powerDataBytes": 1179648,
+    "powerWrites": {
+      "bytes": 30867456,
+      "attribution": {
+        "app.browser-test.html": 8192,
+        "app.chromium": 8192,
+        "app.git": 139264,
+        "app.shell": 45056,
+        "app.zed": 4096,
+        "cab.Apps": 73728,
+        "cab.Audio": 28672,
+        "cab.DeveloperTools": 69632,
+        "cab.Graphics": 135168,
+        "cab.Graphics-UXTheme": 20480,
+        "cab.TerminalServices": 53248,
+        "coreOther": 385024,
+        "nonNTFS": 655360,
+        "ntfsMetadata": 14798848,
+        "otherSystem": 10129408,
+        "paging": 131072,
+        "qcowOverhead": 655360,
+        "sharedComponents": 77824,
+        "unassignedNTFS": 2977792,
+        "venera": 471040
+      }
+    }
+  }
+}
