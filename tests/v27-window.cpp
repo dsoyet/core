@@ -35,6 +35,14 @@ static BOOL CALLBACK collect(HWND h, LPARAM data) {
     DWORD owner = 0;
     GetWindowThreadProcessId(h, &owner);
     if (owner == pid && IsWindowVisible(h)) {
+        // ConPTY may mark its zero-area message proxy as WS_VISIBLE.
+        RECT bounds{};
+        wchar_t name[64];
+        if (GetWindowRect(h, &bounds) && IsRectEmpty(&bounds) &&
+            GetClassNameW(h, name, _countof(name)) &&
+            !wcscmp(name, L"PseudoConsoleWindow")) {
+            return TRUE;
+        }
         ++visible;
         *reinterpret_cast<HWND*>(data) = h;
     }

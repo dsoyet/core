@@ -1,0 +1,457 @@
+{
+  "run": "2202eb0020584808895c1262cba65385",
+  "pid": 2392,
+  "zed": {
+    "pid": 2392,
+    "file": "U:\\Projects\\v2a10fe9a3.txt",
+    "frames": {
+      "first-project": "DAE89392DA895520075E4C59B6FA3C55B94B1E42EBA4F4D45965A26BA022536A",
+      "trusted": "57F3FDB9075B9B65909E507EC550DA6F904D2F61022B684E2459689F71C1CD0D",
+      "first-editor": "DCC19A92DC56B0453FC2FA3AEB3C918D1BA335631B0766ECEF4BC568F89FBC9C",
+      "edited": "003782E807F3C99C368BCCAFC448FA8723E07C0FCFF4E7109F34444F4C03A9C2",
+      "reopen-project": "6E988A89F17C2380FCA3B4AD15539EADBCD41E695583E0E0F672424736CC7920",
+      "reopen-editor": "6E988A89F17C2380FCA3B4AD15539EADBCD41E695583E0E0F672424736CC7920",
+      "reopened": "662E90CBF780CE9B5B6D0B6A849456012A831822E4D9A92DA07AC6A9847AFF1D",
+      "second": "2EF045379FB0D468E7EC8A929D89B536FCF4CD863D080CE0C6C9A4133BBF0927",
+      "windows": "9D4BC966DED56FCB6EBF70E7AA30F9AEE1D046CF2C97534AA3E4B126F237E51B",
+      "terminal": "37E28EA88A6072E870F3FE07C0C896065437144E19F1A10752BEF87DDA17B844",
+      "acp": "50B2187FA0FA0E34B16EC5436EDC773BDA841C871CC5AA7A86B8D389310F9AC1"
+    },
+    "editSave": true,
+    "reopenSave": true,
+    "visualReview": "Check text, terminal, second window, thread and auth UI in client PNGs",
+    "firstProcessMs": 1333,
+    "first": [
+      {
+        "pid": 2520,
+        "name": "Zed.exe",
+        "mem": 133828608
+      }
+    ],
+    "exited": true,
+    "reopenProcessMs": 1252,
+    "reopen": [
+      {
+        "pid": 2600,
+        "name": "Zed.exe",
+        "mem": 151584768
+      }
+    ],
+    "windowsBefore": 2,
+    "windowsAfter": 3,
+    "switched": true,
+    "nuBefore": [],
+    "nuAfter": [
+      {
+        "pid": 3868,
+        "name": "nu.exe",
+        "mem": 25534464
+      }
+    ],
+    "git": true,
+    "acp": [
+      {
+        "pid": 3300,
+        "name": "codex-acp.exe",
+        "mem": 20045824
+      }
+    ],
+    "modules": [
+      "d3d11.dll",
+      "dxgi.dll",
+      "mmdevapi.dll",
+      "dwrite.dll",
+      "uiautomationcore.dll",
+      "msdmo.dll",
+      "dxvk_d3d11.DLL",
+      "vulkan-1.dll",
+      "dxgi.dll",
+      "venera_vulkan_virtio.dll",
+      "d3d11.dll",
+      "venera_d3d11.dll"
+    ],
+    "automatedChecks": true,
+    "host3dPeakPercent": 32.8823835502002,
+    "host3dActiveSamples": 45
+  },
+  "dev": {
+    "git": {
+      "nu": "0.118.0",
+      "git": "git version 2.56.1.windows.2",
+      "commits": 2,
+      "status": "M test.txt",
+      "clean": true,
+      "utf8": true
+    },
+    "acp": {
+      "protocol": 1,
+      "agent": {
+        "name": "codex-acp",
+        "title": "Codex",
+        "version": "0.16.0"
+      },
+      "auth": [
+        "chatgpt",
+        "codex-api-key",
+        "openai-api-key"
+      ],
+      "sessionError": -32000
+    },
+    "remote": {
+      "ssh": true,
+      "target": "v2-modules.exe --test",
+      "result": "build-ok"
+    }
+  },
+  "soak": {
+    "passed": true,
+    "requestedSeconds": 30,
+    "qemu": 2392,
+    "checkpoints": 2,
+    "launch": "QMP shell shortcut",
+    "inputTest": false,
+    "hwnd": 31855918,
+    "browserPid": 3096,
+    "product": "Chrome/162.0.8246.0",
+    "gpu": {
+      "pid": 2652,
+      "sandboxed": true,
+      "renderer": "ANGLE (VirtIO, VirtIO GPU (Venus) with Venera D3D10/11/12 (0x00001050) Direct3D11 vs_5_0 ps_5_0, D3D11-0.0.0.0)"
+    },
+    "windows": [
+      {
+        "frames": 2045,
+        "window": 1745950872,
+        "bounds": {
+          "width": 640,
+          "left": 0,
+          "height": 800,
+          "top": 0
+        },
+        "renderer": "ANGLE (VirtIO, VirtIO GPU (Venus) with Venera D3D10/11/12 (0x00001050) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+      },
+      {
+        "frames": 2041,
+        "window": 1745950874,
+        "bounds": {
+          "width": 640,
+          "left": 640,
+          "height": 800,
+          "top": 0
+        },
+        "renderer": "ANGLE (VirtIO, VirtIO GPU (Venus) with Venera D3D10/11/12 (0x00001050) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+      }
+    ],
+    "durationMs": 34069
+  },
+  "meter": {
+    "pid": 2392,
+    "samples": 404,
+    "exitCode": 0,
+    "ageMs": [
+      135,
+      201645
+    ],
+    "workingSetBytes": [
+      22372352,
+      10134204416
+    ],
+    "privateBytes": [
+      8670228480,
+      9788395520
+    ],
+    "modules": [
+      60,
+      131
+    ],
+    "cpuPercent": {
+      "samples": 403,
+      "mean": 98.429,
+      "peak": 450.0
+    },
+    "handleSamples": 403,
+    "handles": [
+      488,
+      2296
+    ],
+    "handleTypes": {
+      "ALPC Port": [
+        1,
+        17
+      ],
+      "Desktop": [
+        1,
+        1
+      ],
+      "Directory": [
+        2,
+        3
+      ],
+      "DxgkCompositionObject": [
+        0,
+        1
+      ],
+      "DxgkDisplayManagerObject": [
+        0,
+        1
+      ],
+      "DxgkSharedResource": [
+        0,
+        9
+      ],
+      "DxgkSharedSyncObject": [
+        0,
+        3
+      ],
+      "EtwRegistration": [
+        109,
+        219
+      ],
+      "Event": [
+        29,
+        545
+      ],
+      "File": [
+        25,
+        262
+      ],
+      "IRTimer": [
+        4,
+        32
+      ],
+      "IoCompletion": [
+        3,
+        43
+      ],
+      "Key": [
+        285,
+        679
+      ],
+      "Mutant": [
+        1,
+        17
+      ],
+      "SchedulerSharedData": [
+        1,
+        1
+      ],
+      "Section": [
+        0,
+        408
+      ],
+      "Semaphore": [
+        15,
+        197
+      ],
+      "Thread": [
+        2,
+        159
+      ],
+      "Timer": [
+        0,
+        153
+      ],
+      "TpWorkerFactory": [
+        2,
+        2
+      ],
+      "WaitCompletionPacket": [
+        6,
+        7
+      ],
+      "WindowStation": [
+        2,
+        2
+      ]
+    },
+    "windowSamples": 404,
+    "visible": [
+      0,
+      1
+    ],
+    "hwnds": [
+      "WINQ-Vulkan-0x0000000001E6152E"
+    ],
+    "clientSizes": [
+      "1280x800",
+      "936x576"
+    ],
+    "moduleSamples": 404,
+    "sdlModules": [],
+    "gpu": {
+      "NVIDIA-0x00000000_0x000106ed": {
+        "samples": 402,
+        "local": {
+          "committedBytes": [
+            0,
+            337686528
+          ],
+          "usageBytes": [
+            0,
+            337686528
+          ],
+          "allocations": [
+            0,
+            1200
+          ]
+        },
+        "nonlocal": {
+          "committedBytes": [
+            0,
+            1107464192
+          ],
+          "usageBytes": [
+            0,
+            1107464192
+          ],
+          "allocations": [
+            0,
+            578
+          ]
+        }
+      },
+      "Intel-0x00000000_0x00011d6f": {
+        "samples": 401,
+        "local": {
+          "committedBytes": [
+            0,
+            0
+          ],
+          "usageBytes": [
+            0,
+            0
+          ],
+          "allocations": [
+            0,
+            0
+          ]
+        },
+        "nonlocal": {
+          "committedBytes": [
+            0,
+            0
+          ],
+          "usageBytes": [
+            0,
+            0
+          ],
+          "allocations": [
+            0,
+            0
+          ]
+        }
+      }
+    }
+  },
+  "trace": {
+    "successBySource": {
+      "surface": {
+        "status": {
+          "0": 78
+        },
+        "count": 78,
+        "intervalUs": {
+          "median": 31284,
+          "p95": 48089
+        },
+        "rateHz": 0.384,
+        "prepareUs": {
+          "median": 56.0,
+          "p95": 91
+        },
+        "submitUs": {
+          "median": 41.0,
+          "p95": 66
+        },
+        "presentUs": {
+          "median": 35.0,
+          "p95": 63
+        },
+        "waitUs": {
+          "median": 478.5,
+          "p95": 888
+        }
+      },
+      "gl": {
+        "status": {
+          "0": 5
+        },
+        "count": 5,
+        "intervalUs": {
+          "median": 40345.0,
+          "p95": 1721750
+        },
+        "rateHz": 2.208,
+        "prepareUs": {
+          "median": 1422,
+          "p95": 27650
+        },
+        "submitUs": {
+          "median": 35,
+          "p95": 53
+        },
+        "presentUs": {
+          "median": 39,
+          "p95": 66
+        },
+        "waitUs": {
+          "median": 90,
+          "p95": 160
+        }
+      },
+      "blob": {
+        "status": {
+          "0": 3796
+        },
+        "count": 3796,
+        "intervalUs": {
+          "median": 17226,
+          "p95": 52072
+        },
+        "rateHz": 19.422,
+        "prepareUs": {
+          "median": 42.0,
+          "p95": 56
+        },
+        "submitUs": {
+          "median": 26.0,
+          "p95": 36
+        },
+        "presentUs": {
+          "median": 116.0,
+          "p95": 205
+        },
+        "waitUs": {
+          "median": 236.5,
+          "p95": 848
+        }
+      }
+    },
+    "fences": {
+      "requests": 38551,
+      "responses": 38551,
+      "pending": 0,
+      "unmatchedResponses": 0
+    },
+    "bufferEvents": {
+      "retain": 3,
+      "release": 3,
+      "unmatchedStarts": 0,
+      "unmatchedEnds": 0
+    },
+    "wglEvents": {
+      "create": 3,
+      "delete": 3,
+      "unmatchedStarts": 0,
+      "unmatchedEnds": 0
+    },
+    "guestContextCommands": {
+      "create": 11,
+      "destroy": 9,
+      "unmatchedStarts": 2,
+      "unmatchedEnds": 0
+    },
+    "setScanoutBlobCommands": 0,
+    "flushCommands": 0
+  }
+}

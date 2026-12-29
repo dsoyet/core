@@ -1,0 +1,1355 @@
+{
+  "run": "linux-power-x46t7ryu",
+  "guest": "Linux",
+  "passed": true,
+  "sessions": [
+    {
+      "boots": [
+        {
+          "id": "4f7903ed-11ea-4200-b741-0c40bb018cdd",
+          "loginSeconds": 4.453
+        },
+        {
+          "id": "bd476338-2a27-4f43-aa0c-05ef639fa04d",
+          "loginSeconds": 4.063
+        },
+        {
+          "id": "ff9358cb-b4b2-4f6e-b595-07387f6a8a46",
+          "loginSeconds": 4.116
+        },
+        {
+          "id": "99919b03-6611-458b-83f0-861e8c138ef2",
+          "loginSeconds": 4.1
+        },
+        {
+          "id": "fab95b4b-c48b-402b-84c6-e27d261ded7e",
+          "loginSeconds": 4.171
+        },
+        {
+          "id": "0b7eb293-1d07-4f45-960c-bd4e915d9251",
+          "loginSeconds": 4.117
+        },
+        {
+          "id": "52c15059-d29b-41e2-829c-4189c7451fb9",
+          "loginSeconds": 4.193
+        },
+        {
+          "id": "b7b886f6-a54d-4474-bef2-747980d495b6",
+          "loginSeconds": 4.196
+        },
+        {
+          "id": "095aa2a6-ab05-49bd-b325-6fd130f704ab",
+          "loginSeconds": 4.11
+        },
+        {
+          "id": "bedef0dd-8e3a-42f0-b917-f156ef546e09",
+          "loginSeconds": 4.111
+        },
+        {
+          "id": "10ae259e-0090-40db-aafc-0e7a6321e91f",
+          "loginSeconds": 4.144
+        },
+        {
+          "id": "8bf5ed86-1db4-47b4-bfcb-80578d700dbe",
+          "loginSeconds": 4.057
+        },
+        {
+          "id": "f5f2e18a-279a-45c7-8f53-8f2f32b39d9e",
+          "loginSeconds": 4.092
+        },
+        {
+          "id": "69c01c99-f262-46f9-b24a-3c2b69e115dd",
+          "loginSeconds": 4.073
+        },
+        {
+          "id": "ad771b3e-e3f6-4f5c-9061-0ba0df49a7d6",
+          "loginSeconds": 4.309
+        },
+        {
+          "id": "93dad4ab-6e51-433e-8f3c-5a96feab0ae4",
+          "loginSeconds": 4.085
+        },
+        {
+          "id": "d8b26178-dc74-4f70-989a-6a0857dc2298",
+          "loginSeconds": 4.043
+        },
+        {
+          "id": "68789655-d3b4-402d-b5b9-c08dc6f50170",
+          "loginSeconds": 4.152
+        },
+        {
+          "id": "9346e60e-4771-4e69-8b8a-9ff3c420eb6d",
+          "loginSeconds": 4.066
+        },
+        {
+          "id": "d6791c38-dcb5-46be-ba2c-c28cf42b2dbd",
+          "loginSeconds": 4.182
+        },
+        {
+          "id": "8a3cfb3d-8eb3-4d82-900b-ca8c0829cfb2",
+          "loginSeconds": 4.043
+        }
+      ],
+      "poweroff": true,
+      "pid": 36636,
+      "hwnd": "0x2e169e",
+      "samples": 251,
+      "meter": {
+        "pid": 36636,
+        "samples": 251,
+        "exitCode": 0,
+        "ageMs": [
+          48,
+          125064
+        ],
+        "workingSetBytes": [
+          19636224,
+          792137728
+        ],
+        "privateBytes": [
+          11075584,
+          1381294080
+        ],
+        "modules": [
+          56,
+          127
+        ],
+        "cpuPercent": {
+          "samples": 250,
+          "mean": 30.263,
+          "peak": 163.835
+        },
+        "handleSamples": 251,
+        "handles": [
+          330,
+          1251
+        ],
+        "handleTypes": {
+          "ALPC Port": [
+            1,
+            15
+          ],
+          "Desktop": [
+            1,
+            1
+          ],
+          "Directory": [
+            2,
+            3
+          ],
+          "DxgkCompositionObject": [
+            0,
+            1
+          ],
+          "DxgkDisplayManagerObject": [
+            0,
+            1
+          ],
+          "DxgkSharedResource": [
+            0,
+            2
+          ],
+          "DxgkSharedSyncObject": [
+            0,
+            3
+          ],
+          "EtwRegistration": [
+            105,
+            215
+          ],
+          "Event": [
+            22,
+            238
+          ],
+          "File": [
+            11,
+            35
+          ],
+          "IRTimer": [
+            4,
+            4
+          ],
+          "IoCompletion": [
+            3,
+            13
+          ],
+          "Key": [
+            163,
+            679
+          ],
+          "Mutant": [
+            1,
+            17
+          ],
+          "SchedulerSharedData": [
+            1,
+            1
+          ],
+          "Section": [
+            0,
+            29
+          ],
+          "Semaphore": [
+            4,
+            100
+          ],
+          "Thread": [
+            2,
+            35
+          ],
+          "Timer": [
+            0,
+            57
+          ],
+          "TpWorkerFactory": [
+            2,
+            2
+          ],
+          "WaitCompletionPacket": [
+            6,
+            7
+          ],
+          "WindowStation": [
+            2,
+            2
+          ]
+        },
+        "windowSamples": 251,
+        "visible": [
+          0,
+          1
+        ],
+        "hwnds": [
+          "WINQ-Vulkan-0x00000000002E169E"
+        ],
+        "clientSizes": [
+          "936x576"
+        ],
+        "moduleSamples": 251,
+        "sdlModules": [],
+        "gpu": {
+          "NVIDIA-0x00000000_0x000106ed": {
+            "samples": 250,
+            "local": {
+              "committedBytes": [
+                25636864,
+                48320512
+              ],
+              "usageBytes": [
+                25636864,
+                48320512
+              ],
+              "allocations": [
+                106,
+                159
+              ]
+            },
+            "nonlocal": {
+              "committedBytes": [
+                25534464,
+                51273728
+              ],
+              "usageBytes": [
+                25534464,
+                51273728
+              ],
+              "allocations": [
+                70,
+                124
+              ]
+            }
+          },
+          "Intel-0x00000000_0x00011d6f": {
+            "samples": 250,
+            "local": {
+              "committedBytes": [
+                0,
+                0
+              ],
+              "usageBytes": [
+                0,
+                0
+              ],
+              "allocations": [
+                0,
+                0
+              ]
+            },
+            "nonlocal": {
+              "committedBytes": [
+                0,
+                0
+              ],
+              "usageBytes": [
+                0,
+                0
+              ],
+              "allocations": [
+                0,
+                0
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "boots": [
+        {
+          "id": "e4e76e8a-6fd4-41bb-927a-b8910ca1ac65",
+          "loginSeconds": 3.748
+        }
+      ],
+      "poweroff": true,
+      "pid": 20368,
+      "hwnd": "0x1d011c4",
+      "samples": 20,
+      "meter": {
+        "pid": 20368,
+        "samples": 20,
+        "exitCode": 0,
+        "ageMs": [
+          9,
+          9529
+        ],
+        "workingSetBytes": [
+          9072640,
+          340131840
+        ],
+        "privateBytes": [
+          3448832,
+          1367404544
+        ],
+        "modules": [
+          49,
+          127
+        ],
+        "cpuPercent": {
+          "samples": 19,
+          "mean": 31.866,
+          "peak": 165.625
+        },
+        "handleSamples": 20,
+        "handles": [
+          115,
+          1224
+        ],
+        "handleTypes": {
+          "ALPC Port": [
+            1,
+            15
+          ],
+          "Desktop": [
+            1,
+            1
+          ],
+          "Directory": [
+            2,
+            3
+          ],
+          "DxgkCompositionObject": [
+            0,
+            1
+          ],
+          "DxgkDisplayManagerObject": [
+            0,
+            1
+          ],
+          "DxgkSharedResource": [
+            0,
+            2
+          ],
+          "DxgkSharedSyncObject": [
+            0,
+            3
+          ],
+          "EtwRegistration": [
+            52,
+            215
+          ],
+          "Event": [
+            16,
+            238
+          ],
+          "File": [
+            9,
+            35
+          ],
+          "IRTimer": [
+            4,
+            4
+          ],
+          "IoCompletion": [
+            3,
+            13
+          ],
+          "Key": [
+            11,
+            679
+          ],
+          "Mutant": [
+            1,
+            17
+          ],
+          "SchedulerSharedData": [
+            1,
+            1
+          ],
+          "Section": [
+            0,
+            29
+          ],
+          "Semaphore": [
+            4,
+            80
+          ],
+          "Thread": [
+            0,
+            36
+          ],
+          "Timer": [
+            0,
+            37
+          ],
+          "TpWorkerFactory": [
+            2,
+            2
+          ],
+          "WaitCompletionPacket": [
+            6,
+            7
+          ],
+          "WindowStation": [
+            2,
+            2
+          ]
+        },
+        "windowSamples": 20,
+        "visible": [
+          0,
+          1
+        ],
+        "hwnds": [
+          "WINQ-Vulkan-0x0000000001D011C4"
+        ],
+        "clientSizes": [
+          "936x576"
+        ],
+        "moduleSamples": 20,
+        "sdlModules": [],
+        "gpu": {
+          "NVIDIA-0x00000000_0x000106ed": {
+            "samples": 19,
+            "local": {
+              "committedBytes": [
+                17190912,
+                48320512
+              ],
+              "usageBytes": [
+                17190912,
+                48320512
+              ],
+              "allocations": [
+                74,
+                159
+              ]
+            },
+            "nonlocal": {
+              "committedBytes": [
+                17825792,
+                51273728
+              ],
+              "usageBytes": [
+                17825792,
+                51273728
+              ],
+              "allocations": [
+                57,
+                124
+              ]
+            }
+          },
+          "Intel-0x00000000_0x00011d6f": {
+            "samples": 19,
+            "local": {
+              "committedBytes": [
+                0,
+                0
+              ],
+              "usageBytes": [
+                0,
+                0
+              ],
+              "allocations": [
+                0,
+                0
+              ]
+            },
+            "nonlocal": {
+              "committedBytes": [
+                0,
+                0
+              ],
+              "usageBytes": [
+                0,
+                0
+              ],
+              "allocations": [
+                0,
+                0
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "boots": [
+        {
+          "id": "3985e48e-cadb-473a-ab80-35b80d3ac7ef",
+          "loginSeconds": 3.662
+        }
+      ],
+      "poweroff": true,
+      "pid": 32812,
+      "hwnd": "0xcc1574",
+      "samples": 20,
+      "meter": {
+        "pid": 32812,
+        "samples": 20,
+        "exitCode": 0,
+        "ageMs": [
+          8,
+          9519
+        ],
+        "workingSetBytes": [
+          9719808,
+          341897216
+        ],
+        "privateBytes": [
+          3530752,
+          1373097984
+        ],
+        "modules": [
+          50,
+          127
+        ],
+        "cpuPercent": {
+          "samples": 19,
+          "mean": 29.933,
+          "peak": 159.375
+        },
+        "handleSamples": 20,
+        "handles": [
+          130,
+          1278
+        ],
+        "handleTypes": {
+          "ALPC Port": [
+            1,
+            15
+          ],
+          "Desktop": [
+            1,
+            1
+          ],
+          "Directory": [
+            2,
+            3
+          ],
+          "DxgkCompositionObject": [
+            0,
+            1
+          ],
+          "DxgkDisplayManagerObject": [
+            0,
+            1
+          ],
+          "DxgkSharedResource": [
+            0,
+            2
+          ],
+          "DxgkSharedSyncObject": [
+            0,
+            3
+          ],
+          "EtwRegistration": [
+            65,
+            215
+          ],
+          "Event": [
+            16,
+            237
+          ],
+          "File": [
+            9,
+            35
+          ],
+          "IRTimer": [
+            4,
+            4
+          ],
+          "IoCompletion": [
+            3,
+            13
+          ],
+          "Key": [
+            13,
+            679
+          ],
+          "Mutant": [
+            1,
+            17
+          ],
+          "SchedulerSharedData": [
+            1,
+            1
+          ],
+          "Section": [
+            0,
+            29
+          ],
+          "Semaphore": [
+            4,
+            92
+          ],
+          "Thread": [
+            0,
+            35
+          ],
+          "Timer": [
+            0,
+            49
+          ],
+          "TpWorkerFactory": [
+            2,
+            2
+          ],
+          "WaitCompletionPacket": [
+            6,
+            7
+          ],
+          "WindowStation": [
+            2,
+            2
+          ]
+        },
+        "windowSamples": 20,
+        "visible": [
+          0,
+          1
+        ],
+        "hwnds": [
+          "WINQ-Vulkan-0x0000000000CC1574"
+        ],
+        "clientSizes": [
+          "936x576"
+        ],
+        "moduleSamples": 20,
+        "sdlModules": [],
+        "gpu": {
+          "NVIDIA-0x00000000_0x000106ed": {
+            "samples": 19,
+            "local": {
+              "committedBytes": [
+                25636864,
+                48320512
+              ],
+              "usageBytes": [
+                25636864,
+                48320512
+              ],
+              "allocations": [
+                106,
+                159
+              ]
+            },
+            "nonlocal": {
+              "committedBytes": [
+                25534464,
+                51273728
+              ],
+              "usageBytes": [
+                25534464,
+                51273728
+              ],
+              "allocations": [
+                70,
+                124
+              ]
+            }
+          },
+          "Intel-0x00000000_0x00011d6f": {
+            "samples": 19,
+            "local": {
+              "committedBytes": [
+                0,
+                0
+              ],
+              "usageBytes": [
+                0,
+                0
+              ],
+              "allocations": [
+                0,
+                0
+              ]
+            },
+            "nonlocal": {
+              "committedBytes": [
+                0,
+                0
+              ],
+              "usageBytes": [
+                0,
+                0
+              ],
+              "allocations": [
+                0,
+                0
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "boots": [
+        {
+          "id": "ab0fb36e-d763-4b6b-b707-d5fa0895694a",
+          "loginSeconds": 3.757
+        }
+      ],
+      "poweroff": true,
+      "pid": 7720,
+      "hwnd": "0x29d1256",
+      "samples": 20,
+      "meter": {
+        "pid": 7720,
+        "samples": 20,
+        "exitCode": 0,
+        "ageMs": [
+          10,
+          9516
+        ],
+        "workingSetBytes": [
+          9826304,
+          341843968
+        ],
+        "privateBytes": [
+          3526656,
+          1372041216
+        ],
+        "modules": [
+          50,
+          127
+        ],
+        "cpuPercent": {
+          "samples": 19,
+          "mean": 31.193,
+          "peak": 165.625
+        },
+        "handleSamples": 20,
+        "handles": [
+          137,
+          1201
+        ],
+        "handleTypes": {
+          "ALPC Port": [
+            1,
+            15
+          ],
+          "Desktop": [
+            1,
+            1
+          ],
+          "Directory": [
+            2,
+            3
+          ],
+          "DxgkCompositionObject": [
+            0,
+            1
+          ],
+          "DxgkDisplayManagerObject": [
+            0,
+            1
+          ],
+          "DxgkSharedResource": [
+            0,
+            2
+          ],
+          "DxgkSharedSyncObject": [
+            0,
+            3
+          ],
+          "EtwRegistration": [
+            65,
+            215
+          ],
+          "Event": [
+            16,
+            238
+          ],
+          "File": [
+            9,
+            35
+          ],
+          "IRTimer": [
+            4,
+            4
+          ],
+          "IoCompletion": [
+            3,
+            13
+          ],
+          "Key": [
+            20,
+            679
+          ],
+          "Mutant": [
+            1,
+            17
+          ],
+          "SchedulerSharedData": [
+            1,
+            1
+          ],
+          "Section": [
+            0,
+            29
+          ],
+          "Semaphore": [
+            4,
+            94
+          ],
+          "Thread": [
+            0,
+            35
+          ],
+          "Timer": [
+            0,
+            51
+          ],
+          "TpWorkerFactory": [
+            2,
+            2
+          ],
+          "WaitCompletionPacket": [
+            6,
+            7
+          ],
+          "WindowStation": [
+            2,
+            2
+          ]
+        },
+        "windowSamples": 20,
+        "visible": [
+          0,
+          1
+        ],
+        "hwnds": [
+          "WINQ-Vulkan-0x00000000029D1256"
+        ],
+        "clientSizes": [
+          "936x576"
+        ],
+        "moduleSamples": 20,
+        "sdlModules": [],
+        "gpu": {
+          "NVIDIA-0x00000000_0x000106ed": {
+            "samples": 19,
+            "local": {
+              "committedBytes": [
+                17186816,
+                48320512
+              ],
+              "usageBytes": [
+                17186816,
+                48320512
+              ],
+              "allocations": [
+                73,
+                159
+              ]
+            },
+            "nonlocal": {
+              "committedBytes": [
+                16838656,
+                51273728
+              ],
+              "usageBytes": [
+                16838656,
+                51273728
+              ],
+              "allocations": [
+                39,
+                124
+              ]
+            }
+          },
+          "Intel-0x00000000_0x00011d6f": {
+            "samples": 19,
+            "local": {
+              "committedBytes": [
+                0,
+                0
+              ],
+              "usageBytes": [
+                0,
+                0
+              ],
+              "allocations": [
+                0,
+                0
+              ]
+            },
+            "nonlocal": {
+              "committedBytes": [
+                0,
+                0
+              ],
+              "usageBytes": [
+                0,
+                0
+              ],
+              "allocations": [
+                0,
+                0
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "boots": [
+        {
+          "id": "d4701288-e55c-4cba-9e00-044820923c5b",
+          "loginSeconds": 3.74
+        }
+      ],
+      "poweroff": true,
+      "pid": 41396,
+      "hwnd": "0x28164e",
+      "samples": 20,
+      "meter": {
+        "pid": 41396,
+        "samples": 20,
+        "exitCode": 0,
+        "ageMs": [
+          8,
+          9508
+        ],
+        "workingSetBytes": [
+          9830400,
+          340877312
+        ],
+        "privateBytes": [
+          3534848,
+          1371455488
+        ],
+        "modules": [
+          50,
+          127
+        ],
+        "cpuPercent": {
+          "samples": 19,
+          "mean": 30.313,
+          "peak": 160.489
+        },
+        "handleSamples": 20,
+        "handles": [
+          137,
+          1200
+        ],
+        "handleTypes": {
+          "ALPC Port": [
+            1,
+            15
+          ],
+          "Desktop": [
+            1,
+            1
+          ],
+          "Directory": [
+            2,
+            3
+          ],
+          "DxgkCompositionObject": [
+            0,
+            1
+          ],
+          "DxgkDisplayManagerObject": [
+            0,
+            1
+          ],
+          "DxgkSharedResource": [
+            0,
+            2
+          ],
+          "DxgkSharedSyncObject": [
+            0,
+            3
+          ],
+          "EtwRegistration": [
+            65,
+            215
+          ],
+          "Event": [
+            16,
+            238
+          ],
+          "File": [
+            9,
+            35
+          ],
+          "IRTimer": [
+            4,
+            4
+          ],
+          "IoCompletion": [
+            3,
+            13
+          ],
+          "Key": [
+            20,
+            679
+          ],
+          "Mutant": [
+            1,
+            17
+          ],
+          "SchedulerSharedData": [
+            1,
+            1
+          ],
+          "Section": [
+            0,
+            29
+          ],
+          "Semaphore": [
+            4,
+            85
+          ],
+          "Thread": [
+            0,
+            36
+          ],
+          "Timer": [
+            0,
+            42
+          ],
+          "TpWorkerFactory": [
+            2,
+            2
+          ],
+          "WaitCompletionPacket": [
+            6,
+            7
+          ],
+          "WindowStation": [
+            2,
+            2
+          ]
+        },
+        "windowSamples": 20,
+        "visible": [
+          0,
+          1
+        ],
+        "hwnds": [
+          "WINQ-Vulkan-0x000000000028164E"
+        ],
+        "clientSizes": [
+          "936x576"
+        ],
+        "moduleSamples": 20,
+        "sdlModules": [],
+        "gpu": {
+          "NVIDIA-0x00000000_0x000106ed": {
+            "samples": 19,
+            "local": {
+              "committedBytes": [
+                15290368,
+                48320512
+              ],
+              "usageBytes": [
+                15290368,
+                48320512
+              ],
+              "allocations": [
+                70,
+                159
+              ]
+            },
+            "nonlocal": {
+              "committedBytes": [
+                16625664,
+                51273728
+              ],
+              "usageBytes": [
+                16625664,
+                51273728
+              ],
+              "allocations": [
+                36,
+                124
+              ]
+            }
+          },
+          "Intel-0x00000000_0x00011d6f": {
+            "samples": 19,
+            "local": {
+              "committedBytes": [
+                0,
+                0
+              ],
+              "usageBytes": [
+                0,
+                0
+              ],
+              "allocations": [
+                0,
+                0
+              ]
+            },
+            "nonlocal": {
+              "committedBytes": [
+                0,
+                0
+              ],
+              "usageBytes": [
+                0,
+                0
+              ],
+              "allocations": [
+                0,
+                0
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "boots": [
+        {
+          "id": "cf53e4f4-6309-4466-b184-10a6108290ad",
+          "loginSeconds": 3.712
+        }
+      ],
+      "poweroff": true,
+      "pid": 13760,
+      "hwnd": "0x29f1256",
+      "samples": 20,
+      "meter": {
+        "pid": 13760,
+        "samples": 20,
+        "exitCode": 0,
+        "ageMs": [
+          8,
+          9517
+        ],
+        "workingSetBytes": [
+          10014720,
+          342327296
+        ],
+        "privateBytes": [
+          3571712,
+          1381216256
+        ],
+        "modules": [
+          50,
+          127
+        ],
+        "cpuPercent": {
+          "samples": 19,
+          "mean": 29.863,
+          "peak": 166.546
+        },
+        "handleSamples": 20,
+        "handles": [
+          139,
+          1249
+        ],
+        "handleTypes": {
+          "ALPC Port": [
+            1,
+            15
+          ],
+          "Desktop": [
+            1,
+            1
+          ],
+          "Directory": [
+            2,
+            3
+          ],
+          "DxgkCompositionObject": [
+            0,
+            1
+          ],
+          "DxgkDisplayManagerObject": [
+            0,
+            1
+          ],
+          "DxgkSharedResource": [
+            0,
+            2
+          ],
+          "DxgkSharedSyncObject": [
+            0,
+            3
+          ],
+          "EtwRegistration": [
+            66,
+            215
+          ],
+          "Event": [
+            16,
+            237
+          ],
+          "File": [
+            9,
+            35
+          ],
+          "IRTimer": [
+            4,
+            4
+          ],
+          "IoCompletion": [
+            3,
+            13
+          ],
+          "Key": [
+            20,
+            679
+          ],
+          "Mutant": [
+            1,
+            17
+          ],
+          "SchedulerSharedData": [
+            1,
+            1
+          ],
+          "Section": [
+            0,
+            29
+          ],
+          "Semaphore": [
+            4,
+            94
+          ],
+          "Thread": [
+            1,
+            35
+          ],
+          "Timer": [
+            0,
+            51
+          ],
+          "TpWorkerFactory": [
+            2,
+            2
+          ],
+          "WaitCompletionPacket": [
+            6,
+            7
+          ],
+          "WindowStation": [
+            2,
+            2
+          ]
+        },
+        "windowSamples": 20,
+        "visible": [
+          0,
+          1
+        ],
+        "hwnds": [
+          "WINQ-Vulkan-0x00000000029F1256"
+        ],
+        "clientSizes": [
+          "936x576"
+        ],
+        "moduleSamples": 20,
+        "sdlModules": [],
+        "gpu": {
+          "NVIDIA-0x00000000_0x000106ed": {
+            "samples": 19,
+            "local": {
+              "committedBytes": [
+                23855104,
+                48320512
+              ],
+              "usageBytes": [
+                23855104,
+                48320512
+              ],
+              "allocations": [
+                98,
+                159
+              ]
+            },
+            "nonlocal": {
+              "committedBytes": [
+                24219648,
+                51273728
+              ],
+              "usageBytes": [
+                24219648,
+                51273728
+              ],
+              "allocations": [
+                67,
+                124
+              ]
+            }
+          },
+          "Intel-0x00000000_0x00011d6f": {
+            "samples": 19,
+            "local": {
+              "committedBytes": [
+                0,
+                0
+              ],
+              "usageBytes": [
+                0,
+                0
+              ],
+              "allocations": [
+                0,
+                0
+              ]
+            },
+            "nonlocal": {
+              "committedBytes": [
+                0,
+                0
+              ],
+              "usageBytes": [
+                0,
+                0
+              ],
+              "allocations": [
+                0,
+                0
+              ]
+            }
+          }
+        }
+      }
+    }
+  ],
+  "images": {
+    "bzImage": "121e399717263344a06018e4560e01f2021864bde59ef63189f2781813004c7f",
+    "rootfs.ext2": "78804a2017afe38b94af9ae326f0960cd75ec4f6ce0e13c4c60e8ff6e070587e"
+  },
+  "runtime": "D994941ACFCE7A3AFC1FD3918639286688B8063F6E50D960409ADE3B757A0185",
+  "timer": "userspace",
+  "kernel_timer": "default",
+  "accel": "whpx,kernel-irqchip=off"
+}

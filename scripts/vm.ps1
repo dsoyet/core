@@ -329,6 +329,7 @@ function StartGuest {
     SaveJson @{pid=$p.Id;ticks=$p.StartTime.Ticks;run=$run;args=$params} vm
     if ($V2 -and $Action -in 'test','scanout','lab' -and (Test-Path "$root/dist/v27/meter.exe")) {
         Start-Process -WindowStyle Hidden "$root/dist/v27/meter.exe" -WorkingDirectory $run `
+            -RedirectStandardOutput "$run\meter-$($p.Id).log" -RedirectStandardError "$run\meter-$($p.Id).err" `
             -ArgumentList "$($p.Id) meter-$($p.Id).jsonl 500"
     }
     Start-Sleep 2
