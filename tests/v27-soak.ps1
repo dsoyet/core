@@ -170,6 +170,7 @@ function Measure-Soak {
     $sample = [ordered]@{utc=[datetime]::UtcNow;elapsedMs=$watch.ElapsedMilliseconds;hostRGB=@();guest=@()}
     try {
         if ($qemu.HasExited) { throw 'Native QEMU exited' }
+        $sample.qemuAgeMs = [long]($sample.utc - $qemu.StartTime.ToUniversalTime()).TotalMilliseconds
         $sample.gpu = Get-SoakGpu
         if ($sample.gpu.pid -ne $report.gpu.pid) { throw 'Chromium GPU process changed' }
         foreach ($i in 1..14) {

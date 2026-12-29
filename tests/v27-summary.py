@@ -1,5 +1,6 @@
 """uv run --no-project python tests/v27-summary.py RUN_DIR [METER.jsonl]
 
+Use --soak SOAK_DIR after the native lab has exited.
 Use --trace TRACE or --meter METER.jsonl for individual lifecycle logs.
 Use --power RUN_DIR for Windows power.json or Linux power result.json.
 Frame timing describes guest call returns or host completions after the submit
@@ -13,6 +14,7 @@ import re
 import statistics
 import sys
 from collections import Counter, defaultdict
+from datetime import datetime
 from itertools import pairwise
 from pathlib import Path
 
@@ -139,8 +141,8 @@ def host(path):
         "bufferEvents": balance(actions["win32_vk_buffer"], "retain"),
         "wglEvents": balance(actions["win32_vk_context"], "create"),
         "guestContextCommands": balance(actions["virtio_gpu_cmd_ctx"], "create"),
-        "setScanoutBlobCommands": commands["set_scanout_blob"],
-        "flushCommands": commands["res_flush"],
+        "setScanoutBlobCommands": commands.get("set_scanout_blob"),
+        "flushCommands": commands.get("res_flush"),
     }
 
 
@@ -203,6 +205,55 @@ def meter(path, pid):
     }
 
 
+def match_sample(samples, age):
+    # Never substitute a distant or missing measurement for a checkpoint.
+    row = min(samples, key=lambda r: abs(r["ageMs"] - age), default=None)
+    if not row or abs(row["ageMs"] - age) > 1000:
+        return None
+    return {
+        "deltaMs": round(row["ageMs"] - age, 2),
+        "handles": row["handles"], "files": row["handleTypes"].get("File"),
+        "committedBytes": {
+            a["vendor"]: [a["local"]["committedBytes"], a["nonlocal"]["committedBytes"]]
+            for a in row["adapters"] if "local" in a
+        },
+    }
+
+
+def checkpoint_rows(path):
+    return [r for line in lines(path) if line.strip() and (r := json.loads(line)).get("handleTypes")]
+
+
+def soak(directory):
+    report = json.loads((directory / "soak.json").read_text(encoding="utf-8-sig"))
+    pid = report["qemu"]
+    for window in report.get("windows", []):
+        window.pop("session", None)
+    path = directory.parent / f"meter-{pid}.jsonl"
+    report["meter"] = meter(path, pid)
+    samples = checkpoint_rows(path)
+    points = report["measurements"] = []
+    for line in lines(directory / "samples.jsonl"):
+        row = json.loads(line)
+        point = {
+            "elapsedMs": row["elapsedMs"], "pairs": Counter(row["hostRGB"]),
+            "frames": [v["frames"] for v in row["guest"]],
+            "gpuPid": row.get("gpu", {}).get("pid"),
+            "engine3dPeakPercent": max(
+                (e["percent"] for e in row.get("engines", [])
+                 if e["engine"].startswith(f"pid_{pid}_") and e["engine"].lower().endswith("_engtype_3d")),
+                default=None,
+            ),
+        }
+        if "qemuAgeMs" in row:
+            point["host"] = match_sample(samples, row["qemuAgeMs"])
+        points.append(point)
+    if report["passed"] and len(points) != report["checkpoints"]:
+        raise ValueError("Incomplete soak samples")
+    report["trace"] = host(directory.parent / "scanout.trace")
+    return report
+
+
 def lifecycle(run):
     """Summarize either OS without including SSH details, profile data or logs."""
     windows = (run / "power.json").is_file()
@@ -215,6 +266,7 @@ def lifecycle(run):
         )
         data["runtime"] = {Path(r["Path"]).name: r["Hash"] for r in report["runtime"]}
         procs = {}
+        checkpoints = {}
         for b in report["boots"]:
             rec = procs.setdefault(b["ticks"], {"pid": b["pid"], "boots": []})
             if rec["pid"] != b["pid"]:
@@ -233,6 +285,16 @@ def lifecycle(run):
                     for a in (b.get("kmt") or {}).get("adapters", [])
                 },
             })
+            if b.get("gpu") and b.get("usernet"):
+                # PowerShell records process start as local DateTime ticks.
+                if b["pid"] not in checkpoints:
+                    path = run / f"meter-{b['pid']}.jsonl"
+                    checkpoints[b["pid"]] = checkpoint_rows(path) if path.is_file() else []
+                local = datetime.fromisoformat(b["gpu"][0]["Timestamp"]).replace(tzinfo=None)
+                delta = local - datetime.min
+                age = ((delta.days * 86400 + delta.seconds) * 10**7
+                       + delta.microseconds * 10 - b["ticks"]) / 10000
+                rec["boots"][-1]["host"] = match_sample(checkpoints[b["pid"]], age)
             rec["poweroff"] = b.get("shutdown", False)
         sessions = list(procs.values())
     else:
@@ -250,6 +312,9 @@ def lifecycle(run):
     return data
 
 
+if len(sys.argv) == 3 and sys.argv[1] == "--soak":
+    print(json.dumps(soak(Path(sys.argv[2])), separators=(",", ":")))
+    sys.exit(0)
 if len(sys.argv) == 3 and sys.argv[1] == "--power":
     print(json.dumps(lifecycle(Path(sys.argv[2])), separators=(",", ":")))
     sys.exit(0)

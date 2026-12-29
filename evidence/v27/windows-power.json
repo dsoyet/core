@@ -1,0 +1,2939 @@
+{
+  "run": "fd3fc0ffd8ed42aab52481e9232c2966",
+  "guest": "Windows",
+  "passed": true,
+  "sessions": [
+    {
+      "pid": 28036,
+      "boots": [
+        {
+          "sshSeconds": 8.084,
+          "shellPresentUs": 643941,
+          "restricted": true,
+          "readbacks": [],
+          "handles": 1685,
+          "privateBytes": 9322319872,
+          "usernet": {
+            "tcp": 1,
+            "udp": 13
+          },
+          "committedBytes": {},
+          "host": {
+            "deltaMs": -156.96,
+            "handles": 1685,
+            "files": 130,
+            "committedBytes": {
+              "NVIDIA": [
+                218517504,
+                781283328
+              ],
+              "Intel": [
+                0,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "sshSeconds": 10.551,
+          "shellPresentUs": 661137,
+          "restricted": true,
+          "readbacks": [
+            "NVIDIA",
+            "Intel"
+          ],
+          "handles": 1675,
+          "privateBytes": 9327796224,
+          "usernet": {
+            "tcp": 1,
+            "udp": 14
+          },
+          "committedBytes": {
+            "NVIDIA": [
+              215908352,
+              781283328
+            ],
+            "Intel": [
+              0,
+              0
+            ]
+          },
+          "host": {
+            "deltaMs": -16.04,
+            "handles": 1676,
+            "files": 131,
+            "committedBytes": {
+              "NVIDIA": [
+                215908352,
+                781283328
+              ],
+              "Intel": [
+                0,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "sshSeconds": 10.55,
+          "shellPresentUs": 661204,
+          "restricted": true,
+          "readbacks": [
+            "NVIDIA",
+            "Intel"
+          ],
+          "handles": 1683,
+          "privateBytes": 9326534656,
+          "usernet": {
+            "tcp": 1,
+            "udp": 21
+          },
+          "committedBytes": {
+            "NVIDIA": [
+              215908352,
+              781283328
+            ],
+            "Intel": [
+              0,
+              0
+            ]
+          },
+          "host": {
+            "deltaMs": 219.61,
+            "handles": 1684,
+            "files": 138,
+            "committedBytes": {
+              "NVIDIA": [
+                215908352,
+                781283328
+              ],
+              "Intel": [
+                0,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "sshSeconds": 7.744,
+          "shellPresentUs": 634508,
+          "restricted": true,
+          "readbacks": [
+            "NVIDIA",
+            "Intel"
+          ],
+          "handles": 1694,
+          "privateBytes": 9325940736,
+          "usernet": {
+            "tcp": 1,
+            "udp": 28
+          },
+          "committedBytes": {
+            "NVIDIA": [
+              215904256,
+              781283328
+            ],
+            "Intel": [
+              0,
+              0
+            ]
+          },
+          "host": {
+            "deltaMs": -16.41,
+            "handles": 1694,
+            "files": 145,
+            "committedBytes": {
+              "NVIDIA": [
+                215904256,
+                781283328
+              ],
+              "Intel": [
+                0,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "sshSeconds": 10.536,
+          "shellPresentUs": 602882,
+          "restricted": true,
+          "readbacks": [
+            "NVIDIA",
+            "Intel"
+          ],
+          "handles": 1698,
+          "privateBytes": 9327595520,
+          "usernet": {
+            "tcp": 1,
+            "udp": 35
+          },
+          "committedBytes": {
+            "NVIDIA": [
+              215904256,
+              782331904
+            ],
+            "Intel": [
+              0,
+              0
+            ]
+          },
+          "host": {
+            "deltaMs": 139.79,
+            "handles": 1700,
+            "files": 153,
+            "committedBytes": {
+              "NVIDIA": [
+                215904256,
+                782331904
+              ],
+              "Intel": [
+                0,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "sshSeconds": 10.555,
+          "shellPresentUs": 609675,
+          "restricted": true,
+          "readbacks": [
+            "NVIDIA",
+            "Intel"
+          ],
+          "handles": 1705,
+          "privateBytes": 9326407680,
+          "usernet": {
+            "tcp": 1,
+            "udp": 42
+          },
+          "committedBytes": {
+            "NVIDIA": [
+              215928832,
+              782331904
+            ],
+            "Intel": [
+              0,
+              0
+            ]
+          },
+          "host": {
+            "deltaMs": -205.28,
+            "handles": 1706,
+            "files": 159,
+            "committedBytes": {
+              "NVIDIA": [
+                215928832,
+                782331904
+              ],
+              "Intel": [
+                0,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "sshSeconds": 7.666,
+          "shellPresentUs": 632860,
+          "restricted": true,
+          "readbacks": [
+            "NVIDIA",
+            "Intel"
+          ],
+          "handles": 1713,
+          "privateBytes": 9337176064,
+          "usernet": {
+            "tcp": 1,
+            "udp": 49
+          },
+          "committedBytes": {
+            "NVIDIA": [
+              215928832,
+              782331904
+            ],
+            "Intel": [
+              0,
+              0
+            ]
+          },
+          "host": {
+            "deltaMs": 188.18,
+            "handles": 1713,
+            "files": 165,
+            "committedBytes": {
+              "NVIDIA": [
+                215928832,
+                782331904
+              ],
+              "Intel": [
+                0,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "sshSeconds": 10.564,
+          "shellPresentUs": 618247,
+          "restricted": true,
+          "readbacks": [
+            "NVIDIA",
+            "Intel"
+          ],
+          "handles": 1722,
+          "privateBytes": 9340477440,
+          "usernet": {
+            "tcp": 1,
+            "udp": 56
+          },
+          "committedBytes": {
+            "NVIDIA": [
+              215924736,
+              782331904
+            ],
+            "Intel": [
+              0,
+              0
+            ]
+          },
+          "host": {
+            "deltaMs": -222.16,
+            "handles": 1723,
+            "files": 173,
+            "committedBytes": {
+              "NVIDIA": [
+                215924736,
+                782331904
+              ],
+              "Intel": [
+                0,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "sshSeconds": 10.533,
+          "shellPresentUs": 611038,
+          "restricted": true,
+          "readbacks": [
+            "NVIDIA",
+            "Intel"
+          ],
+          "handles": 1729,
+          "privateBytes": 9340182528,
+          "usernet": {
+            "tcp": 1,
+            "udp": 63
+          },
+          "committedBytes": {
+            "NVIDIA": [
+              215924736,
+              782331904
+            ],
+            "Intel": [
+              0,
+              0
+            ]
+          },
+          "host": {
+            "deltaMs": -112.0,
+            "handles": 1730,
+            "files": 180,
+            "committedBytes": {
+              "NVIDIA": [
+                215924736,
+                782331904
+              ],
+              "Intel": [
+                0,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "sshSeconds": 7.671,
+          "shellPresentUs": 620283,
+          "restricted": true,
+          "readbacks": [
+            "NVIDIA",
+            "Intel"
+          ],
+          "handles": 1739,
+          "privateBytes": 9348022272,
+          "usernet": {
+            "tcp": 1,
+            "udp": 70
+          },
+          "committedBytes": {
+            "NVIDIA": [
+              215928832,
+              782331904
+            ],
+            "Intel": [
+              0,
+              0
+            ]
+          },
+          "host": {
+            "deltaMs": 78.16,
+            "handles": 1740,
+            "files": 187,
+            "committedBytes": {
+              "NVIDIA": [
+                215928832,
+                782331904
+              ],
+              "Intel": [
+                0,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "sshSeconds": 10.584,
+          "shellPresentUs": 619789,
+          "restricted": true,
+          "readbacks": [
+            "NVIDIA",
+            "Intel"
+          ],
+          "handles": 1746,
+          "privateBytes": 9356283904,
+          "usernet": {
+            "tcp": 1,
+            "udp": 77
+          },
+          "committedBytes": {
+            "NVIDIA": [
+              215924736,
+              782331904
+            ],
+            "Intel": [
+              0,
+              0
+            ]
+          },
+          "host": {
+            "deltaMs": -80.29,
+            "handles": 1747,
+            "files": 194,
+            "committedBytes": {
+              "NVIDIA": [
+                215924736,
+                782331904
+              ],
+              "Intel": [
+                0,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "sshSeconds": 10.588,
+          "shellPresentUs": 665712,
+          "restricted": true,
+          "readbacks": [
+            "NVIDIA",
+            "Intel"
+          ],
+          "handles": 1762,
+          "privateBytes": 9345323008,
+          "usernet": {
+            "tcp": 1,
+            "udp": 84
+          },
+          "committedBytes": {
+            "NVIDIA": [
+              215916544,
+              782331904
+            ],
+            "Intel": [
+              0,
+              0
+            ]
+          },
+          "host": {
+            "deltaMs": -172.83,
+            "handles": 1763,
+            "files": 202,
+            "committedBytes": {
+              "NVIDIA": [
+                215916544,
+                782331904
+              ],
+              "Intel": [
+                0,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "sshSeconds": 10.611,
+          "shellPresentUs": 666215,
+          "restricted": true,
+          "readbacks": [
+            "NVIDIA",
+            "Intel"
+          ],
+          "handles": 1763,
+          "privateBytes": 9343336448,
+          "usernet": {
+            "tcp": 1,
+            "udp": 92
+          },
+          "committedBytes": {
+            "NVIDIA": [
+              215916544,
+              782331904
+            ],
+            "Intel": [
+              0,
+              0
+            ]
+          },
+          "host": {
+            "deltaMs": 157.79,
+            "handles": 1767,
+            "files": 212,
+            "committedBytes": {
+              "NVIDIA": [
+                215916544,
+                782331904
+              ],
+              "Intel": [
+                0,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "sshSeconds": 10.593,
+          "shellPresentUs": 679798,
+          "restricted": true,
+          "readbacks": [
+            "NVIDIA",
+            "Intel"
+          ],
+          "handles": 1770,
+          "privateBytes": 9347846144,
+          "usernet": {
+            "tcp": 1,
+            "udp": 98
+          },
+          "committedBytes": {
+            "NVIDIA": [
+              215924736,
+              786526208
+            ],
+            "Intel": [
+              0,
+              0
+            ]
+          },
+          "host": {
+            "deltaMs": -124.01,
+            "handles": 1771,
+            "files": 215,
+            "committedBytes": {
+              "NVIDIA": [
+                215924736,
+                786526208
+              ],
+              "Intel": [
+                0,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "sshSeconds": 10.619,
+          "shellPresentUs": 694433,
+          "restricted": true,
+          "readbacks": [
+            "NVIDIA",
+            "Intel"
+          ],
+          "handles": 1779,
+          "privateBytes": 9366634496,
+          "usernet": {
+            "tcp": 1,
+            "udp": 105
+          },
+          "committedBytes": {
+            "NVIDIA": [
+              215916544,
+              786526208
+            ],
+            "Intel": [
+              0,
+              0
+            ]
+          },
+          "host": {
+            "deltaMs": 108.5,
+            "handles": 1781,
+            "files": 223,
+            "committedBytes": {
+              "NVIDIA": [
+                215916544,
+                786526208
+              ],
+              "Intel": [
+                0,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "sshSeconds": 10.615,
+          "shellPresentUs": 714214,
+          "restricted": true,
+          "readbacks": [
+            "NVIDIA",
+            "Intel"
+          ],
+          "handles": 1786,
+          "privateBytes": 9368997888,
+          "usernet": {
+            "tcp": 1,
+            "udp": 112
+          },
+          "committedBytes": {
+            "NVIDIA": [
+              215920640,
+              786526208
+            ],
+            "Intel": [
+              0,
+              0
+            ]
+          },
+          "host": {
+            "deltaMs": -173.63,
+            "handles": 1787,
+            "files": 229,
+            "committedBytes": {
+              "NVIDIA": [
+                215920640,
+                786526208
+              ],
+              "Intel": [
+                0,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "sshSeconds": 10.594,
+          "shellPresentUs": 708027,
+          "restricted": true,
+          "readbacks": [
+            "NVIDIA",
+            "Intel"
+          ],
+          "handles": 1793,
+          "privateBytes": 9370877952,
+          "usernet": {
+            "tcp": 1,
+            "udp": 119
+          },
+          "committedBytes": {
+            "NVIDIA": [
+              215916544,
+              786526208
+            ],
+            "Intel": [
+              0,
+              0
+            ]
+          },
+          "host": {
+            "deltaMs": -31.85,
+            "handles": 1794,
+            "files": 236,
+            "committedBytes": {
+              "NVIDIA": [
+                215916544,
+                786526208
+              ],
+              "Intel": [
+                0,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "sshSeconds": 10.626,
+          "shellPresentUs": 626219,
+          "restricted": true,
+          "readbacks": [
+            "NVIDIA",
+            "Intel"
+          ],
+          "handles": 1801,
+          "privateBytes": 9372483584,
+          "usernet": {
+            "tcp": 1,
+            "udp": 122
+          },
+          "committedBytes": {
+            "NVIDIA": [
+              215924736,
+              786526208
+            ],
+            "Intel": [
+              0,
+              0
+            ]
+          },
+          "host": {
+            "deltaMs": 142.19,
+            "handles": 1803,
+            "files": 241,
+            "committedBytes": {
+              "NVIDIA": [
+                215924736,
+                786526208
+              ],
+              "Intel": [
+                0,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "sshSeconds": 10.641,
+          "shellPresentUs": 696797,
+          "restricted": true,
+          "readbacks": [
+            "NVIDIA",
+            "Intel"
+          ],
+          "handles": 1801,
+          "privateBytes": 9372590080,
+          "usernet": {
+            "tcp": 1,
+            "udp": 127
+          },
+          "committedBytes": {
+            "NVIDIA": [
+              215920640,
+              786526208
+            ],
+            "Intel": [
+              0,
+              0
+            ]
+          },
+          "host": {
+            "deltaMs": -15.81,
+            "handles": 1800,
+            "files": 242,
+            "committedBytes": {
+              "NVIDIA": [
+                215920640,
+                786526208
+              ],
+              "Intel": [
+                0,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "sshSeconds": 10.612,
+          "shellPresentUs": 786251,
+          "restricted": true,
+          "readbacks": [
+            "NVIDIA",
+            "Intel"
+          ],
+          "handles": 1806,
+          "privateBytes": 9375879168,
+          "usernet": {
+            "tcp": 1,
+            "udp": 129
+          },
+          "committedBytes": {
+            "NVIDIA": [
+              215916544,
+              786526208
+            ],
+            "Intel": [
+              0,
+              0
+            ]
+          },
+          "host": {
+            "deltaMs": 171.39,
+            "handles": 1808,
+            "files": 248,
+            "committedBytes": {
+              "NVIDIA": [
+                215916544,
+                786526208
+              ],
+              "Intel": [
+                0,
+                0
+              ]
+            }
+          }
+        },
+        {
+          "sshSeconds": 10.572,
+          "shellPresentUs": 688498,
+          "restricted": true,
+          "readbacks": [
+            "NVIDIA",
+            "Intel"
+          ],
+          "handles": 1803,
+          "privateBytes": 9368027136,
+          "usernet": {
+            "tcp": 1,
+            "udp": 129
+          },
+          "committedBytes": {
+            "NVIDIA": [
+              211329024,
+              786526208
+            ],
+            "Intel": [
+              0,
+              0
+            ]
+          },
+          "host": {
+            "deltaMs": 0.26,
+            "handles": 1804,
+            "files": 246,
+            "committedBytes": {
+              "NVIDIA": [
+                211329024,
+                786526208
+              ],
+              "Intel": [
+                0,
+                0
+              ]
+            }
+          }
+        }
+      ],
+      "poweroff": true,
+      "meter": {
+        "pid": 28036,
+        "samples": 585,
+        "exitCode": 0,
+        "ageMs": [
+          52,
+          292054
+        ],
+        "workingSetBytes": [
+          2719744,
+          9674588160
+        ],
+        "privateBytes": [
+          1744896,
+          9375879168
+        ],
+        "modules": [
+          4,
+          133
+        ],
+        "cpuPercent": {
+          "samples": 584,
+          "mean": 88.912,
+          "peak": 421.875
+        },
+        "handleSamples": 584,
+        "handles": [
+          30,
+          1809
+        ],
+        "handleTypes": {
+          "ALPC Port": [
+            1,
+            17
+          ],
+          "Desktop": [
+            0,
+            1
+          ],
+          "Directory": [
+            1,
+            3
+          ],
+          "DxgkCompositionObject": [
+            0,
+            1
+          ],
+          "DxgkDisplayManagerObject": [
+            0,
+            1
+          ],
+          "DxgkSharedResource": [
+            0,
+            11
+          ],
+          "DxgkSharedSyncObject": [
+            0,
+            3
+          ],
+          "EtwRegistration": [
+            4,
+            222
+          ],
+          "Event": [
+            7,
+            442
+          ],
+          "File": [
+            7,
+            250
+          ],
+          "IRTimer": [
+            2,
+            24
+          ],
+          "IoCompletion": [
+            1,
+            33
+          ],
+          "Key": [
+            1,
+            677
+          ],
+          "Mutant": [
+            0,
+            17
+          ],
+          "SchedulerSharedData": [
+            1,
+            1
+          ],
+          "Section": [
+            0,
+            64
+          ],
+          "Semaphore": [
+            0,
+            153
+          ],
+          "Thread": [
+            0,
+            117
+          ],
+          "Timer": [
+            0,
+            109
+          ],
+          "TpWorkerFactory": [
+            1,
+            2
+          ],
+          "WaitCompletionPacket": [
+            4,
+            7
+          ],
+          "WindowStation": [
+            0,
+            2
+          ]
+        },
+        "windowSamples": 585,
+        "visible": [
+          0,
+          1
+        ],
+        "hwnds": [
+          "WINQ-Vulkan-0x000000000139173C"
+        ],
+        "clientSizes": [
+          "1280x800",
+          "936x576"
+        ],
+        "moduleSamples": 583,
+        "sdlModules": [],
+        "gpu": {
+          "NVIDIA-0x00000000_0x000106ed": {
+            "samples": 582,
+            "local": {
+              "committedBytes": [
+                48111616,
+                222162944
+              ],
+              "usageBytes": [
+                48111616,
+                222162944
+              ],
+              "allocations": [
+                156,
+                835
+              ]
+            },
+            "nonlocal": {
+              "committedBytes": [
+                46673920,
+                786526208
+              ],
+              "usageBytes": [
+                46673920,
+                786526208
+              ],
+              "allocations": [
+                118,
+                388
+              ]
+            }
+          },
+          "Intel-0x00000000_0x00011d6f": {
+            "samples": 582,
+            "local": {
+              "committedBytes": [
+                0,
+                12541952
+              ],
+              "usageBytes": [
+                0,
+                12541952
+              ],
+              "allocations": [
+                0,
+                97
+              ]
+            },
+            "nonlocal": {
+              "committedBytes": [
+                0,
+                0
+              ],
+              "usageBytes": [
+                0,
+                0
+              ],
+              "allocations": [
+                0,
+                0
+              ]
+            }
+          }
+        }
+      },
+      "trace": {
+        "successBySource": {
+          "surface": {
+            "status": {
+              "0": 1339
+            },
+            "count": 1339,
+            "intervalUs": {
+              "median": 31946.0,
+              "p95": 45672
+            },
+            "rateHz": 4.605,
+            "prepareUs": {
+              "median": 57,
+              "p95": 126
+            },
+            "submitUs": {
+              "median": 42,
+              "p95": 76
+            },
+            "presentUs": {
+              "median": 36,
+              "p95": 106
+            },
+            "waitUs": {
+              "median": 912,
+              "p95": 4146
+            }
+          },
+          "gl": {
+            "status": {
+              "-1000001004": 1,
+              "0": 84
+            },
+            "count": 84,
+            "intervalUs": {
+              "median": 65622,
+              "p95": 12176984
+            },
+            "rateHz": 0.299,
+            "prepareUs": {
+              "median": 952.5,
+              "p95": 1356
+            },
+            "submitUs": {
+              "median": 30.0,
+              "p95": 45
+            },
+            "presentUs": {
+              "median": 33.0,
+              "p95": 50
+            },
+            "waitUs": {
+              "median": 98.0,
+              "p95": 1209
+            }
+          },
+          "blob": {
+            "status": {
+              "0": 439
+            },
+            "count": 439,
+            "intervalUs": {
+              "median": 29291.5,
+              "p95": 5096157
+            },
+            "rateHz": 1.534,
+            "prepareUs": {
+              "median": 48,
+              "p95": 59
+            },
+            "submitUs": {
+              "median": 28,
+              "p95": 38
+            },
+            "presentUs": {
+              "median": 72,
+              "p95": 450
+            },
+            "waitUs": {
+              "median": 141,
+              "p95": 1134
+            }
+          }
+        },
+        "fences": {
+          "requests": 10986,
+          "responses": 10986,
+          "pending": 0,
+          "unmatchedResponses": 0
+        },
+        "bufferEvents": {
+          "retain": 63,
+          "release": 63,
+          "unmatchedStarts": 0,
+          "unmatchedEnds": 0
+        },
+        "wglEvents": {
+          "create": 43,
+          "delete": 43,
+          "unmatchedStarts": 0,
+          "unmatchedEnds": 0
+        },
+        "guestContextCommands": {
+          "create": 124,
+          "destroy": 82,
+          "unmatchedStarts": 42,
+          "unmatchedEnds": 0
+        },
+        "setScanoutBlobCommands": null,
+        "flushCommands": null
+      }
+    },
+    {
+      "pid": 36340,
+      "boots": [
+        {
+          "sshSeconds": 7.618,
+          "shellPresentUs": 725497,
+          "restricted": true,
+          "readbacks": [
+            "NVIDIA",
+            "Intel"
+          ],
+          "handles": 1667,
+          "privateBytes": 9325101056,
+          "usernet": {
+            "tcp": 1,
+            "udp": 6
+          },
+          "committedBytes": {
+            "NVIDIA": [
+              213917696,
+              781283328
+            ],
+            "Intel": [
+              0,
+              0
+            ]
+          },
+          "host": {
+            "deltaMs": -141.72,
+            "handles": 1667,
+            "files": 122,
+            "committedBytes": {
+              "NVIDIA": [
+                213917696,
+                781283328
+              ],
+              "Intel": [
+                0,
+                0
+              ]
+            }
+          }
+        }
+      ],
+      "poweroff": true,
+      "meter": {
+        "pid": 36340,
+        "samples": 32,
+        "exitCode": 0,
+        "ageMs": [
+          47,
+          15535
+        ],
+        "workingSetBytes": [
+          2719744,
+          9043697664
+        ],
+        "privateBytes": [
+          1744896,
+          9325101056
+        ],
+        "modules": [
+          4,
+          132
+        ],
+        "cpuPercent": {
+          "samples": 31,
+          "mean": 178.601,
+          "peak": 464.876
+        },
+        "handleSamples": 30,
+        "handles": [
+          30,
+          1669
+        ],
+        "handleTypes": {
+          "ALPC Port": [
+            1,
+            17
+          ],
+          "Desktop": [
+            0,
+            1
+          ],
+          "Directory": [
+            1,
+            3
+          ],
+          "DxgkCompositionObject": [
+            0,
+            1
+          ],
+          "DxgkDisplayManagerObject": [
+            0,
+            1
+          ],
+          "DxgkSharedResource": [
+            0,
+            9
+          ],
+          "DxgkSharedSyncObject": [
+            0,
+            3
+          ],
+          "EtwRegistration": [
+            4,
+            219
+          ],
+          "Event": [
+            7,
+            441
+          ],
+          "File": [
+            7,
+            123
+          ],
+          "IRTimer": [
+            2,
+            24
+          ],
+          "IoCompletion": [
+            1,
+            33
+          ],
+          "Key": [
+            1,
+            672
+          ],
+          "Mutant": [
+            0,
+            17
+          ],
+          "SchedulerSharedData": [
+            1,
+            1
+          ],
+          "Section": [
+            0,
+            62
+          ],
+          "Semaphore": [
+            0,
+            142
+          ],
+          "Thread": [
+            0,
+            116
+          ],
+          "Timer": [
+            0,
+            98
+          ],
+          "TpWorkerFactory": [
+            1,
+            2
+          ],
+          "WaitCompletionPacket": [
+            4,
+            7
+          ],
+          "WindowStation": [
+            0,
+            2
+          ]
+        },
+        "windowSamples": 32,
+        "visible": [
+          0,
+          1
+        ],
+        "hwnds": [
+          "WINQ-Vulkan-0x00000000017015DC"
+        ],
+        "clientSizes": [
+          "1280x800",
+          "936x576"
+        ],
+        "moduleSamples": 31,
+        "sdlModules": [],
+        "gpu": {
+          "NVIDIA-0x00000000_0x000106ed": {
+            "samples": 28,
+            "local": {
+              "committedBytes": [
+                48111616,
+                213917696
+              ],
+              "usageBytes": [
+                48111616,
+                213917696
+              ],
+              "allocations": [
+                156,
+                829
+              ]
+            },
+            "nonlocal": {
+              "committedBytes": [
+                46673920,
+                781283328
+              ],
+              "usageBytes": [
+                46673920,
+                781283328
+              ],
+              "allocations": [
+                118,
+                387
+              ]
+            }
+          },
+          "Intel-0x00000000_0x00011d6f": {
+            "samples": 28,
+            "local": {
+              "committedBytes": [
+                0,
+                0
+              ],
+              "usageBytes": [
+                0,
+                0
+              ],
+              "allocations": [
+                0,
+                0
+              ]
+            },
+            "nonlocal": {
+              "committedBytes": [
+                0,
+                0
+              ],
+              "usageBytes": [
+                0,
+                0
+              ],
+              "allocations": [
+                0,
+                0
+              ]
+            }
+          }
+        }
+      },
+      "trace": {
+        "successBySource": {
+          "surface": {
+            "status": {
+              "0": 87
+            },
+            "count": 87,
+            "intervalUs": {
+              "median": 31110.5,
+              "p95": 33301
+            },
+            "rateHz": 6.228,
+            "prepareUs": {
+              "median": 61,
+              "p95": 81
+            },
+            "submitUs": {
+              "median": 47,
+              "p95": 65
+            },
+            "presentUs": {
+              "median": 37,
+              "p95": 50
+            },
+            "waitUs": {
+              "median": 463,
+              "p95": 807
+            }
+          },
+          "gl": {
+            "status": {
+              "0": 5
+            },
+            "count": 5,
+            "intervalUs": {
+              "median": 56115.5,
+              "p95": 2131110
+            },
+            "rateHz": 1.774,
+            "prepareUs": {
+              "median": 1270,
+              "p95": 42512
+            },
+            "submitUs": {
+              "median": 35,
+              "p95": 80
+            },
+            "presentUs": {
+              "median": 52,
+              "p95": 149
+            },
+            "waitUs": {
+              "median": 262,
+              "p95": 499
+            }
+          },
+          "blob": {
+            "status": {
+              "0": 21
+            },
+            "count": 21,
+            "intervalUs": {
+              "median": 21070.5,
+              "p95": 726227
+            },
+            "rateHz": 2.494,
+            "prepareUs": {
+              "median": 50,
+              "p95": 55
+            },
+            "submitUs": {
+              "median": 28,
+              "p95": 43
+            },
+            "presentUs": {
+              "median": 80,
+              "p95": 535
+            },
+            "waitUs": {
+              "median": 143,
+              "p95": 896
+            }
+          }
+        },
+        "fences": {
+          "requests": 566,
+          "responses": 566,
+          "pending": 0,
+          "unmatchedResponses": 0
+        },
+        "bufferEvents": {
+          "retain": 3,
+          "release": 3,
+          "unmatchedStarts": 0,
+          "unmatchedEnds": 0
+        },
+        "wglEvents": {
+          "create": 3,
+          "delete": 3,
+          "unmatchedStarts": 0,
+          "unmatchedEnds": 0
+        },
+        "guestContextCommands": {
+          "create": 6,
+          "destroy": 4,
+          "unmatchedStarts": 2,
+          "unmatchedEnds": 0
+        },
+        "setScanoutBlobCommands": null,
+        "flushCommands": null
+      }
+    },
+    {
+      "pid": 516,
+      "boots": [
+        {
+          "sshSeconds": 7.612,
+          "shellPresentUs": 706861,
+          "restricted": true,
+          "readbacks": [
+            "NVIDIA",
+            "Intel"
+          ],
+          "handles": 1668,
+          "privateBytes": 9330425856,
+          "usernet": {
+            "tcp": 1,
+            "udp": 6
+          },
+          "committedBytes": {
+            "NVIDIA": [
+              213905408,
+              781283328
+            ],
+            "Intel": [
+              0,
+              0
+            ]
+          },
+          "host": {
+            "deltaMs": -156.96,
+            "handles": 1668,
+            "files": 121,
+            "committedBytes": {
+              "NVIDIA": [
+                213905408,
+                781283328
+              ],
+              "Intel": [
+                0,
+                0
+              ]
+            }
+          }
+        }
+      ],
+      "poweroff": true,
+      "meter": {
+        "pid": 516,
+        "samples": 32,
+        "exitCode": 0,
+        "ageMs": [
+          47,
+          15559
+        ],
+        "workingSetBytes": [
+          2719744,
+          8935538688
+        ],
+        "privateBytes": [
+          1740800,
+          9330425856
+        ],
+        "modules": [
+          4,
+          132
+        ],
+        "cpuPercent": {
+          "samples": 31,
+          "mean": 179.793,
+          "peak": 425.0
+        },
+        "handleSamples": 31,
+        "handles": [
+          30,
+          1670
+        ],
+        "handleTypes": {
+          "ALPC Port": [
+            1,
+            17
+          ],
+          "Desktop": [
+            0,
+            1
+          ],
+          "Directory": [
+            1,
+            3
+          ],
+          "DxgkCompositionObject": [
+            0,
+            1
+          ],
+          "DxgkDisplayManagerObject": [
+            0,
+            1
+          ],
+          "DxgkSharedResource": [
+            0,
+            9
+          ],
+          "DxgkSharedSyncObject": [
+            0,
+            3
+          ],
+          "EtwRegistration": [
+            4,
+            219
+          ],
+          "Event": [
+            7,
+            440
+          ],
+          "File": [
+            7,
+            122
+          ],
+          "IRTimer": [
+            2,
+            23
+          ],
+          "IoCompletion": [
+            1,
+            32
+          ],
+          "Key": [
+            1,
+            672
+          ],
+          "Mutant": [
+            0,
+            17
+          ],
+          "SchedulerSharedData": [
+            1,
+            1
+          ],
+          "Section": [
+            0,
+            62
+          ],
+          "Semaphore": [
+            0,
+            145
+          ],
+          "Thread": [
+            0,
+            115
+          ],
+          "Timer": [
+            0,
+            101
+          ],
+          "TpWorkerFactory": [
+            1,
+            2
+          ],
+          "WaitCompletionPacket": [
+            4,
+            7
+          ],
+          "WindowStation": [
+            0,
+            2
+          ]
+        },
+        "windowSamples": 32,
+        "visible": [
+          0,
+          1
+        ],
+        "hwnds": [
+          "WINQ-Vulkan-0x00000000024F17DA"
+        ],
+        "clientSizes": [
+          "1280x800",
+          "936x576"
+        ],
+        "moduleSamples": 31,
+        "sdlModules": [],
+        "gpu": {
+          "NVIDIA-0x00000000_0x000106ed": {
+            "samples": 29,
+            "local": {
+              "committedBytes": [
+                3854336,
+                213905408
+              ],
+              "usageBytes": [
+                3854336,
+                213905408
+              ],
+              "allocations": [
+                23,
+                826
+              ]
+            },
+            "nonlocal": {
+              "committedBytes": [
+                8253440,
+                781283328
+              ],
+              "usageBytes": [
+                8253440,
+                781283328
+              ],
+              "allocations": [
+                13,
+                387
+              ]
+            }
+          },
+          "Intel-0x00000000_0x00011d6f": {
+            "samples": 29,
+            "local": {
+              "committedBytes": [
+                0,
+                0
+              ],
+              "usageBytes": [
+                0,
+                0
+              ],
+              "allocations": [
+                0,
+                0
+              ]
+            },
+            "nonlocal": {
+              "committedBytes": [
+                0,
+                0
+              ],
+              "usageBytes": [
+                0,
+                0
+              ],
+              "allocations": [
+                0,
+                0
+              ]
+            }
+          }
+        }
+      },
+      "trace": {
+        "successBySource": {
+          "surface": {
+            "status": {
+              "0": 85
+            },
+            "count": 85,
+            "intervalUs": {
+              "median": 31208.0,
+              "p95": 32827
+            },
+            "rateHz": 6.136,
+            "prepareUs": {
+              "median": 60,
+              "p95": 79
+            },
+            "submitUs": {
+              "median": 44,
+              "p95": 56
+            },
+            "presentUs": {
+              "median": 38,
+              "p95": 54
+            },
+            "waitUs": {
+              "median": 544,
+              "p95": 1143
+            }
+          },
+          "gl": {
+            "status": {
+              "0": 5
+            },
+            "count": 5,
+            "intervalUs": {
+              "median": 47918.5,
+              "p95": 1897133
+            },
+            "rateHz": 1.989,
+            "prepareUs": {
+              "median": 1201,
+              "p95": 36786
+            },
+            "submitUs": {
+              "median": 30,
+              "p95": 59
+            },
+            "presentUs": {
+              "median": 39,
+              "p95": 86
+            },
+            "waitUs": {
+              "median": 721,
+              "p95": 858
+            }
+          },
+          "blob": {
+            "status": {
+              "0": 22
+            },
+            "count": 22,
+            "intervalUs": {
+              "median": 20131,
+              "p95": 700515
+            },
+            "rateHz": 2.579,
+            "prepareUs": {
+              "median": 54.0,
+              "p95": 63
+            },
+            "submitUs": {
+              "median": 31.0,
+              "p95": 36
+            },
+            "presentUs": {
+              "median": 97.0,
+              "p95": 456
+            },
+            "waitUs": {
+              "median": 132.5,
+              "p95": 1181
+            }
+          }
+        },
+        "fences": {
+          "requests": 560,
+          "responses": 560,
+          "pending": 0,
+          "unmatchedResponses": 0
+        },
+        "bufferEvents": {
+          "retain": 3,
+          "release": 3,
+          "unmatchedStarts": 0,
+          "unmatchedEnds": 0
+        },
+        "wglEvents": {
+          "create": 3,
+          "delete": 3,
+          "unmatchedStarts": 0,
+          "unmatchedEnds": 0
+        },
+        "guestContextCommands": {
+          "create": 6,
+          "destroy": 4,
+          "unmatchedStarts": 2,
+          "unmatchedEnds": 0
+        },
+        "setScanoutBlobCommands": null,
+        "flushCommands": null
+      }
+    },
+    {
+      "pid": 41252,
+      "boots": [
+        {
+          "sshSeconds": 7.624,
+          "shellPresentUs": 724296,
+          "restricted": true,
+          "readbacks": [
+            "NVIDIA",
+            "Intel"
+          ],
+          "handles": 1662,
+          "privateBytes": 9318572032,
+          "usernet": {
+            "tcp": 1,
+            "udp": 6
+          },
+          "committedBytes": {
+            "NVIDIA": [
+              213921792,
+              781283328
+            ],
+            "Intel": [
+              0,
+              0
+            ]
+          },
+          "host": {
+            "deltaMs": -109.91,
+            "handles": 1663,
+            "files": 121,
+            "committedBytes": {
+              "NVIDIA": [
+                213921792,
+                781283328
+              ],
+              "Intel": [
+                0,
+                0
+              ]
+            }
+          }
+        }
+      ],
+      "poweroff": true,
+      "meter": {
+        "pid": 41252,
+        "samples": 31,
+        "exitCode": 0,
+        "ageMs": [
+          49,
+          15062
+        ],
+        "workingSetBytes": [
+          2719744,
+          8791244800
+        ],
+        "privateBytes": [
+          1744896,
+          9318572032
+        ],
+        "modules": [
+          4,
+          132
+        ],
+        "cpuPercent": {
+          "samples": 30,
+          "mean": 175.783,
+          "peak": 474.561
+        },
+        "handleSamples": 30,
+        "handles": [
+          30,
+          1664
+        ],
+        "handleTypes": {
+          "ALPC Port": [
+            1,
+            17
+          ],
+          "Desktop": [
+            0,
+            1
+          ],
+          "Directory": [
+            1,
+            3
+          ],
+          "DxgkCompositionObject": [
+            0,
+            1
+          ],
+          "DxgkDisplayManagerObject": [
+            0,
+            1
+          ],
+          "DxgkSharedResource": [
+            0,
+            9
+          ],
+          "DxgkSharedSyncObject": [
+            0,
+            3
+          ],
+          "EtwRegistration": [
+            4,
+            219
+          ],
+          "Event": [
+            7,
+            441
+          ],
+          "File": [
+            7,
+            122
+          ],
+          "IRTimer": [
+            2,
+            23
+          ],
+          "IoCompletion": [
+            1,
+            33
+          ],
+          "Key": [
+            1,
+            672
+          ],
+          "Mutant": [
+            0,
+            17
+          ],
+          "SchedulerSharedData": [
+            1,
+            1
+          ],
+          "Section": [
+            0,
+            62
+          ],
+          "Semaphore": [
+            0,
+            141
+          ],
+          "Thread": [
+            0,
+            115
+          ],
+          "Timer": [
+            0,
+            97
+          ],
+          "TpWorkerFactory": [
+            1,
+            2
+          ],
+          "WaitCompletionPacket": [
+            4,
+            7
+          ],
+          "WindowStation": [
+            0,
+            2
+          ]
+        },
+        "windowSamples": 31,
+        "visible": [
+          0,
+          1
+        ],
+        "hwnds": [
+          "WINQ-Vulkan-0x00000000015C176C"
+        ],
+        "clientSizes": [
+          "1280x800",
+          "936x576"
+        ],
+        "moduleSamples": 31,
+        "sdlModules": [],
+        "gpu": {
+          "NVIDIA-0x00000000_0x000106ed": {
+            "samples": 28,
+            "local": {
+              "committedBytes": [
+                48111616,
+                213921792
+              ],
+              "usageBytes": [
+                48111616,
+                213921792
+              ],
+              "allocations": [
+                156,
+                830
+              ]
+            },
+            "nonlocal": {
+              "committedBytes": [
+                46673920,
+                781283328
+              ],
+              "usageBytes": [
+                46673920,
+                781283328
+              ],
+              "allocations": [
+                118,
+                387
+              ]
+            }
+          },
+          "Intel-0x00000000_0x00011d6f": {
+            "samples": 28,
+            "local": {
+              "committedBytes": [
+                0,
+                0
+              ],
+              "usageBytes": [
+                0,
+                0
+              ],
+              "allocations": [
+                0,
+                0
+              ]
+            },
+            "nonlocal": {
+              "committedBytes": [
+                0,
+                0
+              ],
+              "usageBytes": [
+                0,
+                0
+              ],
+              "allocations": [
+                0,
+                0
+              ]
+            }
+          }
+        }
+      },
+      "trace": {
+        "successBySource": {
+          "surface": {
+            "status": {
+              "0": 85
+            },
+            "count": 85,
+            "intervalUs": {
+              "median": 31347.5,
+              "p95": 35090
+            },
+            "rateHz": 6.143,
+            "prepareUs": {
+              "median": 61,
+              "p95": 71
+            },
+            "submitUs": {
+              "median": 46,
+              "p95": 63
+            },
+            "presentUs": {
+              "median": 37,
+              "p95": 50
+            },
+            "waitUs": {
+              "median": 483,
+              "p95": 934
+            }
+          },
+          "gl": {
+            "status": {
+              "-1000001004": 1,
+              "0": 4
+            },
+            "count": 4,
+            "intervalUs": {
+              "median": 54752,
+              "p95": 2051881
+            },
+            "rateHz": 1.409,
+            "prepareUs": {
+              "median": 1191.5,
+              "p95": 24765
+            },
+            "submitUs": {
+              "median": 34.0,
+              "p95": 40
+            },
+            "presentUs": {
+              "median": 63.0,
+              "p95": 140
+            },
+            "waitUs": {
+              "median": 224.5,
+              "p95": 436
+            }
+          },
+          "blob": {
+            "status": {
+              "0": 19
+            },
+            "count": 19,
+            "intervalUs": {
+              "median": 35372.0,
+              "p95": 6233533
+            },
+            "rateHz": 2.22,
+            "prepareUs": {
+              "median": 56,
+              "p95": 64
+            },
+            "submitUs": {
+              "median": 33,
+              "p95": 95
+            },
+            "presentUs": {
+              "median": 68,
+              "p95": 562
+            },
+            "waitUs": {
+              "median": 144,
+              "p95": 1346
+            }
+          }
+        },
+        "fences": {
+          "requests": 582,
+          "responses": 582,
+          "pending": 0,
+          "unmatchedResponses": 0
+        },
+        "bufferEvents": {
+          "retain": 3,
+          "release": 3,
+          "unmatchedStarts": 0,
+          "unmatchedEnds": 0
+        },
+        "wglEvents": {
+          "create": 3,
+          "delete": 3,
+          "unmatchedStarts": 0,
+          "unmatchedEnds": 0
+        },
+        "guestContextCommands": {
+          "create": 6,
+          "destroy": 4,
+          "unmatchedStarts": 2,
+          "unmatchedEnds": 0
+        },
+        "setScanoutBlobCommands": null,
+        "flushCommands": null
+      }
+    },
+    {
+      "pid": 19636,
+      "boots": [
+        {
+          "sshSeconds": 7.685,
+          "shellPresentUs": 797039,
+          "restricted": true,
+          "readbacks": [
+            "NVIDIA",
+            "Intel"
+          ],
+          "handles": 1660,
+          "privateBytes": 9326424064,
+          "usernet": {
+            "tcp": 1,
+            "udp": 6
+          },
+          "committedBytes": {
+            "NVIDIA": [
+              213921792,
+              781283328
+            ],
+            "Intel": [
+              0,
+              0
+            ]
+          },
+          "host": {
+            "deltaMs": 78.98,
+            "handles": 1660,
+            "files": 122,
+            "committedBytes": {
+              "NVIDIA": [
+                213921792,
+                781283328
+              ],
+              "Intel": [
+                0,
+                0
+              ]
+            }
+          }
+        }
+      ],
+      "poweroff": true,
+      "meter": {
+        "pid": 19636,
+        "samples": 32,
+        "exitCode": 0,
+        "ageMs": [
+          38,
+          15559
+        ],
+        "workingSetBytes": [
+          2719744,
+          8746147840
+        ],
+        "privateBytes": [
+          1744896,
+          9326424064
+        ],
+        "modules": [
+          4,
+          132
+        ],
+        "cpuPercent": {
+          "samples": 31,
+          "mean": 173.061,
+          "peak": 437.5
+        },
+        "handleSamples": 31,
+        "handles": [
+          30,
+          1661
+        ],
+        "handleTypes": {
+          "ALPC Port": [
+            1,
+            17
+          ],
+          "Desktop": [
+            0,
+            1
+          ],
+          "Directory": [
+            1,
+            3
+          ],
+          "DxgkCompositionObject": [
+            0,
+            1
+          ],
+          "DxgkDisplayManagerObject": [
+            0,
+            1
+          ],
+          "DxgkSharedResource": [
+            0,
+            9
+          ],
+          "DxgkSharedSyncObject": [
+            0,
+            3
+          ],
+          "EtwRegistration": [
+            4,
+            219
+          ],
+          "Event": [
+            7,
+            440
+          ],
+          "File": [
+            7,
+            122
+          ],
+          "IRTimer": [
+            2,
+            23
+          ],
+          "IoCompletion": [
+            1,
+            32
+          ],
+          "Key": [
+            1,
+            672
+          ],
+          "Mutant": [
+            0,
+            17
+          ],
+          "SchedulerSharedData": [
+            1,
+            1
+          ],
+          "Section": [
+            0,
+            62
+          ],
+          "Semaphore": [
+            0,
+            141
+          ],
+          "Thread": [
+            0,
+            115
+          ],
+          "Timer": [
+            0,
+            97
+          ],
+          "TpWorkerFactory": [
+            1,
+            2
+          ],
+          "WaitCompletionPacket": [
+            4,
+            7
+          ],
+          "WindowStation": [
+            0,
+            2
+          ]
+        },
+        "windowSamples": 32,
+        "visible": [
+          0,
+          1
+        ],
+        "hwnds": [
+          "WINQ-Vulkan-0x0000000001D80572"
+        ],
+        "clientSizes": [
+          "1280x800",
+          "936x576"
+        ],
+        "moduleSamples": 32,
+        "sdlModules": [],
+        "gpu": {
+          "NVIDIA-0x00000000_0x000106ed": {
+            "samples": 29,
+            "local": {
+              "committedBytes": [
+                48111616,
+                213921792
+              ],
+              "usageBytes": [
+                48111616,
+                213921792
+              ],
+              "allocations": [
+                156,
+                830
+              ]
+            },
+            "nonlocal": {
+              "committedBytes": [
+                46673920,
+                781283328
+              ],
+              "usageBytes": [
+                46673920,
+                781283328
+              ],
+              "allocations": [
+                118,
+                387
+              ]
+            }
+          },
+          "Intel-0x00000000_0x00011d6f": {
+            "samples": 29,
+            "local": {
+              "committedBytes": [
+                0,
+                0
+              ],
+              "usageBytes": [
+                0,
+                0
+              ],
+              "allocations": [
+                0,
+                0
+              ]
+            },
+            "nonlocal": {
+              "committedBytes": [
+                0,
+                0
+              ],
+              "usageBytes": [
+                0,
+                0
+              ],
+              "allocations": [
+                0,
+                0
+              ]
+            }
+          }
+        }
+      },
+      "trace": {
+        "successBySource": {
+          "surface": {
+            "status": {
+              "0": 85
+            },
+            "count": 85,
+            "intervalUs": {
+              "median": 31417.5,
+              "p95": 34101
+            },
+            "rateHz": 5.92,
+            "prepareUs": {
+              "median": 60,
+              "p95": 75
+            },
+            "submitUs": {
+              "median": 47,
+              "p95": 61
+            },
+            "presentUs": {
+              "median": 37,
+              "p95": 51
+            },
+            "waitUs": {
+              "median": 517,
+              "p95": 1141
+            }
+          },
+          "gl": {
+            "status": {
+              "-1000001004": 1,
+              "0": 4
+            },
+            "count": 4,
+            "intervalUs": {
+              "median": 55154,
+              "p95": 2178444
+            },
+            "rateHz": 1.341,
+            "prepareUs": {
+              "median": 1256.0,
+              "p95": 27777
+            },
+            "submitUs": {
+              "median": 34.0,
+              "p95": 42
+            },
+            "presentUs": {
+              "median": 51.5,
+              "p95": 149
+            },
+            "waitUs": {
+              "median": 399.5,
+              "p95": 1069
+            }
+          },
+          "blob": {
+            "status": {
+              "0": 23
+            },
+            "count": 23,
+            "intervalUs": {
+              "median": 20537.0,
+              "p95": 747511
+            },
+            "rateHz": 2.657,
+            "prepareUs": {
+              "median": 53,
+              "p95": 57
+            },
+            "submitUs": {
+              "median": 31,
+              "p95": 39
+            },
+            "presentUs": {
+              "median": 81,
+              "p95": 479
+            },
+            "waitUs": {
+              "median": 133,
+              "p95": 1195
+            }
+          }
+        },
+        "fences": {
+          "requests": 606,
+          "responses": 606,
+          "pending": 0,
+          "unmatchedResponses": 0
+        },
+        "bufferEvents": {
+          "retain": 3,
+          "release": 3,
+          "unmatchedStarts": 0,
+          "unmatchedEnds": 0
+        },
+        "wglEvents": {
+          "create": 3,
+          "delete": 3,
+          "unmatchedStarts": 0,
+          "unmatchedEnds": 0
+        },
+        "guestContextCommands": {
+          "create": 6,
+          "destroy": 4,
+          "unmatchedStarts": 2,
+          "unmatchedEnds": 0
+        },
+        "setScanoutBlobCommands": null,
+        "flushCommands": null
+      }
+    },
+    {
+      "pid": 26792,
+      "boots": [
+        {
+          "sshSeconds": 7.722,
+          "shellPresentUs": 719763,
+          "restricted": true,
+          "readbacks": [
+            "NVIDIA",
+            "Intel"
+          ],
+          "handles": 1664,
+          "privateBytes": 9330368512,
+          "usernet": {
+            "tcp": 1,
+            "udp": 6
+          },
+          "committedBytes": {
+            "NVIDIA": [
+              213913600,
+              781283328
+            ],
+            "Intel": [
+              0,
+              0
+            ]
+          },
+          "host": {
+            "deltaMs": -0.63,
+            "handles": 1665,
+            "files": 121,
+            "committedBytes": {
+              "NVIDIA": [
+                213913600,
+                781283328
+              ],
+              "Intel": [
+                0,
+                0
+              ]
+            }
+          }
+        }
+      ],
+      "poweroff": true,
+      "meter": {
+        "pid": 26792,
+        "samples": 126,
+        "exitCode": 0,
+        "ageMs": [
+          61,
+          62557
+        ],
+        "workingSetBytes": [
+          2719744,
+          9617678336
+        ],
+        "privateBytes": [
+          1744896,
+          9330401280
+        ],
+        "modules": [
+          4,
+          132
+        ],
+        "cpuPercent": {
+          "samples": 125,
+          "mean": 51.419,
+          "peak": 492.912
+        },
+        "handleSamples": 125,
+        "handles": [
+          30,
+          1674
+        ],
+        "handleTypes": {
+          "ALPC Port": [
+            1,
+            17
+          ],
+          "Desktop": [
+            0,
+            1
+          ],
+          "Directory": [
+            1,
+            3
+          ],
+          "DxgkCompositionObject": [
+            0,
+            1
+          ],
+          "DxgkDisplayManagerObject": [
+            0,
+            1
+          ],
+          "DxgkSharedResource": [
+            0,
+            9
+          ],
+          "DxgkSharedSyncObject": [
+            0,
+            3
+          ],
+          "EtwRegistration": [
+            4,
+            219
+          ],
+          "Event": [
+            7,
+            441
+          ],
+          "File": [
+            7,
+            128
+          ],
+          "IRTimer": [
+            2,
+            23
+          ],
+          "IoCompletion": [
+            1,
+            34
+          ],
+          "Key": [
+            1,
+            672
+          ],
+          "Mutant": [
+            0,
+            17
+          ],
+          "SchedulerSharedData": [
+            1,
+            1
+          ],
+          "Section": [
+            0,
+            62
+          ],
+          "Semaphore": [
+            0,
+            143
+          ],
+          "Thread": [
+            0,
+            115
+          ],
+          "Timer": [
+            0,
+            99
+          ],
+          "TpWorkerFactory": [
+            1,
+            2
+          ],
+          "WaitCompletionPacket": [
+            4,
+            7
+          ],
+          "WindowStation": [
+            0,
+            2
+          ]
+        },
+        "windowSamples": 126,
+        "visible": [
+          0,
+          1
+        ],
+        "hwnds": [
+          "WINQ-Vulkan-0x00000000036E1542"
+        ],
+        "clientSizes": [
+          "1280x800",
+          "936x576"
+        ],
+        "moduleSamples": 125,
+        "sdlModules": [],
+        "gpu": {
+          "NVIDIA-0x00000000_0x000106ed": {
+            "samples": 123,
+            "local": {
+              "committedBytes": [
+                15290368,
+                213913600
+              ],
+              "usageBytes": [
+                15290368,
+                213913600
+              ],
+              "allocations": [
+                70,
+                828
+              ]
+            },
+            "nonlocal": {
+              "committedBytes": [
+                16691200,
+                781283328
+              ],
+              "usageBytes": [
+                16691200,
+                781283328
+              ],
+              "allocations": [
+                37,
+                387
+              ]
+            }
+          },
+          "Intel-0x00000000_0x00011d6f": {
+            "samples": 123,
+            "local": {
+              "committedBytes": [
+                0,
+                0
+              ],
+              "usageBytes": [
+                0,
+                0
+              ],
+              "allocations": [
+                0,
+                0
+              ]
+            },
+            "nonlocal": {
+              "committedBytes": [
+                0,
+                0
+              ],
+              "usageBytes": [
+                0,
+                0
+              ],
+              "allocations": [
+                0,
+                0
+              ]
+            }
+          }
+        }
+      },
+      "trace": {
+        "successBySource": {
+          "surface": {
+            "status": {
+              "0": 91
+            },
+            "count": 91,
+            "intervalUs": {
+              "median": 31427.0,
+              "p95": 35945
+            },
+            "rateHz": 1.476,
+            "prepareUs": {
+              "median": 64,
+              "p95": 75
+            },
+            "submitUs": {
+              "median": 49,
+              "p95": 65
+            },
+            "presentUs": {
+              "median": 39,
+              "p95": 59
+            },
+            "waitUs": {
+              "median": 552,
+              "p95": 1895
+            }
+          },
+          "gl": {
+            "status": {
+              "0": 5
+            },
+            "count": 5,
+            "intervalUs": {
+              "median": 64847.5,
+              "p95": 2119068
+            },
+            "rateHz": 1.775,
+            "prepareUs": {
+              "median": 1469,
+              "p95": 50200
+            },
+            "submitUs": {
+              "median": 42,
+              "p95": 65
+            },
+            "presentUs": {
+              "median": 51,
+              "p95": 188
+            },
+            "waitUs": {
+              "median": 1376,
+              "p95": 3795
+            }
+          },
+          "blob": {
+            "status": {
+              "0": 21
+            },
+            "count": 21,
+            "intervalUs": {
+              "median": 21113.0,
+              "p95": 721572
+            },
+            "rateHz": 0.364,
+            "prepareUs": {
+              "median": 54,
+              "p95": 59
+            },
+            "submitUs": {
+              "median": 33,
+              "p95": 45
+            },
+            "presentUs": {
+              "median": 79,
+              "p95": 437
+            },
+            "waitUs": {
+              "median": 128,
+              "p95": 664
+            }
+          }
+        },
+        "fences": {
+          "requests": 599,
+          "responses": 599,
+          "pending": 0,
+          "unmatchedResponses": 0
+        },
+        "bufferEvents": {
+          "retain": 3,
+          "release": 3,
+          "unmatchedStarts": 0,
+          "unmatchedEnds": 0
+        },
+        "wglEvents": {
+          "create": 3,
+          "delete": 3,
+          "unmatchedStarts": 0,
+          "unmatchedEnds": 0
+        },
+        "guestContextCommands": {
+          "create": 6,
+          "destroy": 4,
+          "unmatchedStarts": 2,
+          "unmatchedEnds": 0
+        },
+        "setScanoutBlobCommands": null,
+        "flushCommands": null
+      }
+    }
+  ],
+  "guestResetEvents": 20,
+  "runtime": {
+    "qemu-system-x86_64.exe": "63EEE61D88054A9C6FA2BC41CE72FE622A57F926F11D1BA31198FF78BC9D90A2",
+    "libvirglrenderer-1.dll": "075002D5E21FECFC672467E3440D43B245A85FAA033D1AB5F9EF2FB9B11E2B28"
+  }
+}
