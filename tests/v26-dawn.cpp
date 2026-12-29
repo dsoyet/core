@@ -1,12 +1,16 @@
 #define NOMINMAX
 #include <windows.h>
 #include <d3d12.h>
+#ifdef CORE_DXGI_ONLY
+#include <dxgi1_4.h>
+#include <wrl/client.h>
+#else
 #include <dawn/native/D3DBackend.h>
+#endif
 #include <cstdio>
 #include <cstring>
 
 using Microsoft::WRL::ComPtr;
-namespace dn = dawn::native;
 
 static void capabilities(IDXGIAdapter1* adapter) {
     ComPtr<ID3D12Device> device;
@@ -37,6 +41,8 @@ static void capabilities(IDXGIAdapter1* adapter) {
     printf("ShaderModel=0x%x hr=0x%08lx\n", SUCCEEDED(hr) ? sm.HighestShaderModel : 0, hr);
 }
 
+#ifndef CORE_DXGI_ONLY
+namespace dn = dawn::native;
 static void print(wgpu::StringView s) {
     std::string_view str(s);
     if (!str.empty()) fwrite(str.data(), 1, str.size(), stdout);
@@ -93,6 +99,8 @@ static void enumerate(wgpu::BackendType type, const LUID* luid = nullptr) {
     }
 }
 
+#endif
+
 int main(int argc, char** argv) {
     setbuf(stdout, nullptr);
     SetErrorMode(SEM_FAILCRITICALERRORS | SEM_NOGPFAULTERRORBOX);
@@ -118,10 +126,12 @@ int main(int argc, char** argv) {
         if (module) FreeLibrary(module);
         return 0;
     }
+#ifndef CORE_DXGI_ONLY
     if (!strcmp(argv[1], "vulkan")) {
         enumerate(wgpu::BackendType::Vulkan);
         return 0;
     }
+#endif
     ComPtr<IDXGIFactory4> factory;
     if (FAILED(CreateDXGIFactory1(IID_PPV_ARGS(&factory)))) return 2;
     for (UINT i = 0;; ++i) {
@@ -134,7 +144,9 @@ int main(int argc, char** argv) {
                info.VendorId, info.DeviceId, info.AdapterLuid.HighPart, info.AdapterLuid.LowPart, info.Flags);
         if (info.Flags & DXGI_ADAPTER_FLAG_SOFTWARE) continue;
         if (!strcmp(argv[1], "dxgi")) capabilities(adapter.Get());
+#ifndef CORE_DXGI_ONLY
         else if (!strcmp(argv[1], "d3d12")) enumerate(wgpu::BackendType::D3D12, &info.AdapterLuid);
+#endif
         else return 2;
     }
     return 0;

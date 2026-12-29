@@ -1,11 +1,16 @@
 # Pinned Chromium snapshots have no updater. Review before bumping this revision.
+param([switch]$Ltsc)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot
-$out = "$root\dist\v2"
+$out = if ($Ltsc) { "$root\dist\ltsc" } else { "$root\dist\v2" }
 $apps = "$out\stage\apps"
 $path = "$apps\chromium"
 $pin = Get-Content -Raw "$root\config\v2-chromium.json" | ConvertFrom-Json
 $zip = "$out\cache\chrome-win-$($pin.revision).zip"
+if ($Ltsc) {
+    $existing = "$root\dist\v2\cache\chrome-win-$($pin.revision).zip"
+    if (Test-Path -LiteralPath $existing) { $zip = $existing }
+}
 foreach ($dir in $out,"$out\cache","$out\stage",$apps,$path) {
     New-Item -Force -ItemType Directory $dir | Out-Null
     if ((Get-Item -LiteralPath $dir).Attributes.HasFlag([IO.FileAttributes]::ReparsePoint)) { throw "Unexpected link $dir" }

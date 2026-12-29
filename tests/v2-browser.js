@@ -3,6 +3,7 @@ import {join} from "node:path";
 import {strict as assert} from "node:assert";
 
 const [, , pid, dir, port, knownHosts, suite = "full", fixture] = Bun.argv;
+const ltsc = port === "2216";
 assert(dir && /^[1-9][0-9]*$/.test(pid), "Expected QEMU PID and run directory");
 const report = {suite, passed: false, failures: []};
 const save = () => Bun.write(join(dir, "browser.json"), JSON.stringify(report, null, 2));
@@ -145,7 +146,7 @@ async function triangle(api) {
     for (let i = 0; i < 24; i++) {
         await Bun.sleep(180);
         // With just the "pattern" argument, screen.exe reads a grid without injecting input.
-        const p = Bun.spawnSync([join(dir, "screen.exe"), pid, "pattern"]);
+        const p = Bun.spawnSync([join(dir, "screen.exe"), pid, "pattern", ...(ltsc ? ["unified", "0"] : [])]);
         samples.push(p.stdout.toString().trim());
     }
     const proof = report[api] = await evaluate("proof");
@@ -192,6 +193,13 @@ async function triangle(api) {
 }
 
 function guestModules() {
+    if (ltsc) {
+        const scan = Bun.spawnSync(["ssh.exe", "-F", "none", "-p", port, "-o", "BatchMode=yes",
+            "-o", "StrictHostKeyChecking=yes", "-o", "UserKnownHostsFile=" + knownHosts,
+            "coreadmin@127.0.0.1", "C:\\Core\\modules.exe"]);
+        assert.equal(scan.exitCode, 0, "LTSC module inventory failed");
+        return JSON.parse(scan.stdout.toString());
+    }
     const scan = Bun.spawnSync(["uv", "run", "--no-project", "tests/v2-dev.py",
         "-Port", port, "-KnownHosts", knownHosts, "-Only", "modules"]);
     assert.equal(scan.exitCode, 0, "Guest module inventory failed");
@@ -210,7 +218,7 @@ async function run() {
     assert.equal(report.version.product, "Chrome/" + pin.version);
     const info = await call("SystemInfo.getInfo");
     if (suite === "collision") assert.match(fixture, /^[a-f0-9]{32}$/);
-    const profile = suite === "collision" ? "U:\\Chromium-" + fixture : "U:\\Chromium";
+    const profile = ltsc ? "D:\\Chromium" : suite === "collision" ? "U:\\Chromium-" + fixture : "U:\\Chromium";
     assert.equal(info.commandLine.match(/--user-data-dir="?([^"\s]+)(?:"|\s|$)/i)?.[1].toLowerCase(),
         profile.toLowerCase(), "Unexpected Chromium profile");
     assert(!/--(?:no-sandbox|disable-\S*sandbox|ignore-certificate-errors|enable-unsafe-webgpu|allow-third-party-modules|disable-dawn-features=\S*adapter_blocklist)/i.test(info.commandLine));
@@ -247,6 +255,8 @@ async function run() {
             return lines.includes("[WebGPU Status]") && lines;
         });
         report.dawn = [];
+        if (ltsc) report.diagnostics = lines.filter(s =>
+            /D3D12CreateDevice|0x887a|adapter.*(failed|blocked)|WebGPU.*(disabled|unavailable)/i.test(s));
         for (const [i, line] of lines.entries()) {
             if (line === "[WebGPU Status]") report.dawn.push({adapter: lines[i-1], status: lines[i+1]});
         }
@@ -279,7 +289,8 @@ async function run() {
     });
     await tab("download", async () => {
         await navigate(app);
-        await call("Browser.setDownloadBehavior", {behavior: "allowAndName", downloadPath: "U:\\Downloads", eventsEnabled: true});
+        await call("Browser.setDownloadBehavior", ltsc ? {behavior: "default", eventsEnabled: true} :
+            {behavior: "allowAndName", downloadPath: "U:\\Downloads", eventsEnabled: true});
         await call("Tracing.start", {categories: "-*,download", transferMode: "ReportEvents"});
         try {
             await evaluate('document.querySelector("#save").click()');
@@ -331,6 +342,7 @@ async function run() {
         const gpu = (await call("SystemInfo.getProcessInfo")).processInfo.find(p => /^gpu$/i.test(p.type));
         assert(gpu, "No current GPU process");
         const modules = guestModules();
+        if (ltsc) report.windowsStorage = modules.some(p => p.modules.some(m => /^windows\.storage\.dll$/i.test(m)));
         report.networkCapabilities = modules.filter(p => p.networkCaps).map(({pid, networkCaps}) => ({pid, ...networkCaps}));
         const item = modules.find(p => p.pid === gpu.id);
         assert(item && item.name.toLowerCase() === "chrome.exe", "GPU PID changed during module inventory");

@@ -1,8 +1,9 @@
 # Stage pinned development tools without running the Zed installer or installing services.
+param([switch]$Ltsc)
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $true
 $repo = Split-Path $PSScriptRoot
-$cache = "$repo\dist\v2"
+$cache = if ($Ltsc) { "$repo\dist\ltsc" } else { "$repo\dist\v2" }
 $apps = "$cache\stage\apps"
 $inputs = Get-Content "$repo\config\v2-dev.json" -Raw | ConvertFrom-Json -AsHashtable
 $files = @{}
@@ -11,6 +12,13 @@ New-Item -ItemType Directory -Force $apps | Out-Null
 foreach ($key in $inputs.Keys) {
     $pin = $inputs[$key]
     $file = Join-Path $cache (Split-Path -Leaf $pin.url)
+    if ($Ltsc) {
+        $existing = Join-Path "$repo\dist\v2" (Split-Path -Leaf $pin.url)
+        if ((Test-Path -LiteralPath $existing) -and (Get-FileHash $existing).Hash -eq $pin.sha256) {
+            $files[$key] = $existing
+            continue
+        }
+    }
     if (!(Test-Path -LiteralPath $file) -or (Get-FileHash $file).Hash -ne $pin.sha256) {
         curl.exe --fail --location --proto '=https' --silent --show-error --retry 3 --output "$file.part" $pin.url
         if ((Get-FileHash "$file.part").Hash -ne $pin.sha256) { throw "SHA256 mismatch for $key" }

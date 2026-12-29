@@ -1,0 +1,232 @@
+{
+  "build": "f1e32950e9764ccda8c0ebfdf7c9cb6b",
+  "startup": {
+    "desktopSeconds": 14.6476163,
+    "sshSeconds": 14.6403711,
+    "pid": 41388
+  },
+  "sample": {
+    "version": "10.0.26100",
+    "ubr": 1742,
+    "usedMiB": 2634.35546875,
+    "processes": 96,
+    "services": 74,
+    "shellWorkingSet": 41291776,
+    "account": "CORE-LTSC\\core",
+    "profile": "C:\\Users\\core",
+    "session": 1,
+    "admin": false,
+    "launcher": true,
+    "shellGPU": [
+      "vulkan-1.dll",
+      "venera_vulkan_virtio.dll",
+      "venera_d3d11.dll"
+    ],
+    "dwm": 1632,
+    "baseAllocatedBytes": 11480137728
+  },
+  "gpu": {
+    "driver": {
+      "DeviceName": "VirtIO GPU (Venus) with Venera D3D10/11/12",
+      "DriverVersion": "0.2.5.193",
+      "DeviceID": "PCI\\VEN_1AF4&DEV_1050&SUBSYS_11001AF4&REV_01\\3&11583659&0&20"
+    },
+    "inputSource": "QMP",
+    "phases": {
+      "12": {
+        "input": true,
+        "readback": true,
+        "dynamic": true,
+        "closed": true
+      },
+      "11": {
+        "input": true,
+        "readback": true,
+        "dynamic": true,
+        "closed": true
+      },
+      "vk": {
+        "input": true,
+        "readback": true,
+        "dynamic": true,
+        "closed": true
+      }
+    },
+    "hwnd": "000000000038189E"
+  },
+  "zed": {
+    "utf8ClipboardSave": true,
+    "git": {
+      "nu": "0.118.0",
+      "git": "git version 2.56.1.windows.2",
+      "commits": 2,
+      "status": "M test.txt",
+      "clean": true,
+      "utf8": true
+    },
+    "processes": [
+      {
+        "Name": "codex-acp",
+        "Id": 2696,
+        "SessionId": 1,
+        "UserName": "CORE-LTSC\\core",
+        "WorkingSet64": 35696640
+      },
+      {
+        "Name": "nu",
+        "Id": 3968,
+        "SessionId": 1,
+        "UserName": "CORE-LTSC\\core",
+        "WorkingSet64": 26230784
+      },
+      {
+        "Name": "shell",
+        "Id": 5700,
+        "SessionId": 1,
+        "UserName": "CORE-LTSC\\core",
+        "WorkingSet64": 40820736
+      },
+      {
+        "Name": "Zed",
+        "Id": 5764,
+        "SessionId": 1,
+        "UserName": "CORE-LTSC\\core",
+        "WorkingSet64": 35262464
+      },
+      {
+        "Name": "Zed",
+        "Id": 6516,
+        "SessionId": 1,
+        "UserName": "CORE-LTSC\\core",
+        "WorkingSet64": 183992320
+      }
+    ],
+    "host3dPeakPercent": 40.65953654892721
+  },
+  "browser": {
+    "version": {
+      "protocolVersion": "1.3",
+      "product": "Chrome/162.0.8246.0",
+      "revision": "@0000000000000000000000000000000000000000",
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/162.0.0.0 Safari/537.36",
+      "jsVersion": "16.2.90"
+    },
+    "failures": [
+      {
+        "name": "webgpu",
+        "error": "Error: No WebGPU adapter, compatibility request unavailable\n    at webgpu (file:///C:/Core/apps/browser-test.html?webgpu:61:11)\n    at async animate (file:///C:/Core/apps/browser-test.html?webgpu:165:16)"
+      }
+    ],
+    "closedTabs": [
+      "gpuPage",
+      "local",
+      "download",
+      "https",
+      "webgpu",
+      "webgl2",
+      "webgl"
+    ],
+    "local": {
+      "wasm": 42,
+      "input": true,
+      "css": true,
+      "networkEvent": "Network.responseReceived"
+    },
+    "https": {
+      "status": 200,
+      "protocol": "TLS 1.3"
+    },
+    "downloadSha256": "457D45AEBF0555D0490EEC3FD2356E6ABBAC5AAE0BBCA19C373ED7E175A50178",
+    "windowsStorage": true,
+    "networkCapabilities": [
+      {
+        "pid": 4140,
+        "internetClient": 1,
+        "privateNetwork": 1,
+        "packageSid": "S-1-15-2-2410690078-2383460683-191847518-3154364728-1664738582-1953602424-948841503",
+        "integrity": 4096
+      }
+    ],
+    "gpuPage": [
+      "Compositing: Hardware accelerated",
+      "WebGL: Hardware accelerated",
+      "WebGPU: Hardware accelerated",
+      "ANGLE commit id\t2dce3ad75ffe",
+      "Skia Backend\tGaneshGL",
+      "GL_RENDERER\tANGLE (VirtIO, VirtIO GPU (Venus) with Venera D3D10/11/12 (0x00001050) Direct3D11 vs_5_0 ps_5_0, D3D11-0.0.0.0)"
+    ],
+    "dawn": [
+      {
+        "adapter": "<CPU> D3D12 backend - Microsoft Basic Render Driver",
+        "status": "Blocklisted - crbug.com/40057808: CPU adapters not fully tested or conformant."
+      }
+    ],
+    "gpuPolicy": {
+      "pid": 5204,
+      "name": "chrome.exe",
+      "modules": [
+        "dxgi.dll",
+        "D3DCompiler_47.dll",
+        "d3d11.dll",
+        "venera_d3d11.dll",
+        "venera_vulkan_virtio.dll",
+        "d3d12.dll",
+        "D3D12Core.dll",
+        "D3DSCache.dll"
+      ],
+      "error": 0,
+      "signatureFlags": 5,
+      "microsoftSignedOnly": true
+    },
+    "browserClose": true
+  },
+  "webgl2": {
+    "frames": 422,
+    "renderer": "ANGLE (VirtIO, VirtIO GPU (Venus) with Venera D3D10/11/12 (0x00001050) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "samples": [
+      {
+        "i": 0,
+        "center": [
+          255,
+          0,
+          0,
+          255
+        ],
+        "corner": [
+          0,
+          0,
+          0,
+          255
+        ]
+      },
+      {
+        "i": 1,
+        "center": [
+          0,
+          0,
+          255,
+          255
+        ],
+        "corner": [
+          0,
+          0,
+          0,
+          255
+        ]
+      }
+    ]
+  },
+  "signatureProbe": [
+    "Backend=dxgi SignatureFlags=0 Session=1",
+    "D3D12CreateDevice=0x00000000 venera_d3d12=1",
+    "FeatureLevel=0xc100 hr=0x00000000",
+    "ResourceBindingTier=3 hr=0x00000000",
+    "ShaderModel=0x67 hr=0x00000000",
+    "Backend=module SignatureFlags=0 Session=1",
+    "LoadLibraryEx=0 path=C:\\Windows\\System32\\DriverStore\\FileRepository\\venera.inf_amd64_d3399aef217f189c\\venera_d3d12.dll",
+    "Backend=dxgi SignatureFlags=5 Session=1",
+    "D3D12CreateDevice=0x887a0004 venera_d3d12=0",
+    "Backend=module SignatureFlags=5 Session=1",
+    "LoadLibraryEx=577 path=C:\\Windows\\System32\\DriverStore\\FileRepository\\venera.inf_amd64_d3399aef217f189c\\venera_d3d12.dll"
+  ]
+}

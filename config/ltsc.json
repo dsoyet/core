@@ -1,0 +1,14 @@
+{
+  "iso": "E:\\HD\\ISO\\en-us_windows_11_enterprise_ltsc_2024_x64_dvd_965cfb00.iso",
+  "sha256": "157D8365A517C40AFEB3106FDD74D0836E1025DEBBC343F2080E1A8687607F51",
+  "image": "install.wim",
+  "index": 1,
+  "name": "Windows 11 Enterprise LTSC",
+  "edition": "EnterpriseS",
+  "release": "2024 (24H2)",
+  "version": "10.0.26100.1742",
+  "rollup": "KB5043080",
+  "language": "en-US",
+  "architecture": 9,
+  "virtioSha256": "E14CF2B94492C3E925F0070BA7FDFEDEB2048C91EEA9C5A5AFB30232A3976331"
+}

@@ -797,3 +797,9 @@ QEMU 11.2 WHPX 通过正式显示选项选择 ui 后端。单一 HWND 跨 UEFI�
 - 同配置对照原双窗口、兼容版原生和最小版。Windows 验收 Venera 三 API 动态呈现及第 20 节。Linux 独立回归 M0 至 M4，含启动关机、systemd、普通用户与网络、双 GPU VirGL/Venus、Niri 默认 DMA-BUF、Wayland WSI、并发和回收、键鼠、Zed GPUI 编辑保存、Nu、Git、ACP 初始化及认证界面。M5.1 可选。
 - V2.6-F 两客体覆盖 RTX 4080 Laptop 和 Intel，连续原地重启至少 20 次、冷启至少 5 次，窗口和交换链压力、多窗口负载建议累计至少两小时。追踪显存、句柄分类、fence 收发、上下文及导入释放、黑屏旧帧、死锁、WHPX 异常与关机，保留首次失败。重复测量依赖数量体积、内存、CPU/GPU、首帧、帧率和帧时分布、提交与同步等待、复制次数。实际到屏延迟仅按可靠测量单列。
 - 隔离源码分支和构建，独占窗口及性能验收。交付两种 QEMU、独立 renderer、V2.6 镜像、自动构建切换、版本与 SHA-256、实测报告及失败复现。保留上游历史和许可证，提交推送并核对远端。
+
+## 22. L0 / L1 — Windows 11 Enterprise LTSC
+
+独立 LTSC Profile，保留 M1、Validation OS、Buildroot 及默认配置与磁盘。L0 扫描本地 ISO，用 DISM 元数据选择最新 en-US AMD64 Enterprise LTSC，区分 IoT 和普通版本，固定索引、版本、语言及 SHA-256。复用离线 GPT/UEFI 部署、VirtIO、密钥 SSH、首次启动、只读 QCOW2 基盘、独立写层和持久数据盘。不处理激活，不修改宿主安全策略。保留正常 Windows API、Winlogon、DWM、WDDM、AppContainer、WFP、用户权限和组件维护。仅实验客体允许测试签名。使用第 21 节固定无 SDL QEMU 11.2 WHPX host 和 renderer，验收 Venera/Venus 三 API 硬件绘制、读回、宿主动态呈现、键鼠与正常关机。
+
+L1 以独立普通用户本地图形登录，优先 Shell Launcher 运行 V2 Rust Shell，保留启动器、热键、切换、关机重启及独立管理通道。沿用 V2 软件版本，优先未修改发行版。验证中等完整性、Zed GPU 项目编辑保存、中文、剪贴板、Nu 终端、Git、真实 ACP 初始化和认证界面，不登录。核验 Chromium 沙箱、HTTPS、Windows.Storage 下载、网络隔离、WebGL2、Dawn/WebGPU 绘制计算及动态 Canvas、CDP。记录阻塞复现、实测边界及与 V2.6、M1 的单次资源对照。深度裁剪、性能优化和长测另行处理。

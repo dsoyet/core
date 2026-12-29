@@ -2,16 +2,18 @@ param(
     [string]$Keys,
     [ValidatePattern('^[A-Za-z0-9][A-Za-z0-9_.-]*$')][string]$Capture,
     [ValidateRange(80,30000)][int]$Delay = 240,
+    [switch]$Ltsc,
     [switch]$Test
 )
 $ErrorActionPreference = 'Stop'
 $dir = "$PSScriptRoot\..\dist\v2"
 $port = 44214
 if ($Test) { $dir += '\test'; $port++ }
+if ($Ltsc) { $dir = "$PSScriptRoot\..\dist\ltsc"; $port = 44216 }
 $vm = Get-Content "$dir\vm.json" -Raw | ConvertFrom-Json
 $proc = Get-Process -Id $vm.pid
 if ($proc.StartTime.Ticks -ne $vm.ticks -or $proc.Name -ne 'qemu-system-x86_64' -or
-    $vm.args -notcontains "tcp:127.0.0.1:$port,server=on,wait=off") { throw 'No matching V2 instance' }
+    $vm.args -notcontains "tcp:127.0.0.1:$port,server=on,wait=off") { throw 'No matching VM instance' }
 
 if ($Keys) {
     $client = [Net.Sockets.TcpClient]::new('127.0.0.1',$port)

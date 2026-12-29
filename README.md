@@ -1,5 +1,18 @@
 # core
 
+## Windows 11 Enterprise LTSC 2024
+
+L0 和 L1 共用一次离线构建，在 `dist/ltsc` 中运行独立实验客体。见 [配置](config/ltsc.json) 和 [资源与兼容性报告](LTSC.md)。无需在 VM 中运行 Windows 安装程序。原 M1、V0 至 V2.7 入口和磁盘保持独立。
+
+1. 在 CS64 的普通 PowerShell 7 中运行 `task l0:scan`。检查 `dist/ltsc/media.json` 的 DISM 索引、Edition、版本、语言、架构和 ISO 散列。构建严格按配置选择，不会随目录新增文件漂移。
+2. 运行 `task l1:build`（同 `task l0:build`）。需要现有 [V2 驱动包](V2.md)、[V2.7 发行包](V27.md)、Scoop QEMU 11.2.0、Rust MSVC、dumpbin、V2 的 UCRT64 工具和仅含一把公钥的 SSH agent。软件优先复用本机缓存，缺包按固定版本和散列获取。仅离线磁盘操作自动提权。
+3. `task l1:run` 启动单窗口并等候本地登录。首次启动从系统盘完成 specialize 和 OOBE，期间只允许显式网络转发，随后自动关机并以正常网络重新启动。用 Ctrl+Alt+Space 打开启动器，Ctrl+Alt+Enter 启动 Nushell，Super+Z 和 Super+B 打开 Zed 和 Chromium。`task l1:ssh` 以 coreadmin 登录维护控制台，`task l1:stop` 通过 SSH 正常关机。SSH 2216 和 QMP 44216 仅绑定宿主回环。首次 SSH 连接登记主机公钥，此后严格校验。桌面配置错误见客体 `C:\Core\session-error.txt` 和 `session.log`。
+4. 在干净的实验客体依次运行 `task l1:sample`、`task l0:test`、`task l1:test-zed`，关闭 Zed 后运行 `task l1:test-browser`。GPU 探针使用相邻 Buildroot 的固定 draw.c 和 dist/m23 头文件。浏览器测试使用 Bun 和临时回环 SSH 隧道。当前 WebGPU 无硬件适配器，该项会使整套浏览器测试返回失败；用 `task l1:dxgi` 复现签名限制。测试会操作交互桌面、写入测试项目及下载文件，结果保存在 `dist/ltsc`。
+
+`base.qcow2` 为只读系统盘，`run.qcow2` 为持续使用的差分盘，`data.qcow2` 为独立 32 GiB 数据盘，客体 D 盘保存项目和开发配置。重建前先关机并保留整套旧盘和主机密钥记录，使用干净输出目录。差分盘记录基盘绝对路径，保留旧盘时须维持父链。基盘含随机普通用户自动登录口令，实验客体启用 Venera 测试签名，整套文件仅限本地使用。维护账户口令在客体生成，SSH 只接受构建时的公钥。
+
+## 既有 Profile
+
 V2.6 和 V2.7 的 [镜像、原生显示构建及验收](V27.md) 位于 `v26-v27` 分支。使用 `task v27:lab -- -Image <镜像编号>` 在独立系统盘和数据子盘启动原生无 SDL 版本，随后用 `task v27:stop` 关机。原有入口保持不变。
 
 M1 在 CS64 上从官方 WIM 离线构建 Windows Server 2025 Standard Server Core。输入路径见 `scripts/common.ps1`。默认使用 Scoop QEMU 11.2.0 的 x86_64 模拟器、qemu-img 和 EDK2，固定 `-cpu host -accel whpx`，不回退至 TCG。使用 PowerShell 7 和 Task，SSH agent 须提供唯一的登录密钥。

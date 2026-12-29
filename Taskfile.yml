@@ -119,3 +119,21 @@ tasks:
   v27:power: pwsh -NoProfile -File scripts/vm.ps1 test -V2 -Backend {{.BACKEND | default "native-min"}} {{.CLI_ARGS}}
   v27:lab: pwsh -NoProfile -File scripts/vm.ps1 lab -V2 -Backend {{.BACKEND | default "native-min"}} {{.CLI_ARGS}}
   v27:stop: pwsh -NoProfile -File scripts/vm.ps1 stop -V2 -Lab -Backend {{.BACKEND | default "native-min"}} {{.CLI_ARGS}}
+  l0:scan: pwsh -NoProfile -File scripts/ltsc-build.ps1 -Scan
+  l0:build:
+    aliases: [l1:build]
+    cmds:
+      - pwsh -NoProfile -File scripts/ltsc.ps1 prepare
+      - pwsh -NoProfile -File scripts/ltsc-prepare.ps1
+      - pwsh -NoProfile -File scripts/ltsc-build.ps1
+  l0:test: pwsh -NoProfile -File scripts/ltsc.ps1 test
+  l1:run: pwsh -NoProfile -File scripts/ltsc.ps1 run
+  l1:ssh:
+    interactive: true
+    cmds:
+      - pwsh -NoProfile -File scripts/ltsc.ps1 ssh
+  l1:stop: pwsh -NoProfile -File scripts/ltsc.ps1 stop
+  l1:sample: pwsh -NoProfile -File scripts/ltsc.ps1 sample
+  l1:test-browser: pwsh -NoProfile -File scripts/ltsc.ps1 browser
+  l1:test-zed: pwsh -NoProfile -File scripts/ltsc.ps1 zed
+  l1:dxgi: pwsh -NoProfile -File tests/ltsc-dxgi.ps1
