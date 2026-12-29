@@ -1,5 +1,6 @@
 """uv run --no-project python tests/v27-summary.py RUN_DIR [METER.jsonl]
 
+Use --trace TRACE or --meter METER.jsonl for individual lifecycle logs.
 Frame timing describes guest call returns or host completions after the submit
 fence, including idle gaps. Neither is display latency. P95 uses nearest rank.
 Meter ranges are [min,max]. CPU percent uses one logical processor as 100.
@@ -81,6 +82,8 @@ def host(path):
     frames = defaultdict(list)
     actions = defaultdict(list)
     commands = Counter()
+    pending = Counter()
+    requests = responses = missing = 0
     for line in lines(path):
         if line.startswith("win32_vk_frame "):
             _, source, *fields = line.split()
@@ -99,6 +102,20 @@ def host(path):
             if event.startswith("virtio_gpu"):
                 event, action = event.rsplit("_", 1)
             actions[event].append((action, key.rstrip(",")))
+        elif line.startswith(("virtio_gpu_fence_ctrl ", "virtio_gpu_fence_resp ")):
+            event, _, key, *_ = line.split()
+            key = key.rstrip(",")
+            if event.endswith("_ctrl"):
+                requests += 1
+                pending[key] += 1
+            else:
+                responses += 1
+                if not pending[key]:
+                    missing += 1
+                else:
+                    pending[key] -= 1
+                    if not pending[key]:
+                        del pending[key]
         elif line.startswith("virtio_gpu_cmd_"):
             commands[line.split()[0].removeprefix("virtio_gpu_cmd_")] += 1
     summary = {}
@@ -114,6 +131,10 @@ def host(path):
         }
     return {
         "successBySource": summary or None,
+        "fences": {
+            "requests": requests, "responses": responses,
+            "pending": pending.total(), "unmatchedResponses": missing,
+        } if requests or responses else None,
         "bufferEvents": balance(actions["win32_vk_buffer"], "retain"),
         "wglEvents": balance(actions["win32_vk_context"], "create"),
         "guestContextCommands": balance(actions["virtio_gpu_cmd_ctx"], "create"),
@@ -181,6 +202,14 @@ def meter(path, pid):
     }
 
 
+if len(sys.argv) == 3 and sys.argv[1] in ("--trace", "--meter"):
+    path = Path(sys.argv[2])
+    if sys.argv[1] == "--trace":
+        data = host(path)
+    else:
+        data = meter(path, int(path.stem.split("-")[-1]))
+    print(json.dumps(data, separators=(",", ":")))
+    sys.exit(0)
 if len(sys.argv) not in (2, 3):
     sys.exit("Usage: v27-summary.py RUN_DIR [METER.jsonl]")
 run = Path(sys.argv[1])
@@ -196,7 +225,7 @@ result = {
         phase: guest(run / (phase + ".log")) for phase in sorted(phases)
     },
     "hostPixels": {
-        phase: {"samples": p["samples"], "dynamic": p["dynamic"]}
+        phase: {k: p[k] for k in ("samples", "dynamic", "input", "closed", "resized", "readback") if k in p}
         for phase, p in phases.items()
     },
     "hostTrace": host(run / "scanout.trace"),

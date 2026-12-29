@@ -168,15 +168,21 @@ def regress(stage, folder):
         source = source.replace("    dc = user.GetDC(hwnd)", """
     if len([a for a, *_ in handles if a >= 40000]) != 1:
         raise RuntimeError("Expected one visible display")
-    if not user.SetWindowPos(w.HWND(hwnd), w.HWND(-1), 16, 16, 0, 0, 0x11):
+    left = max(0, (user.GetSystemMetrics(0) - width) // 2)
+    top = max(0, (user.GetSystemMetrics(1) - height) // 2 - 48)
+    if not user.SetWindowPos(w.HWND(hwnd), w.HWND(-1), left, top, 0, 0, 0x11):
         raise c.WinError()
+    if c.windll.dwmapi.DwmFlush() != 0:
+        raise RuntimeError("Desktop composition unavailable")
     origin = w.POINT()
     if not user.ClientToScreen(hwnd, c.byref(origin)):
         raise RuntimeError("Missing display origin")
     for x in (0, width // 2, width - 1):
         for y in (0, height // 2, height - 1):
-            if user.WindowFromPoint(w.POINT(origin.x + x, origin.y + y)) != hwnd:
-                raise RuntimeError("Obscured display")
+            point = w.POINT(origin.x + x, origin.y + y)
+            hit = user.WindowFromPoint(point)
+            if hit != hwnd:
+                raise RuntimeError(f"Obscured display at {point.x},{point.y}: {hit:#x} != {hwnd:#x}")
     dc = user.GetDC(0)""")
         source = source.replace("height, dc, 0, 0, 0x00CC0020",
                                 "height, dc, origin.x, origin.y, 0x00CC0020")

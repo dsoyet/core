@@ -306,7 +306,17 @@ function StartGuest {
     }
     if ($V2 -or $graphics -or $Action -eq 'test') { $params += '-qmp',"tcp:127.0.0.1:$qmpPort,server=on,wait=off" }
     if ($unified) {
-        $params += '-trace','enable=win32_vk_*,file=scanout.trace'
+        $trace = 'scanout.trace'
+        if ($Action -eq 'test') {
+            $index = @(Get-ChildItem -LiteralPath $run -Filter 'power-*.trace').Count
+            $trace = "power-$index.trace"
+        }
+        $params += '-trace',"enable=win32_vk_*,file=$trace"
+        if ($Action -in 'test','lab') {
+            foreach ($event in 'cmd_ctx_create','cmd_ctx_destroy','fence_ctrl','fence_resp') {
+                $params += '-trace',"enable=virtio_gpu_$event"
+            }
+        }
     }
     if ($Backend) { $params += '-L',"$(Split-Path $qemu)\share" }
     if ((Get-Item "$run\run.qcow2").LinkType) { throw 'Unexpected disk link' }
