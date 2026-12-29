@@ -1,0 +1,865 @@
+{
+  "host": "CS64",
+  "date": "2026-12-29",
+  "passed": false,
+  "build": "1eb74a3c22804195af68087c25d4ba4b",
+  "parent": "3e81d43b73bc4a93ab4e8f0489be45ed",
+  "lab": "7d5d88994b174591bc2b173f46dfbf75",
+  "tools": {
+    "gcc": "16.2.0",
+    "rust": "1.101.0 (4fe83d837 2026-12-22)"
+  },
+  "baseline": {
+    "core": "09e039eb314d4b7bde05b596572bd236f8f13709",
+    "qemu": "f44472bae896c92452167aed3f2cc3462c8af78d",
+    "virglrenderer": "ff016af3ac3392011b2b31079ca09b9a508fe25b",
+    "keycodemapdb": "f5772a62ec52591ff6870b7e8ef32482371f22c6",
+    "displayZip": "5C9F3F900E60F9B43C08A36B8DC01741417B5CB1FB0A6A4D195DD7D489A30ECC",
+    "runtimeManifest": "9D5AB81B188E30FE22DD3AE32E14FDF8E611A715461A7954EFB52FF7340288BB",
+    "venera": "0.2.5.193",
+    "source": "c71bd5dab85817490aac7e2b1ff83b3b2af72beb",
+    "mesa": "374c30222e0c08b04783c173c127abb3e465d028",
+    "iso": "D3561C37D37F79C9E298040633F3EB9A7A2A17BEA87F9849539A190848621B75",
+    "virtio": "E14CF2B94492C3E925F0070BA7FDFEDEB2048C91EEA9C5A5AFB30232A3976331",
+    "fiveCabBuild": "c0f4ee9843004e4e8d737ddee1e78bff",
+    "fiveCabDriver": "0e3c0de53c474ed9b45f7ad139586d20",
+    "fiveCabCustomWimBytes": 361671610,
+    "fiveCabBaseAllocatedBytes": 1138556928
+  },
+  "packages": [
+    "Microsoft-WinVOS-Apps-Package",
+    "Microsoft-WinVOS-PnP-Package",
+    "Microsoft-WinVOS-Graphics-Package",
+    "Microsoft-WinVOS-TerminalServices-Package",
+    "Microsoft-WinVOS-Graphics-UXTheme-Package",
+    "Microsoft-WinVOS-Audio-Package",
+    "Microsoft-WinVOS-DeveloperTools-Package",
+    "Microsoft-WinVOS-Fonts-Package",
+    "Microsoft-WinVOS-CJKFonts-Package"
+  ],
+  "appFiles": [
+    {
+      "name": "Core\\apps\\acp\\codex-acp.exe",
+      "sha256": "9074F7C8B278BBDF771215BC3C2816686FEB3AA155AD165F62BB8010C314DA33"
+    },
+    {
+      "name": "Core\\apps\\acp\\vcruntime140_1.dll",
+      "sha256": "1F2D41C4AA5DB0BC33EBF7B66D72943A817D7CE6CBE880502A9403823633093F"
+    },
+    {
+      "name": "Core\\apps\\acp\\vcruntime140.dll",
+      "sha256": "D5E4D9A3E835FA679450145D6A7D94E36573A509317111904D9B3712C30D9066"
+    },
+    {
+      "name": "Core\\apps\\chromium\\chrome.dll",
+      "sha256": "FC90E7C32FFF7253B1B9FDC4117BE68DE78E91704069CD8F04ECCF53BACED05B"
+    },
+    {
+      "name": "Core\\apps\\chromium\\chrome.exe",
+      "sha256": "FA901C88672DD49CA073E0B306CA95E8F7743305681F27C28D12BE66F432DAF9"
+    },
+    {
+      "name": "Core\\apps\\git\\cmd\\git.exe",
+      "sha256": "EB67DCD0F977339831558D5CBD0E8896C3B3B78EEF50F707DF403830E2C6E696"
+    },
+    {
+      "name": "Core\\apps\\git\\ucrt64\\bin\\git.exe",
+      "sha256": "E7A4965B06AA75AC8F1ED6799E19567C30A268E4F12412E748D162C04414D0F0"
+    },
+    {
+      "name": "Core\\apps\\git\\usr\\bin\\ssh.exe",
+      "sha256": "820074025806692B298A46ED34DAB02F92D925A12726EE7DC5CE0B31907BFE5F"
+    },
+    {
+      "name": "Core\\apps\\ssh\\ssh.exe",
+      "sha256": "EE115A1B833261034DCB2E5B862E6571F6DCEDC084C555EA0DF45AE7FD42C5E0"
+    },
+    {
+      "name": "Core\\apps\\zed\\bin\\zed.exe",
+      "sha256": "324D920BA07CDB2195EEAFA7620EEA42FEA7F3AE80DBADB1FA7AF6016F668BB4"
+    },
+    {
+      "name": "Core\\apps\\zed\\conpty.dll",
+      "sha256": "E971856F89748DC3B458125E9AFDD79B5E9574A7C937676116D3CBBD3B71F492"
+    },
+    {
+      "name": "Core\\apps\\zed\\Zed.exe",
+      "sha256": "41F4F3EF1210A3DFFB5A8EB0BEB3879D70060C61482CF9C37F85D4A153370F22"
+    },
+    {
+      "name": "Core\\nu.exe",
+      "sha256": "B3F1CE80175D4E15523C4EE90BA0E6E677604B71C070DE2D213D061DA7C63BED"
+    },
+    {
+      "name": "Core\\shell\\shell.exe",
+      "sha256": "5169FA6E44E68A233789AF9535F2464DB8F6163819D22AC7FF0A0AB1E1D9C181"
+    }
+  ],
+  "launcher": "3E8F03F302B0BA45505BEF4CEC342BEB235FB40738646171A96EE81B5A872407",
+  "audit": {
+    "activeServices": [
+      "AudioEndpointBuilder",
+      "Audiosrv",
+      "BFE",
+      "BrokerInfrastructure",
+      "CoreMessagingRegistrar",
+      "CryptSvc",
+      "DcomLaunch",
+      "Dhcp",
+      "DiagTrack",
+      "DispBrokerDesktopSvc",
+      "Dnscache",
+      "FontCache",
+      "lmhosts",
+      "LSM",
+      "mpssvc",
+      "nsi",
+      "ProfSvc",
+      "RpcEptMapper",
+      "RpcSs",
+      "SamSs",
+      "Schedule",
+      "sshd",
+      "SystemEventsBroker",
+      "TestSirepSvc",
+      "Themes",
+      "TimeBrokerSvc",
+      "UserManager",
+      "vgpusrv",
+      "winmgmt"
+    ],
+    "serviceStatus": [
+      {
+        "queryExit": 1060,
+        "name": "wuauserv"
+      },
+      {
+        "queryExit": 0,
+        "name": "TrustedInstaller"
+      },
+      {
+        "queryExit": 1060,
+        "name": "WinDefend"
+      },
+      {
+        "queryExit": 0,
+        "name": "BFE"
+      },
+      {
+        "queryExit": 0,
+        "name": "mpssvc"
+      },
+      {
+        "queryExit": 0,
+        "name": "sshd"
+      }
+    ],
+    "dwm": true,
+    "explorer": false,
+    "tools": [
+      {
+        "name": "dism.exe",
+        "present": false
+      },
+      {
+        "name": "pnputil.exe",
+        "present": true
+      },
+      {
+        "name": "powershell.exe",
+        "present": false
+      },
+      {
+        "name": "route.exe",
+        "present": true
+      },
+      {
+        "name": "cmd.exe",
+        "present": true
+      },
+      {
+        "name": "nu.exe",
+        "present": true
+      }
+    ],
+    "firewallOn": true,
+    "sshFromNatHostOnly": true,
+    "rdpQueryExit": 0,
+    "rdpStoppedOrAbsent": true
+  },
+  "bootTest": {
+    "passed": true,
+    "nu": "0.118.0",
+    "pty": "0.118.0",
+    "nuHttps": true,
+    "boots": [
+      {
+        "qemu": 25804,
+        "sshSeconds": 8.0721358,
+        "shellPresentUs": 677757,
+        "controlledShutdown": false,
+        "pnpStarted": true,
+        "nvidiaDraw": null,
+        "intelDraw": null,
+        "restricted": true
+      },
+      {
+        "qemu": 25804,
+        "sshSeconds": 10.5208388,
+        "shellPresentUs": 608372,
+        "controlledShutdown": false,
+        "pnpStarted": true,
+        "nvidiaDraw": true,
+        "intelDraw": true,
+        "restricted": true
+      },
+      {
+        "qemu": 25804,
+        "sshSeconds": 7.5362107,
+        "shellPresentUs": 604149,
+        "controlledShutdown": false,
+        "pnpStarted": true,
+        "nvidiaDraw": true,
+        "intelDraw": true,
+        "restricted": true
+      },
+      {
+        "qemu": 25804,
+        "sshSeconds": 10.5086013,
+        "shellPresentUs": 574537,
+        "controlledShutdown": false,
+        "pnpStarted": true,
+        "nvidiaDraw": true,
+        "intelDraw": true,
+        "restricted": true
+      },
+      {
+        "qemu": 25804,
+        "sshSeconds": 10.4880297,
+        "shellPresentUs": 579039,
+        "controlledShutdown": false,
+        "pnpStarted": true,
+        "nvidiaDraw": true,
+        "intelDraw": true,
+        "restricted": true
+      },
+      {
+        "qemu": 25804,
+        "sshSeconds": 7.5356211,
+        "shellPresentUs": 591516,
+        "controlledShutdown": true,
+        "pnpStarted": true,
+        "nvidiaDraw": true,
+        "intelDraw": true,
+        "restricted": true
+      },
+      {
+        "qemu": 28156,
+        "sshSeconds": 7.4774153,
+        "shellPresentUs": 660172,
+        "controlledShutdown": true,
+        "pnpStarted": true,
+        "nvidiaDraw": true,
+        "intelDraw": true,
+        "restricted": true
+      },
+      {
+        "qemu": 19096,
+        "sshSeconds": 7.4098131,
+        "shellPresentUs": 637680,
+        "controlledShutdown": true,
+        "pnpStarted": true,
+        "nvidiaDraw": true,
+        "intelDraw": true,
+        "restricted": true
+      }
+    ]
+  },
+  "graphics": {
+    "readback": [
+      {
+        "matchingPixels": 1,
+        "api": "d3d11"
+      },
+      {
+        "matchingPixels": 1,
+        "api": "d3d12"
+      },
+      {
+        "matchingPixels": 6,
+        "api": "vk0"
+      },
+      {
+        "matchingPixels": 6,
+        "api": "vk1"
+      }
+    ],
+    "host3d": [
+      {
+        "peakPercent": 32.09509465630526,
+        "adapter": "NVIDIA"
+      },
+      {
+        "peakPercent": 0.8288729715127418,
+        "adapter": "Intel"
+      }
+    ],
+    "presentation": {
+      "passed": true,
+      "clone": "a0fce0e0c7124c84b4a798c583811f1d",
+      "parent": "3e81d43b73bc4a93ab4e8f0489be45ed",
+      "native": true,
+      "phases": {
+        "vk-full": {
+          "resized": false,
+          "readback": true,
+          "input": true,
+          "closed": true,
+          "samples": 8,
+          "dynamic": true,
+          "submission": {
+            "rateHz": 8.150833898231404,
+            "frames": 25,
+            "presentMedianUs": 51,
+            "firstReturnUs": 624736,
+            "presentP95Us": 157
+          }
+        },
+        "vk": {
+          "resized": true,
+          "readback": true,
+          "input": true,
+          "closed": true,
+          "samples": 17,
+          "dynamic": true,
+          "submission": {
+            "rateHz": 7.52654528038762,
+            "frames": 50,
+            "presentMedianUs": 54,
+            "firstReturnUs": 636261,
+            "presentP95Us": 148
+          }
+        },
+        "12": {
+          "resized": true,
+          "readback": true,
+          "input": true,
+          "closed": true,
+          "samples": 13,
+          "dynamic": true,
+          "submission": {
+            "rateHz": 11.13845381270218,
+            "frames": 60,
+            "presentMedianUs": 124,
+            "firstReturnUs": 654740,
+            "presentP95Us": 274
+          }
+        },
+        "12-full": {
+          "resized": false,
+          "readback": true,
+          "input": true,
+          "closed": true,
+          "samples": 13,
+          "dynamic": true,
+          "submission": {
+            "rateHz": 11.081733040299754,
+            "frames": 60,
+            "presentMedianUs": 139,
+            "firstReturnUs": 589120,
+            "presentP95Us": 292
+          }
+        },
+        "11": {
+          "resized": true,
+          "readback": true,
+          "input": true,
+          "closed": true,
+          "samples": 9,
+          "dynamic": true,
+          "submission": {
+            "rateHz": 11.530499931207865,
+            "frames": 60,
+            "presentMedianUs": 1200,
+            "firstReturnUs": 394113,
+            "presentP95Us": 2703
+          }
+        },
+        "11-full": {
+          "resized": false,
+          "readback": true,
+          "input": true,
+          "closed": true,
+          "samples": 13,
+          "dynamic": true,
+          "submission": {
+            "rateHz": 11.410972559125277,
+            "frames": 60,
+            "presentMedianUs": 3036,
+            "firstReturnUs": 473007,
+            "presentP95Us": 4740
+          }
+        }
+      },
+      "resized": true,
+      "reopened": true,
+      "failure": null
+    },
+    "previousAttempt": {
+      "failure": "Vulkan window had no keyboard or pointer input",
+      "clone": "587d806e841747e6be1ba8e7c135dc00"
+    }
+  },
+  "visualReview": {
+    "zedGpuSoftwareEmulated": false,
+    "zedAuthMethods": 3,
+    "zedExtensionsCatalog": true,
+    "gitHistoryInTerminal": true,
+    "zedZoom": true
+  },
+  "desktop": {
+    "default": "vulkan",
+    "registered": [
+      "Alt+F2",
+      "Ctrl+Alt+Space",
+      "Super+Z",
+      "Ctrl+Alt+Enter",
+      "Super+B"
+    ],
+    "dx12TestBuild": "65ec585239b046d1b535589a00bdd043",
+    "dx12PresentUs": 782173,
+    "independentStandardAccount": false,
+    "productionRun": "98e29d92aed5403986224346b860856b",
+    "productionPresentUs": 761413,
+    "menuRestart": true,
+    "menuShutdown": true,
+    "hostPhysicalSuperKeysTested": false,
+    "dataReplacementMarker": "core-v2-five"
+  },
+  "development": {
+    "git": {
+      "nu": "0.118.0",
+      "git": "git version 2.56.1.windows.2",
+      "commits": 2,
+      "status": "M test.txt",
+      "clean": true,
+      "utf8": true
+    },
+    "acp": {
+      "protocol": 1,
+      "agent": {
+        "name": "codex-acp",
+        "title": "Codex",
+        "version": "0.16.0"
+      },
+      "auth": [
+        "chatgpt",
+        "codex-api-key",
+        "openai-api-key"
+      ],
+      "sessionError": -32000
+    },
+    "remote": {
+      "ssh": true,
+      "target": "v2-modules.exe --test",
+      "result": "build-ok"
+    }
+  },
+  "zed": {
+    "automatedChecks": true,
+    "editSave": true,
+    "exited": true,
+    "reopenSave": true,
+    "windowsBefore": 2,
+    "windowsAfter": 3,
+    "switched": true,
+    "git": true,
+    "host3dPeakPercent": 42.58412570661458,
+    "host3dActiveSamples": 44,
+    "modules": [
+      "dxgi.dll",
+      "d3d11.dll",
+      "mmdevapi.dll",
+      "dwrite.dll",
+      "uiautomationcore.dll",
+      "msdmo.dll",
+      "dxvk_d3d11.DLL",
+      "vulkan-1.dll",
+      "dxgi.dll",
+      "venera_vulkan_virtio.dll",
+      "d3d11.dll",
+      "venera_d3d11.dll"
+    ],
+    "failure": null
+  },
+  "browser": {
+    "passed": false,
+    "cdpPassed": true,
+    "product": "Chrome/162.0.8246.0",
+    "cdp": "1.3",
+    "closedTabs": [
+      "gpuPage",
+      "local",
+      "download",
+      "https",
+      "webgpu",
+      "webgl2",
+      "webgl"
+    ],
+    "local": {
+      "wasm": 42,
+      "input": true,
+      "css": true,
+      "networkEvent": "Network.responseReceived"
+    },
+    "gpuPage": [
+      "Compositing: Hardware accelerated",
+      "WebGL: Hardware accelerated",
+      "WebGPU: Hardware accelerated",
+      "ANGLE commit id\t2dce3ad75ffe",
+      "Skia Backend\tGaneshGL",
+      "GL_RENDERER\tANGLE (VirtIO, VirtIO GPU (Venus) with Venera D3D10/11/12 (0x00001050) Direct3D11 vs_5_0 ps_5_0, D3D11-0.0.0.0)"
+    ],
+    "dawn": [
+      {
+        "adapter": "<CPU> D3D12 backend - Microsoft Basic Render Driver",
+        "status": "Blocklisted - crbug.com/40057808: CPU adapters not fully tested or conformant."
+      }
+    ],
+    "gpuSandbox": true,
+    "gpuPolicy": {
+      "pid": 2124,
+      "name": "chrome.exe",
+      "modules": [
+        "dxgi.dll",
+        "D3DCompiler_47.dll",
+        "d3d11.dll",
+        "venera_d3d11.dll",
+        "venera_vulkan_virtio.dll",
+        "d3d12.dll",
+        "D3D12Core.dll",
+        "D3DSCache.dll"
+      ],
+      "error": 0,
+      "signatureFlags": 5,
+      "microsoftSignedOnly": true
+    },
+    "capabilities": [
+      {
+        "pid": 2068,
+        "internetClient": 1,
+        "privateNetwork": 1
+      }
+    ],
+    "webgl": true,
+    "webgl2": {
+      "frames": 379,
+      "samples": [
+        {
+          "i": 0,
+          "center": [
+            255,
+            0,
+            0,
+            255
+          ],
+          "corner": [
+            0,
+            0,
+            0,
+            255
+          ]
+        },
+        {
+          "i": 1,
+          "center": [
+            0,
+            0,
+            255,
+            255
+          ],
+          "corner": [
+            0,
+            0,
+            0,
+            255
+          ]
+        }
+      ],
+      "renderer": "ANGLE (VirtIO, VirtIO GPU (Venus) with Venera D3D10/11/12 (0x00001050) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "hostRed": 12,
+      "hostBlue": 12,
+      "hostPeakPercent": 48.43402807118311
+    },
+    "https": null,
+    "download": "canceled",
+    "fileError": {
+      "interrupt_reason": "FILE_FAILED",
+      "operation": "IFileOperation::MoveItem",
+      "os_error": "-2147024769"
+    },
+    "browserClose": true,
+    "fileOperation": {
+      "contract": "ext-ms-win-shell-fileplaceholder-l1-1-0.dll",
+      "win32MoveFileExW": "0x00000000",
+      "export": "FECommon_CSyncRootManager_CreateInstance",
+      "stub": "KERNELBASE.dll+0x1292f0",
+      "hresult": "0x8007007f"
+    },
+    "remaining": 0,
+    "failures": [
+      {
+        "error": "FILE_FAILED during IFileOperation::MoveItem",
+        "name": "download"
+      },
+      {
+        "error": "net::ERR_QUIC_PROTOCOL_ERROR",
+        "name": "https"
+      },
+      {
+        "error": "Error: No WebGPU adapter",
+        "name": "webgpu"
+      }
+    ],
+    "initialNineCabTcp443Drops": 102,
+    "releaseTcp443DropsIn30s": 83,
+    "wlanTrial": {
+      "customWimBytes": 469772655,
+      "tcp443Drops": 94,
+      "build": "65ec585239b046d1b535589a00bdd043",
+      "retained": false
+    }
+  },
+  "screenshots": [
+    {
+      "sha256": "BCA40DFBA23AECCEE95F728D369E01CE829CBC7ED5D874730D6FD1D4943F39F9",
+      "name": "acp.png"
+    },
+    {
+      "sha256": "CEEDFC1DD505511E1146F5891A98FD7FA5BB2560A61D6FEF94486BBB693A0E26",
+      "name": "download-wlan.png"
+    },
+    {
+      "sha256": "76A1742CB639D5A6327F394FE0A83E764099677DD42794351710CDF5B7B06768",
+      "name": "shell.png"
+    },
+    {
+      "sha256": "C5AD359CE935B04905717AD6625EB528ED7D408912FB144D44A471922A11BF9B",
+      "name": "webgl2.png"
+    },
+    {
+      "sha256": "C477CA96334E23DB7EF5AE6BB76FB01E467BF2B14D9E9A8F931473F608E6994A",
+      "name": "zed.png"
+    }
+  ],
+  "comparison": {
+    "scope": "Q35 WHPX host, 8 vCPUs and 8 GiB. M1/V0/V1-candidate are VGA controls. V1-native and V2 use Venera. Compare SSH times only within matching QEMU hashes. Null means unavailable.",
+    "storage": "Custom WIM precedes staged tools. Separate allocations for immutable base, provisioned driver layer, test system overlay and persistent data disk. Live disk samples may change.",
+    "sampling": "Last guest sample includes paging, five seconds of CPU and free memory. Configured minus free includes hardware reservations. M1 driver counts are online, Validation counts are offline. DLLs count Windows files.",
+    "gpu": "Last QEMU per-process KMT usage by adapter and mean idle 3D engine counters. Shell first present measures initialization to the first Present call.",
+    "apps": "Nu ps memory by process, summed for multiprocess apps. Zed to process and Chromium to listener include launcher and SSH probes. App GUI success is evaluated separately.",
+    "rows": [
+      {
+        "stage": "M1",
+        "build": "311062a72a0c41b4bc2f96d84a6cc89a",
+        "run": "c486c6c826234073b37519128f9b3e4f",
+        "status": "VGA regression passed",
+        "qemu": "CD9D629D0F7820190FB3F94F9EA3CC58C3EDCA15E8FA6995F1F151F9470C139F",
+        "sourceWimBytes": 7801615001,
+        "customWimBytes": null,
+        "baseAllocatedBytes": 8223064064,
+        "provisionedAllocatedBytes": null,
+        "overlayAllocatedBytes": 690946048,
+        "dataAllocatedBytes": null,
+        "selectedCabs": null,
+        "packages": 61,
+        "drivers": 367,
+        "buildSeconds": 133.6727601,
+        "firstSshSeconds": 107.7868562,
+        "rebootMeanSeconds": 12.07178952,
+        "coldMeanSeconds": 9.4724062,
+        "partitionUsedBytes": 10534055936,
+        "freeKiB": 7347292,
+        "configuredMinusFreeBytes": 1066307584,
+        "cpuPercent": 1.05,
+        "services": 40,
+        "processes": 60,
+        "dlls": 15813,
+        "gpu": null,
+        "firstPresentMeanMs": null,
+        "shellBytes": null,
+        "zedBytes": null,
+        "acpBytes": null,
+        "zedToProcessMs": null,
+        "chromiumBytes": null,
+        "chromiumToListenerMs": null
+      },
+      {
+        "stage": "V0",
+        "build": "16874128edb34065a04162028dfd3dab",
+        "run": "f56f77fdc658469fa1597d2b510ad9fa",
+        "status": "VGA regression passed",
+        "qemu": "CD9D629D0F7820190FB3F94F9EA3CC58C3EDCA15E8FA6995F1F151F9470C139F",
+        "sourceWimBytes": 252646168,
+        "customWimBytes": 274222155,
+        "baseAllocatedBytes": 900595712,
+        "provisionedAllocatedBytes": null,
+        "overlayAllocatedBytes": 55967744,
+        "dataAllocatedBytes": null,
+        "selectedCabs": 1,
+        "packages": 6,
+        "drivers": 152,
+        "buildSeconds": 105.6365234,
+        "firstSshSeconds": 9.6470118,
+        "rebootMeanSeconds": 10.714274579999998,
+        "coldMeanSeconds": 4.25502895,
+        "partitionUsedBytes": 9851568128,
+        "freeKiB": 7938344,
+        "configuredMinusFreeBytes": 461070336,
+        "cpuPercent": 0.04,
+        "services": 21,
+        "processes": 34,
+        "dlls": 2177,
+        "gpu": null,
+        "firstPresentMeanMs": null,
+        "shellBytes": null,
+        "zedBytes": null,
+        "acpBytes": null,
+        "zedToProcessMs": null,
+        "chromiumBytes": null,
+        "chromiumToListenerMs": null
+      },
+      {
+        "stage": "V1-candidate",
+        "build": "35336652e69948f6b59ad5b950793c6d",
+        "run": "b160e38e60ee47f09c3db86bdb90ec1e",
+        "status": "VGA regression passed",
+        "qemu": "CD9D629D0F7820190FB3F94F9EA3CC58C3EDCA15E8FA6995F1F151F9470C139F",
+        "sourceWimBytes": 252646168,
+        "customWimBytes": 361691526,
+        "baseAllocatedBytes": 1132724224,
+        "provisionedAllocatedBytes": null,
+        "overlayAllocatedBytes": 61865984,
+        "dataAllocatedBytes": null,
+        "selectedCabs": 5,
+        "packages": 22,
+        "drivers": 165,
+        "buildSeconds": 221.9305168,
+        "firstSshSeconds": 14.7918736,
+        "rebootMeanSeconds": 11.14913924,
+        "coldMeanSeconds": 9.39173875,
+        "partitionUsedBytes": 10112086016,
+        "freeKiB": 7885480,
+        "configuredMinusFreeBytes": 515203072,
+        "cpuPercent": 0.23,
+        "services": 25,
+        "processes": 34,
+        "dlls": 2603,
+        "gpu": null,
+        "firstPresentMeanMs": null,
+        "shellBytes": null,
+        "zedBytes": null,
+        "acpBytes": null,
+        "zedToProcessMs": null,
+        "chromiumBytes": null,
+        "chromiumToListenerMs": null
+      },
+      {
+        "stage": "V1-native",
+        "build": "35336652e69948f6b59ad5b950793c6d",
+        "run": "7a44cca473e74393ad9192f348d7c23e",
+        "status": "native power passed",
+        "qemu": "16844FB0FE3D8C53984B7B4CD11DF3671778CC4DC6205549E51E4F8EB2B73AC4",
+        "sourceWimBytes": 252646168,
+        "customWimBytes": 361691526,
+        "baseAllocatedBytes": 1132724224,
+        "provisionedAllocatedBytes": 334495744,
+        "overlayAllocatedBytes": 34340864,
+        "dataAllocatedBytes": null,
+        "selectedCabs": 5,
+        "packages": 22,
+        "drivers": 165,
+        "buildSeconds": 221.9305168,
+        "firstSshSeconds": 9.0240566,
+        "rebootMeanSeconds": 10.68431274,
+        "coldMeanSeconds": 7.95295445,
+        "partitionUsedBytes": 10364628992,
+        "freeKiB": 7824504,
+        "configuredMinusFreeBytes": 577642496,
+        "cpuPercent": 0.27,
+        "services": 26,
+        "processes": 37,
+        "dlls": 2611,
+        "gpu": [
+          {
+            "vendor": "NVIDIA",
+            "localBytes": 172724224,
+            "nonlocalBytes": 416583680,
+            "idle3dMeanPercent": 0.2991997068567677
+          },
+          {
+            "vendor": "Intel",
+            "localBytes": 0,
+            "nonlocalBytes": 0,
+            "idle3dMeanPercent": 0.0
+          }
+        ],
+        "firstPresentMeanMs": null,
+        "shellBytes": null,
+        "zedBytes": null,
+        "acpBytes": null,
+        "zedToProcessMs": null,
+        "chromiumBytes": null,
+        "chromiumToListenerMs": null
+      },
+      {
+        "stage": "V2",
+        "build": "1eb74a3c22804195af68087c25d4ba4b",
+        "run": "8a069ba409814bb0bdd7c6ff8df464c4",
+        "status": "native power passed",
+        "qemu": "16844FB0FE3D8C53984B7B4CD11DF3671778CC4DC6205549E51E4F8EB2B73AC4",
+        "sourceWimBytes": 252646168,
+        "customWimBytes": 447419682,
+        "baseAllocatedBytes": 2648637440,
+        "provisionedAllocatedBytes": 303300608,
+        "overlayAllocatedBytes": 30867456,
+        "dataAllocatedBytes": 89784320,
+        "selectedCabs": 9,
+        "packages": 34,
+        "drivers": 165,
+        "buildSeconds": 180.5584557,
+        "firstSshSeconds": 8.0721358,
+        "rebootMeanSeconds": 9.31786032,
+        "coldMeanSeconds": 7.4436142,
+        "partitionUsedBytes": 11872219136,
+        "freeKiB": 7779064,
+        "configuredMinusFreeBytes": 624173056,
+        "cpuPercent": 0.0,
+        "services": 29,
+        "processes": 42,
+        "dlls": 2887,
+        "gpu": [
+          {
+            "vendor": "NVIDIA",
+            "localBytes": 212291584,
+            "nonlocalBytes": 796610560,
+            "idle3dMeanPercent": 0.0
+          },
+          {
+            "vendor": "Intel",
+            "localBytes": 0,
+            "nonlocalBytes": 0,
+            "idle3dMeanPercent": 0.0
+          }
+        ],
+        "firstPresentMeanMs": 616.65275,
+        "shellBytes": 42782720,
+        "zedBytes": 133033984.0,
+        "acpBytes": 20156416.0,
+        "zedToProcessMs": 1239,
+        "chromiumBytes": 492580864.0,
+        "chromiumToListenerMs": 1562
+      }
+    ]
+  }
+}

@@ -340,3 +340,18 @@ CS64、官方 QEMU 11.2.0（CD9D629D）、Q35、WHPX、host CPU、8 vCPU、8 GiB
 |五 CAB|5 / 22 / 165|25 / 34 / 2603|221.93|14.79|9.39|11.15|
 
 Validation OS 按在线根目录清单扣除 pagefile 8192 和 swapfile 256。M1 用只读方式核对固定对照盘关机后的 NTFS 文件长度，pagefile 1920，未见 swapfile，扣除值为估计。M1 包和驱动来自在线 DISM 清单，Validation OS 来自离线清单，CAB 计显式选择项。五 CAB 的 API 清单为 22330 项。标准 VGA 对照不运行 GPU 应用，因此没有可比的四组显存、GPU 帧率或帧延迟。实际 GPU 数据见上方独立测试。
+
+## V2 开发桌面（CS64 实验）
+
+**部分通过。** 本地开发、原生 Zed、Codex ACP 认证界面和 Chromium WebGL2 可用。浏览器的 HTTPS、下载和 WebGPU 仍失败。桌面使用 Administrator 的受限令牌，保留相同 SID。独立普通账户登录尚未实现。限制和证据见 [V2 验收](V2.md)。
+
+本机专用，仍须遵守 Validation OS 使用限制。保留 V0、V1、M1 入口和历史镜像。所有命令在仓库根目录的 PowerShell 7 执行。需要前文 V1 的 Scoop/MSVC、MSYS2 UCRT64、Rust、QEMU、SSH Agent 单个公钥、Bun、uv 和 Task。使用可见且未锁定的交互桌面，串行运行图形任务。
+
+1. 准备 config/validation-os/profile.json 指定的原始 ISO、E:\HD\ISO\virtio-win.iso、dist/m20/display.zip、dist/m20/ucrt64、相邻 Buildroot 的 M2.3 探针与 Vulkan 头文件。保留 dist/v1/driver 下与 config/v2/driver.json 匹配的完整签名包。首次输入来源见上文 v1:driver。已缓存签名包时无需启动任何历史实验盘。签名目录含安装时生成的 CAT，重新签名的包不能替代原输入。
+2. 运行 `task v2:build`。按 config/v2-dev.json、config/v2-dxvk.json 和 config/v2-chromium.json 固定下载、核验并解包，按 shell/Cargo.lock 构建，Rust 程序静态链接 CRT。在受保护的新 VHDX 上用 GenImage、DISM、BCDBoot 组装系统和应用。转换为只读 QCOW2 后，在新实验差分盘启用客体测试签名、重启、信任已固定的 CAT 签名者、pnputil 安装 Venera、再次重启、验证双卡硬件读回并正常关机。此层只读封存后更新 current。原始基础盘没有测试签名。构建会自动提升离线部署步骤。
+3. `task v2:run` 使用最近构建的系统写层与持久盘，首次创建系统写层。SSH 就绪后使用 `task v2:ssh`、`task v2:audit`、`task v2:stop`。SSH 和 QMP 只绑定回环 2212 / 44214。管理 SSH 是 Administrator，勿向外网发布。CDP 仅在浏览器运行时开放客体回环 9222。
+4. Alt+F2、Ctrl+Alt+Space 或点击背景打开 Win32 菜单。Z、N、B 启动 Zed、Nu、Chromium，R、S 确认重启或关机，X 退出到维护终端。菜单列出本地窗口。直启用 Super+Z、Ctrl+Alt+Enter、Super+B。修改 config/shell.json 后重建，可将 vulkan 改为 dx12。不回退到软件设备。
+5. 关闭常用虚拟机后，`task v2:test` 用空白数据模板和独立差分盘复验五次热重启及两次冷启动。`task v2:test-present` 另起差分盘验证 D3D11、D3D12、Vulkan 窗口与全屏。
+6. `task v2:lab` 打开另一套临时差分盘，端口 2213 / 44215。桌面就绪后分别运行 `task v2:test-dev`、`task v2:test-browser`、`task v2:test-zed`。后两项向客体发送按键并捕获宿主窗口。浏览器测试短暂建立回环 9223 SSH 转发，当前会返回非零，仍可单独运行 Zed 测试。它要求空白 Projects，只确认自己生成的测试目录的信任提示。日常使用时由用户决定是否信任项目，按 Ctrl+Alt+C 打开 Codex ACP 新对话。用 `task v2:lab-ssh` 排查、`task v2:compare` 汇总本机历史样本、`task v2:lab-stop` 关机。下一次 lab 会使用全新写层。测试输出在 dist/v2/test 下。
+
+U: 由 dist/v2/data.guid 绑定至 data.qcow2 的 NTFS 分区。停机备份时一起保存 data.guid、data.qcow2 和 seed.qcow2。重建系统仅重用数据盘，测试和驱动安装使用 seed.qcow2 的独立子盘。项目、Zed、Chromium、Codex、Git、Nu 与 SSH 配置分别位于 U:\Projects、Zed、Chromium、Codex、Git、Config、SSH。默认配置只在缺失时写入。原生 SSH 客户端使用 `ssh -F U:\SSH\config`。测试远程构建只接受单次临时密钥和固定命令，仅编译和运行仓库探针。不要在实验环境导入真实凭据或依赖 DPAPI 密钥跨系统替换。
