@@ -1,9 +1,13 @@
-param([Parameter(Mandatory)][string]$Action, [switch]$Winq, [switch]$Native, [switch]$Gui, [ValidateSet('base','winq','display')][string]$Backend,[switch]$V0,[switch]$V1,[switch]$V2,[switch]$Lab,[ValidatePattern("^[a-f0-9]{32}$")][string]$BuildId,[ValidateSet("M0","M1")][string]$Control)
+param([Parameter(Mandatory)][string]$Action, [switch]$Winq, [switch]$Native, [switch]$Gui, [ValidateSet('base','winq','display','native-min','native-compat')][string]$Backend,[switch]$V0,[switch]$V1,[switch]$V2,[switch]$Lab,[ValidatePattern("^[a-f0-9]{32}$")][string]$BuildId,[ValidateSet("M0","M1")][string]$Control)
 . "$PSScriptRoot/common.ps1"
 if ($Lab -and (!$V2 -or $Action -notin 'ssh','stop','audit')) { throw 'Invalid lab action' }
+$unified = $Backend -in 'native-min','native-compat'
+if ($unified -and (!$V2 -or ($Action -in 'ssh','stop' -and !$Lab) -or $Action -notin 'lab','stop','ssh','test','scanout')) {
+    throw 'Native builds require an isolated V2 test'
+}
 if ($V2) {
     $V1 = $Native = $true
-    $Backend = 'display'
+    if (!$unified) { $Backend = 'display' }
     . "$PSScriptRoot/v2-runtime.ps1"
 }
 $variant = if ($V2) { 'v2' } elseif ($V1) { 'v1' } else { 'v0' }
@@ -27,7 +31,17 @@ if ($V0) {
     }
     if (!$Backend) { $Backend = "base" }
     $qemu = "$root\dist\m20\$Backend\qemu-system-x86_64.exe"
-    $expected = if ($Backend -eq "display") {
+    $expected = if ($unified) {
+        $folder = Split-Path $qemu
+        $manifest = Get-Content "$folder/runtime.json" -Raw | ConvertFrom-Json
+        foreach ($file in $manifest) {
+            if ($file.name -notmatch '^[\w.-]+\.(exe|dll)$' -or
+                (Get-FileHash "$folder/$($file.name)").Hash -ne $file.Hash) {
+                throw "Native runtime mismatch"
+            }
+        }
+        ($manifest | Where-Object name -eq "qemu-system-x86_64.exe").Hash
+    } elseif ($Backend -eq "display") {
         $manifest = Get-Content "$root/dist/m20/display/runtime.json" -Raw | ConvertFrom-Json
         foreach ($file in "libvirglrenderer-1.dll","qemu-system-x86_64.exe") {
             if ((Get-FileHash "$root/dist/m20/display/$file").Hash -ne ($manifest | Where-Object name -eq $file).Hash) {
@@ -139,7 +153,10 @@ function Running($folder=$out) {
     if (Test-Path "$folder\vm.json") {
         $state = Get-Content "$folder\vm.json" -Raw | ConvertFrom-Json
         $proc = Get-Process -Id $state.pid -ErrorAction SilentlyContinue
-        if ($proc -and $proc.StartTime.Ticks -eq $state.ticks -and $proc.Path -in $qemu,$winqExe) { return $proc }
+        if ($proc -and $proc.StartTime.Ticks -eq $state.ticks) {
+            if ($proc.Path -in $qemu,$winqExe) { return $proc }
+            throw 'Running VM uses a different backend'
+        }
     }
 }
 if ($V2) {
@@ -252,7 +269,7 @@ function StartGuest {
     if ($graphics -or $V2) {
         $params[$params.IndexOf('none')] = 'sdl'
         if ($V2 -or $Action -in 'gpu','present','power') {
-            $params[$params.IndexOf('sdl')] = 'sdl,gl=on'
+            $params[$params.IndexOf('sdl')] = if ($unified) { 'win32-vulkan' } else { 'sdl,gl=on' }
             $params[$params.IndexOf('std')] = 'none'
             $params += '-device','virtio-vga-gl,blob=on,hostmem=1G,venus=on'
             if ($Action -in 'present','scanout') {
@@ -261,6 +278,9 @@ function StartGuest {
         }
     }
     if ($V2 -or $graphics -or $Action -eq 'test') { $params += '-qmp',"tcp:127.0.0.1:$qmpPort,server=on,wait=off" }
+    if ($unified) {
+        $params += '-trace','enable=win32_vk_*,file=scanout.trace'
+    }
     if ($Backend) { $params += '-L',"$(Split-Path $qemu)\share" }
     if ((Get-Item "$run\run.qcow2").LinkType) { throw 'Unexpected disk link' }
     $disk = & $img info --output=json "$run\run.qcow2" | ConvertFrom-Json
@@ -270,6 +290,13 @@ function StartGuest {
         -RedirectStandardError "$run\qemu.err" -RedirectStandardOutput "$run\qemu.log"
     SaveJson @{pid=$p.Id;ticks=$p.StartTime.Ticks;run=$run;args=$params} vm
     Start-Sleep 2
+    if ($unified -and !$p.HasExited) {
+        $modules = @((Get-Process -Id $p.Id).Modules.ModuleName)
+        $modules | ConvertTo-Json | Set-Content "$run/modules-$($p.Id).json"
+        if ($Backend -eq 'native-min' -and (!$modules -or $modules -match '^SDL.*\.dll$')) {
+            throw 'SDL exclusion check failed'
+        }
+    }
     if ($p.HasExited) { throw (Get-Content "$run\qemu.err" -Raw) }
     $p
 }

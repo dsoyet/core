@@ -7,8 +7,10 @@ $report = @{
 $smoke = $false
 try {
     BuildMeter
-    foreach ($i in 0..7) {
-        $warm = $i -in 1..5
+    $warmCount = if ($unified) { 20 } else { 5 }
+    $last = $warmCount + $(if ($unified) { 5 } else { 2 })
+    foreach ($i in 0..$last) {
+        $warm = $i -in 1..$warmCount
         if ($warm) {
             $watch = [Diagnostics.Stopwatch]::StartNew()
             RestartGuest
@@ -106,14 +108,14 @@ try {
         }
         Write-Host "Boot $i verified in QEMU $($p.Id), handles $($record.handles)"
         SaveJson $report $path
-        if ($i -eq 7) {
+        if ($i -eq $last) {
             ValidationAudit
             $report.counts = SampleGuest
             $report.idle3d = @(Get-Counter "\GPU Engine(pid_$($p.Id)_*engtype_3D)\Utilization Percentage" -SampleInterval 1 -MaxSamples 10 |
                 ForEach-Object CounterSamples | Select-Object Timestamp,InstanceName,CookedValue)
             if (!$report.idle3d) { throw 'Missing idle GPU samples' }
         }
-        if ($i -ge 5) {
+        if ($i -ge $warmCount) {
             $client.Dispose()
             StopGuest $p
             $record.shutdown = $true

@@ -8,9 +8,10 @@ import subprocess
 import sys
 import tempfile
 
-if sys.argv[1:] not in ([], ["winq"], ["display"]):
-    sys.exit("Usage: python tests/linux.py [winq|display]")
+if len(sys.argv) > 1 and sys.argv[1] not in ("winq", "display", "native-min", "native-compat"):
+    sys.exit("Usage: python tests/linux.py [winq|display|native-min|native-compat] [stages...]")
 backend = sys.argv[1] if len(sys.argv) > 1 else "winq"
+native = backend.startswith("native-")
 root = Path.cwd()
 work = root / "dist/m20"
 exe = work / backend / "qemu-system-x86_64.exe"
@@ -30,8 +31,17 @@ def regress(stage, folder):
     dst.mkdir()
     files = ["bzImage", "rootfs.ext2", "tools.ext2", "audit.json", "build.txt",
              "packages.json", "test.py", "gpu.py", "gpu.nu", "check.nu"]
-    if stage != "m2":
+    if stage == "m0":
+        files = ["bzImage", "rootfs.ext2", "audit.json", "test.py", "build.txt"]
+    elif stage == "m1":
+        files.remove("tools.ext2")
+        files.remove("gpu.py")
+        files.remove("gpu.nu")
+    elif stage != "m2":
         files.extend(["desktop.py", "desktop.nu"])
+    if stage == "m4":
+        files.extend(["editor.nu", "setup.nu", "project.nu", "term.nu",
+                      "interaction.nu", "resume.nu", "empty-home.ext4"])
     if stage == "m3":
         files.append("editor.nu")
     for name in files:
@@ -52,11 +62,37 @@ def regress(stage, folder):
         gpu_path.write_text(gpu_path.read_text().replace("venus=on", "venus=on,stats=on"))
         events = ["cmd_res_unref", "cmd_ctx_destroy", "cmd_res_unmap_blob",
                   "fence_ctrl", "fence_resp", "inc_inflight_fences", "dec_inflight_fences"]
-        (dst / "events").write_text("".join(f"virtio_gpu_{e}\n" for e in events))
+        traces = "".join(f"virtio_gpu_{e}\n" for e in events)
+        (dst / "events").write_text(traces + ("win32_vk_*\n" if native else ""))
         code = code.replace('"-accel", "whpx"', '"-D", "gpu.trace", "-trace", "events=events", "-accel", "whpx"')
+    if stage == "m4":
+        # No requests to the active Buildroot SDK VM. Keep the real terminal,
+        # network, Git, ACP, reboot and persistent-home assertions.
+        code = code.replace("                import bridge\n", "")
+        code = code.replace("                server = bridge.start()\n", "")
+        code = code.replace(', "remote.nu"', "").replace('.replace("BUILD_PORT", str(server.server_port))', "")
+        code = code.replace("desktop-run 'nu -n /tmp/remote.nu'\\n", "")
+        code = code.replace('            if m4 and logfile == "boot.log":\n                server.shutdown()\n                server.server_close()\n', "")
+        code = code.replace("remote SDK and reboot passed.", "and reboot passed. Remote SDK excluded.")
+        if "server." in code or "remote.nu" in code or "bridge" in code:
+            raise RuntimeError("Unexpected SDK bridge contract")
+    if stage in ("m0", "m1"):
+        display = "win32-vulkan" if native else "sdl"
+        code = code.replace('"-nographic"', f'"-serial", "stdio", "-display", "{display}"')
     harness.write_text(code)
+    if stage in ("m0", "m1"):
+        subprocess.run([sys.executable, "test.py", stage], cwd=dst, check=True)
+        print(stage, "passed", flush=True)
+        return
     gpu = dst / "gpu.py"
     gpu.write_text(gpu.read_text().replace("version 11.0.0", "version 11.2.0"))
+    if native:
+        source = gpu.read_text()
+        if source.count('"sdl,gl=on"') != 1:
+            raise RuntimeError("Unexpected GL launch contract")
+        source = source.replace('capture_window(vm.pid, images / "cube.ppm")',
+                                'capture_window(vm.pid, images / "cube.ppm", live=True)')
+        gpu.write_text(source.replace('"sdl,gl=on"', '"win32-vulkan", "-d", "guest_errors"'))
     subprocess.run([sys.executable, "test.py", stage], cwd=dst, check=True)
     result = json.loads((dst / "gpu.json").read_text())
     if Path(result["dll"]) != renderer or result["sha256"] != renderer_hash:
@@ -64,7 +100,7 @@ def regress(stage, folder):
     boot = (dst / "boot.log").read_text(errors="replace")
     if not result["passed"] or (stage != "m2" and result["wsi"] != "default"):
         raise RuntimeError(stage)
-    if stage == "m2" and backend == "display" and not result["checks"].get("intel_hardware"):
+    if stage == "m2" and backend != "winq" and not result["checks"].get("intel_hardware"):
         raise RuntimeError("Missing Intel readback and engine evidence")
     if stage == "m22":
         for value in ("GPU Virtio-GPU Venus (NVIDIA GeForce RTX 4080 Laptop GPU)",
@@ -85,12 +121,17 @@ def regress(stage, folder):
             raise RuntimeError(counts)
     if stage == "m3" and "ZED-PASS" not in boot:
         raise RuntimeError("Missing Wayland/Vulkan editor result")
+    if stage == "m4" and ("ACP-V1-AUTH-REQUIRED" not in boot or not (dst / "agent.ppm").is_file()):
+        raise RuntimeError("Missing real ACP authentication prompt")
     print(stage, result["checks"], flush=True)
 
 
 # Keep evidence from all independent images, including the first failure.
 failures = {}
-for stage, folder in [("m2", "m23/m2"), ("m22", "m23/native"), ("m3", "m3")]:
+folders = {"m0": "m23/m0", "m1": ".", "m2": "m23/m2",
+           "m22": "m23/native", "m3": "m3", "m4": "m4"}
+for stage in sys.argv[2:] or ("m2", "m22", "m3"):
+    folder = folders[stage]
     try:
         regress(stage, folder)
     except (OSError, RuntimeError, ValueError, KeyError, subprocess.CalledProcessError) as exc:

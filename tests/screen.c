@@ -6,6 +6,7 @@
 int main(int argc, char **argv) {
     if (argc<2) return 1;
     SetProcessDPIAware();
+    int unified = argc > 4 && !strcmp(argv[3], "unified");
     DWORD pid=strtoul(argv[1],NULL,10), owner=0;
     for (HWND h=GetTopWindow(NULL);h;h=GetWindow(h,GW_HWNDNEXT)) {
         GetWindowThreadProcessId(h,&owner);
@@ -14,10 +15,18 @@ int main(int argc, char **argv) {
             !GetClientRect(h,&r) || r.right<200 || r.bottom<200) continue;
         char cls[64]={0};
         GetClassNameA(h,cls,sizeof cls);
-        if ((getenv("WINQ_BLOB_VK")!=NULL) != (strcmp(cls,"WINQ-Vulkan")==0)) continue;
+        if ((unified || getenv("WINQ_BLOB_VK")!=NULL) != (strcmp(cls,"WINQ-Vulkan")==0)) continue;
         if (IsIconic(h)) ShowWindow(h,SW_SHOWNOACTIVATE);
         if (!(GetWindowLong(h,GWL_EXSTYLE)&WS_EX_TOPMOST))
             SetWindowPos(h,HWND_TOPMOST,16,16,0,0,SWP_NOACTIVATE|SWP_NOSIZE);
+        if (unified) {
+            int tick=atoi(argv[4]);
+            printf("hwnd=%p ",(void*)h);
+            if (tick==4 || tick==12) {
+                if (!SetWindowPos(h,NULL,0,0,tick==4 ? 1080 : 960,640,
+                                  SWP_NOZORDER|SWP_NOMOVE|SWP_NOACTIVATE)) return 2;
+            }
+        }
         if (argc>3 && getenv("WINQ_BLOB_VK")) {
             int tick=atoi(argv[3]);
             if (tick==4 && !SetWindowPos(h,NULL,0,0,960,640,

@@ -55,7 +55,7 @@ try {
         $phase = (Guest 'open --raw C:\Core\phase.txt').Trim()
         if ($phase -eq 'done') { break }
         if ($phase -notin $phases) { throw 'Invalid phase' }
-        if (!$Native) {
+        if (!$Native -or $unified) {
             $motion = if ($i % 2) { 'mouse_move 80 10' } else { 'mouse_move -80 -10' }
             Monitor @{execute='human-monitor-command';arguments=@{'command-line'=$motion}}
             Monitor @{execute='human-monitor-command';arguments=@{'command-line'='sendkey a'}}
@@ -72,7 +72,8 @@ try {
             "$file no surface" | Add-Content "$run\scanout.log"
         }
         # Give each newly created guest window focus before testing keyboard input.
-        $sample = if ($Gui -or $V2) { & "$run\screen.exe" $p.Id pattern $i click }
+        $sample = if ($unified) { & "$run\screen.exe" $p.Id pattern unified $i }
+                  elseif ($Gui -or $V2) { & "$run\screen.exe" $p.Id pattern $i click }
                   else { & "$run\screen.exe" $p.Id pattern $i }
         "$file $sample" | Tee-Object "$run\samples.txt" -Append
         Start-Sleep -Milliseconds 250
@@ -147,7 +148,15 @@ try {
             ($phase -notlike '*-full' -and !$result.resized)) { throw "Incomplete guest probe in $phase" }
         if (!$result.dynamic) { throw "No same-point red/blue transition in $phase" }
     }
-    if ($Native) {
+    if ($unified) {
+        $probe.inputSource = 'QMP'
+        $samples = Get-Content "$run\samples.txt"
+        $handles = @($samples | ForEach-Object { if ($_ -match ' hwnd=(\w+) ') { $Matches[1] } } | Sort-Object -Unique)
+        $sizes = @($samples | ForEach-Object { if ($_ -match 'client=(\d+x\d+)') { $Matches[1] } } | Sort-Object -Unique)
+        if ($handles.Count -ne 1 -or $sizes.Count -lt 2) { throw 'Expected one resized HWND' }
+        $probe.hwnd = $handles[0]
+        $probe.sizes = $sizes
+    } elseif ($Native) {
         $samples = Get-Content "$run\samples.txt"
         $closed = ($samples -match ' closing=') -join ''
         if ($closed -notmatch ' closing=(\w+)') { throw 'Missing HWND close request' }
