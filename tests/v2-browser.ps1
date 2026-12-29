@@ -58,19 +58,23 @@ try {
     }
     if (!$socket) { throw 'SSH loopback forwarding unavailable' }
     bun tests/v2-browser.js $vm.pid $dir $port "$($vm.run)\known_hosts"
-    $report.cdp = $LASTEXITCODE -eq 0
+    $report.browserChecks = $LASTEXITCODE -eq 0
     foreach ($i in 1..10) {
         $report.remaining = @(Get-ChromiumProcesses)
         if (!$report.remaining.Count) { break }
         Start-Sleep -Milliseconds 500
     }
-    $download = (Get-Content "$dir\browser.json" -Raw | ConvertFrom-Json).download
+    $result = Get-Content "$dir\browser.json" -Raw | ConvertFrom-Json
+    $report.cdp = [bool]($result.version.protocolVersion -and $result.local.input -and
+        $result.local.networkEvent -eq 'Network.responseReceived' -and
+        $result.closedTabs.Count -eq 7 -and $result.browserClose -and !$report.remaining.Count)
+    $download = $result.download
     if ($download.guid -match '^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$') {
         $query = "let file = 'U:\Downloads\$($download.guid)'; if (`$file | path exists) { open --raw `$file | hash sha256 }"
         $report.downloadSha256 = Invoke-BrowserGuest $query
     }
     $report.downloadVerified = $report.downloadSha256 -eq '457d45aebf0555d0490eec3fd2356e6abbac5aae0bbca19c373ed7e175a50178'
-    if (!$report.downloadVerified -or !$report.cdp -or $report.remaining.Count) { throw 'Chromium verification failed, inspect browser.json' }
+    if (!$report.downloadVerified -or !$report.cdp -or !$report.browserChecks) { throw 'Chromium verification failed, inspect browser.json' }
     $report.passed = $true
 } catch {
     $report.failure = $_.Exception.Message

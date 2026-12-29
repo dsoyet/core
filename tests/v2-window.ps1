@@ -56,6 +56,9 @@ public static class CoreScanout {
     [DllImport("user32")] static extern bool ClientToScreen(IntPtr h,ref Point p);
     [DllImport("user32")] static extern bool IsWindowVisible(IntPtr h);
     [DllImport("user32")] static extern bool IsIconic(IntPtr h);
+    [DllImport("user32")] static extern IntPtr GetDC(IntPtr h);
+    [DllImport("user32")] static extern int ReleaseDC(IntPtr h,IntPtr dc);
+    [DllImport("gdi32")] static extern uint GetPixel(IntPtr dc,int x,int y);
     [DllImport("user32",EntryPoint="GetWindowLongW")] static extern int GetWindowLong(IntPtr h,int index);
     [DllImport("user32")] static extern bool SetWindowPos(IntPtr h,IntPtr after,int x,int y,int w,int height,int flags);
     [DllImport("user32")] static extern IntPtr WindowFromPoint(Point p);
@@ -85,15 +88,33 @@ public static class CoreScanout {
                 try {
                     System.Threading.Thread.Sleep(100);
                     var r=Bounds(h);
-                    using(var image=new Bitmap(r.Width,r.Height,PixelFormat.Format24bppRgb)) {
-                        using(var g=Graphics.FromImage(image)) g.CopyFromScreen(r.Location,Point.Empty,r.Size);
-                        if(r!=Bounds(h)) throw new Exception("Scanout moved");
-                        image.Save(path,ImageFormat.Png);
+                    // A flip-model window can expose stale desktop pixels to a
+                    // screen copy. Compare the result with independent DC samples.
+                    for(int attempt=0;attempt<3;attempt++) {
+                        var samples=new uint[4];
+                        var dc=GetDC(IntPtr.Zero);
+                        try {
+                            for(int i=0;i<4;i++)
+                                samples[i]=GetPixel(dc,r.Left+(i%2==0?32:r.Width-32),r.Top+(i<2?32:r.Height-32));
+                        } finally { ReleaseDC(IntPtr.Zero,dc); }
+                        System.Threading.Thread.Sleep(120);
+                        using(var image=new Bitmap(r.Width,r.Height,PixelFormat.Format24bppRgb)) {
+                            using(var g=Graphics.FromImage(image)) g.CopyFromScreen(r.Location,Point.Empty,r.Size);
+                            if(r!=Bounds(h)) throw new Exception("Scanout moved");
+                            int matches=0;
+                            for(int i=0;i<4;i++) {
+                                var c=image.GetPixel(i%2==0?32:r.Width-32,i<2?32:r.Height-32);
+                                if(samples[i]==(uint)(c.R | c.G<<8 | c.B<<16)) matches++;
+                            }
+                            if(matches<3) continue;
+                            image.Save(path,ImageFormat.Png);
+                            return;
+                        }
                     }
+                    throw new Exception("Inconsistent client pixels");
                 } finally {
                     if(!wasTopmost) SetWindowPos(h,new IntPtr(-2),0,0,0,0,0x13);
                 }
-                return;
             }
             throw new Exception("No visible WINQ-Vulkan client");
         } finally { SetThreadDpiAwarenessContext(previous); }

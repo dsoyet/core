@@ -219,6 +219,9 @@ async function run() {
     });
     await tab("local", async () => {
         await navigate(app);
+        const response = await poll(() => events.find(e => e.sessionId === session &&
+            e.method === "Network.responseReceived" && e.params.response.url === app));
+        assert.equal(response.params.type, "Document");
         const wasm = await evaluate(`(async () => {
             const {instance} = await WebAssembly.instantiate(Uint8Array.of(
                 0,97,115,109,1,0,0,0,1,5,1,96,0,1,127,3,2,1,0,
@@ -232,7 +235,7 @@ async function run() {
         assert.equal(await evaluate('getComputedStyle(document.body).margin'), "0px");
         const {data} = await page("Page.captureScreenshot", {format:"png"});
         await Bun.write(join(dir, "browser-input.png"), Buffer.from(data, "base64"));
-        return {wasm, input: true, css: true};
+        return {wasm, input: true, css: true, networkEvent: response.method};
     });
     await tab("download", async () => {
         await navigate(app);

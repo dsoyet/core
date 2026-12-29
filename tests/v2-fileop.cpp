@@ -30,6 +30,45 @@ static void error_context() {
     }
 }
 
+// Observe one delayed dependency in this process. No library loads or hooks.
+static void sync_root_provider(const char* stage) {
+    auto base = reinterpret_cast<const BYTE*>(GetModuleHandleW(L"Windows.Storage.dll"));
+    if (!base) return;
+    auto dos = reinterpret_cast<const IMAGE_DOS_HEADER*>(base);
+    auto nt = reinterpret_cast<const IMAGE_NT_HEADERS*>(base + dos->e_lfanew);
+    auto dir = nt->OptionalHeader.DataDirectory[IMAGE_DIRECTORY_ENTRY_DELAY_IMPORT];
+    auto table = reinterpret_cast<PCIMAGE_DELAYLOAD_DESCRIPTOR>(base + dir.VirtualAddress);
+    for (size_t i = 0; i < dir.Size / sizeof(*table) && table[i].DllNameRVA; ++i) {
+        auto& d = table[i];
+        if (!(d.Attributes.AllAttributes & 1) || !d.ImportNameTableRVA || !d.ImportAddressTableRVA) continue;
+        auto names = reinterpret_cast<const IMAGE_THUNK_DATA*>(base + d.ImportNameTableRVA);
+        auto imports = reinterpret_cast<const IMAGE_THUNK_DATA*>(base + d.ImportAddressTableRVA);
+        for (size_t j = 0; names[j].u1.AddressOfData; ++j) {
+            if (IMAGE_SNAP_BY_ORDINAL(names[j].u1.Ordinal)) continue;
+            auto name = reinterpret_cast<const IMAGE_IMPORT_BY_NAME*>(base + names[j].u1.AddressOfData)->Name;
+            if (std::strcmp(name,"FECommon_CSyncRootManager_CreateInstance")) continue;
+            auto addr = reinterpret_cast<const void*>(imports[j].u1.Function);
+            MEMORY_BASIC_INFORMATION m;
+            char path[MAX_PATH] = {};
+            if (VirtualQuery(addr,&m,sizeof m) && m.Type==MEM_IMAGE &&
+                GetModuleFileNameA((HMODULE)m.AllocationBase,path,MAX_PATH)<MAX_PATH) {
+                const char* leaf = std::strrchr(path,'\\');
+                if (leaf) std::printf("%s %s!%s=%s+0x%llx\n",stage,base+d.DllNameRVA,name,leaf+1,
+                                      (uintptr_t)addr-(uintptr_t)m.AllocationBase);
+            }
+            return;
+        }
+    }
+    std::printf("%s sync root import not present\n",stage);
+}
+
+static HRESULT perform(IFileOperation* op) {
+    sync_root_provider("before");
+    HRESULT hr = op->PerformOperations();
+    sync_root_provider("after");
+    return hr;
+}
+
 enum class Mode { Chromium, DefaultAcl, Copy, Win32 };
 
 struct Progress final : IFileOperationProgressSink {
@@ -92,7 +131,7 @@ static bool move_file(const wchar_t* src, const wchar_t* folder, const wchar_t* 
         record("SetOperationFlags", op->SetOperationFlags(flags)) &&
         (mode == Mode::Copy ? record("CopyItem", op->CopyItem(from,to,name,progress))
                             : record("MoveItem", op->MoveItem(from,to,name,progress))) &&
-        record("PerformOperations", op->PerformOperations()) &&
+        record("PerformOperations", perform(op)) &&
         record("GetAnyOperationsAborted", op->GetAnyOperationsAborted(&aborted)) &&
         SUCCEEDED(progress->result) && !aborted;
     if (!ok) {
