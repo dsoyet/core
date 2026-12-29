@@ -82,6 +82,9 @@ export async function runChecks({tab, navigate, evaluate, call, events, poll, po
             if (name === "cancel" || name === "denied") {
                 assert.equal(record.state, "canceled");
                 if (name === "denied") assert.equal(record.error?.interrupt_reason, "FILE_ACCESS_DENIED");
+                if (name === "cancel" && record.error) {
+                    assert.equal(record.error.interrupt_reason, "USER_CANCELED", "File failure raced with cancellation");
+                }
                 assert.equal(guest(`ls -a '${folder}' | where name =~ '${filename}' | length`), "0");
                 return;
             }

@@ -1,0 +1,141 @@
+{
+  "image": "5b768ee7cee8446181ae62c8a13b19f8",
+  "systemSha256": "F2B5944B86E7DB64EAE42D2F791B6E8D9DC98B98076E7776E2D36E2C901CDAAC",
+  "qemuSha256": "E3EA7937590B2FC5A9DBF98ADF50FACC186A06C662BB4A21189B435349B989C8",
+  "clone": "05825d019b444fbdad407fd3a8203d4a",
+  "series": "network-17d706c3f6224a409f0fa6c656be75a0",
+  "backend": "native-min",
+  "sdlModules": [],
+  "window": 24844242,
+  "exit": 0,
+  "runs": [
+    {
+      "browser": {
+        "suite": "network",
+        "passed": true,
+        "failures": [],
+        "version": {
+          "protocolVersion": "1.3",
+          "product": "Chrome/162.0.8246.0",
+          "revision": "@0000000000000000000000000000000000000000",
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/162.0.0.0 Safari/537.36",
+          "jsVersion": "16.2.90"
+        },
+        "closedTabs": [
+          "http",
+          "websocket",
+          "https",
+          "invalidCertificate",
+          "invalidName"
+        ],
+        "http": {
+          "status": 200,
+          "protocol": "http/1.1",
+          "url": "http://10.0.2.2:54432/"
+        },
+        "websocket": {
+          "echo": "79233e08-f053-4a98-9f28-3f709c6bf178",
+          "frameReceived": true
+        },
+        "https": {
+          "url": "https://example.com/",
+          "status": 200,
+          "remoteIPAddress": "172.66.147.243",
+          "protocol": "h3",
+          "tls": "QUIC",
+          "fetch": 200
+        },
+        "invalidCertificate": {
+          "url": "https://expired.badssl.com/",
+          "errorText": "net::ERR_CERT_DATE_INVALID"
+        },
+        "invalidName": {
+          "url": "https://79233e08-f053-4a98-9f28-3f709c6bf178.invalid/",
+          "errorText": "net::ERR_NAME_NOT_RESOLVED"
+        },
+        "networkSandbox": {
+          "pid": 3012,
+          "internetClient": 1,
+          "privateNetwork": 1,
+          "packageSid": "S-1-15-2-2410690078-2383460683-191847518-3154364728-1664738582-1953602424-948841503",
+          "integrity": 4096
+        },
+        "browserClose": true
+      },
+      "lifecycle": {
+        "qemu": 34812,
+        "listeners": [
+          "  TCP    127.0.0.1:9222         0.0.0.0:0              LISTENING       2604"
+        ],
+        "launchToListenerMs": 2262,
+        "browserChecks": true,
+        "remaining": [],
+        "passed": true
+      }
+    },
+    {
+      "browser": {
+        "suite": "network",
+        "passed": true,
+        "failures": [],
+        "version": {
+          "protocolVersion": "1.3",
+          "product": "Chrome/162.0.8246.0",
+          "revision": "@0000000000000000000000000000000000000000",
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/162.0.0.0 Safari/537.36",
+          "jsVersion": "16.2.90"
+        },
+        "closedTabs": [
+          "http",
+          "websocket",
+          "https",
+          "invalidCertificate",
+          "invalidName"
+        ],
+        "http": {
+          "status": 200,
+          "protocol": "http/1.1",
+          "url": "http://10.0.2.2:54486/"
+        },
+        "websocket": {
+          "echo": "2c45bfce-90b9-4e7e-bdc6-a4a7248852ba",
+          "frameReceived": true
+        },
+        "https": {
+          "url": "https://example.com/",
+          "status": 200,
+          "remoteIPAddress": "172.66.147.243",
+          "protocol": "h3",
+          "tls": "QUIC",
+          "fetch": 200
+        },
+        "invalidCertificate": {
+          "url": "https://expired.badssl.com/",
+          "errorText": "net::ERR_CERT_DATE_INVALID"
+        },
+        "invalidName": {
+          "url": "https://2c45bfce-90b9-4e7e-bdc6-a4a7248852ba.invalid/",
+          "errorText": "net::ERR_NAME_NOT_RESOLVED"
+        },
+        "networkSandbox": {
+          "pid": 3720,
+          "internetClient": 1,
+          "privateNetwork": 1,
+          "packageSid": "S-1-15-2-2410690078-2383460683-191847518-3154364728-1664738582-1953602424-948841503",
+          "integrity": 4096
+        },
+        "browserClose": true
+      },
+      "lifecycle": {
+        "qemu": 34812,
+        "listeners": [
+          "  TCP    127.0.0.1:9222         0.0.0.0:0              LISTENING       2808"
+        ],
+        "launchToListenerMs": 1680,
+        "browserChecks": true,
+        "remaining": [],
+        "passed": true
+      }
+    }
+  ]
+}

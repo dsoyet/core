@@ -1,0 +1,30 @@
+{
+  "pid": 34812,
+  "targetListAt": "2026-12-29T11:00:03.7644497+08:00",
+  "tabs": {
+    "title": "Downloads",
+    "url": "http://10.0.2.2:62160/"
+  },
+  "captures": [
+    {
+      "file": "downloads-state2.png",
+      "written": "2026-12-29T10:59:41.9027664+08:00",
+      "sha256": "706BDEA031B66A17CF42376C2C15CF5CA5A621EB4F16A185EF40D8E63D5EA6CC"
+    },
+    {
+      "file": "downloads-state3.png",
+      "written": "2026-12-29T11:00:04.1438275+08:00",
+      "sha256": "706BDEA031B66A17CF42376C2C15CF5CA5A621EB4F16A185EF40D8E63D5EA6CC"
+    },
+    {
+      "file": "downloads-state4.png",
+      "written": "2026-12-29T11:00:12.6531919+08:00",
+      "sha256": "706BDEA031B66A17CF42376C2C15CF5CA5A621EB4F16A185EF40D8E63D5EA6CC"
+    },
+    {
+      "file": "downloads-state5.png",
+      "written": "2026-12-29T11:00:28.3148627+08:00",
+      "sha256": "F3211C2A3C6BE134A2C75783A4D1AAEDE142488CFBB0E17E42DA29078C3BE0DF"
+    }
+  ]
+}
