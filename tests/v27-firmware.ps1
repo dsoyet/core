@@ -1,6 +1,6 @@
 # Diskless WHPX lab. Review the desktop PNGs for EDK II and Boot Manager content.
 # QMP drives the firmware menu. This does not test physical keyboard input.
-param([ValidateRange(1,2)][int]$Down = 2)
+param([ValidateRange(1,3)][int]$Down = 2)
 . "$PSScriptRoot/../scripts/common.ps1"
 $folder = "$out\v27\native-min"
 $exe = "$folder\qemu-system-x86_64.exe"
@@ -141,6 +141,10 @@ try {
     Save-HostFrame 'boot'
     Send-MenuKey 'esc'
     Start-Sleep -Milliseconds 1800
+    Save-HostFrame 'boot-options'
+    # The diskless EDK II boot picker defaults to EFI Firmware Setup.
+    Send-MenuKey 'ret'
+    Start-Sleep -Milliseconds 1200
     Save-HostFrame 'front-page'
     foreach ($i in 1..$Down) {
         Send-MenuKey 'down'
@@ -149,12 +153,12 @@ try {
     Save-HostFrame 'selection'
     Send-MenuKey 'ret'
     Start-Sleep -Milliseconds 1200
-    Save-HostFrame 'menu'
+    Save-HostFrame 'boot-manager'
     $report.modules = @((Get-Process -Id $proc.Id).Modules.ModuleName)
     Invoke-QmpRequest 'quit'
     if (!$proc.WaitForExit(10000) -or $proc.ExitCode -ne 0) { throw 'QEMU did not exit cleanly' }
     if (!$report.modules -or $report.modules -match '^SDL.*\.dll$') { throw 'SDL exclusion check failed' }
-    if ($report.host[1].sha256 -eq $report.host[3].sha256) { throw 'No visible menu transition' }
+    if (@($report.host.sha256 | Sort-Object -Unique).Count -ne 5) { throw 'No visible menu transition' }
     $report.captureComplete = $true
 } catch {
     $report.failure = $_.Exception.Message
