@@ -1,4 +1,6 @@
 from pathlib import Path
+from contextlib import contextmanager
+import inspect
 import json
 import re
 import hashlib
@@ -13,6 +15,13 @@ if len(sys.argv) > 1 and sys.argv[1] not in ("winq", "display", "native-min", "n
 backend = sys.argv[1] if len(sys.argv) > 1 else "winq"
 native = backend.startswith("native-")
 root = Path.cwd()
+meter = root / "dist/v27/meter.exe"
+sample = meter.is_file()
+timer = os.environ.get("CORE_LINUX_TIMER") or "default"
+if timer not in ("default", "lapic", "userspace"):
+    sys.exit("CORE_LINUX_TIMER must be default, lapic or userspace")
+kernel_timer = "lapic=notscdeadline" if timer == "lapic" else ""
+accel = "whpx,kernel-irqchip=off" if timer == "userspace" else "whpx"
 work = root / "dist/m20"
 exe = (root / "dist/v27" if native else work) / backend / "qemu-system-x86_64.exe"
 if native:
@@ -35,6 +44,54 @@ renderer_hash = hashlib.sha256(renderer.read_bytes()).hexdigest()
 os.environ["M22_NATIVE_WSI"] = "1"
 for override in ("M2_GL_ONLY", "WINQ_BLOB_GL", "WINQ_BLOB_VK", "WINQ_SAMPLE"):
     os.environ.pop(override, None)
+
+
+@contextmanager
+def observe(vm, meter, images, logfile):
+    """Runs inside the copied harness, once per QEMU process, including M4 resume."""
+    path = images / f"meter-{Path(logfile).stem}-{vm.pid}.jsonl"
+    observer = None
+    try:
+        with path.with_suffix(".log").open("xb") as errors:
+            observer = subprocess.Popen(
+                [meter, str(vm.pid), path, "500"], cwd=images,
+                stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=errors,
+                creationflags=subprocess.CREATE_NO_WINDOW,
+            )
+        yield
+    finally:
+        # A failed meter launch precedes the harness's own VM timeout and cleanup.
+        if vm.poll() is None:
+            vm.kill()
+        if observer:
+            try:
+                observer.wait(timeout=10)
+            except subprocess.TimeoutExpired:
+                observer.kill()
+                observer.wait(timeout=5)
+                raise
+    if observer.returncode:
+        raise RuntimeError(f"Meter exited with {observer.returncode}, see {path.with_suffix('.log')}")
+    rows = [json.loads(line) for line in path.read_text().splitlines()]
+    if (len(rows) < 2 or rows[-1].get("exitCode") != vm.returncode
+            or any(row.get("pid") != vm.pid for row in rows)):
+        raise RuntimeError(f"Incomplete or mismatched PID evidence in {path}")
+
+
+def instrument(code):
+    before_boot = "\ntimings = {}\n"
+    vm_scope = "\n    ) as vm:\n"
+    if code.count(before_boot) != 1 or code.count(vm_scope) != 1:
+        raise RuntimeError("Unexpected Buildroot VM lifecycle")
+    setup = ""
+    if kernel_timer:
+        setup += f'\ncmd[cmd.index("-append") + 1] += " {kernel_timer}"\n'
+    if accel != "whpx":
+        setup += f'\ncmd[cmd.index("-accel") + 1] = "{accel}"\n'
+    if sample:
+        setup += "\nfrom contextlib import contextmanager\n\n" + inspect.getsource(observe)
+        code = code.replace(vm_scope, f"\n    ) as vm, observe(vm, {str(meter)!r}, images, logfile):\n")
+    return code.replace(before_boot, setup + before_boot)
 
 
 def regress(stage, folder):
@@ -91,7 +148,7 @@ def regress(stage, folder):
     if stage in ("m0", "m1"):
         display = "win32-vulkan" if native else "sdl"
         code = code.replace('"-nographic"', f'"-serial", "stdio", "-display", "{display}"')
-    harness.write_text(code)
+    harness.write_text(instrument(code))
     if stage in ("m0", "m1"):
         subprocess.run([sys.executable, "test.py", stage], cwd=dst, check=True)
         print(stage, "passed", flush=True)
@@ -172,7 +229,9 @@ for stage in sys.argv[2:] or ("m2", "m22", "m3"):
         failures[stage] = str(exc)
         print(stage, exc, file=sys.stderr, flush=True)
 (run / "result.json").write_text(json.dumps({
-    "backend": backend, "renderer_sha256": renderer_hash, "failures": failures, "passed": not failures
+    "backend": backend, "renderer_sha256": renderer_hash,
+    "timer": timer, "kernel_timer": kernel_timer or "default", "accel": accel, "meter": sample,
+    "failures": failures, "passed": not failures
 }, indent=2))
 if failures:
     sys.exit("Failed Buildroot stages: " + ", ".join(failures))

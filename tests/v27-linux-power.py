@@ -21,9 +21,20 @@ release = root / "dist/v27"
 source = root.parent / "buildroot/dist/m23/native"
 exe = release / "native-min/qemu-system-x86_64.exe"
 meter = release / "meter.exe"
+timer = os.environ.get("CORE_LINUX_TIMER") or "default"
+if timer not in ("default", "lapic", "userspace"):
+    raise SystemExit("CORE_LINUX_TIMER must be default, lapic or userspace")
+kernel_timer = "lapic=notscdeadline" if timer == "lapic" else ""
+accel = "whpx,kernel-irqchip=off" if timer == "userspace" else "whpx"
 run = Path(tempfile.mkdtemp(prefix="linux-power-", dir=release))
 print(run, flush=True)
-report = {"passed": False, "sessions": []}
+report = {
+    "passed": False,
+    "timer": timer,
+    "kernel_timer": kernel_timer or "default",
+    "accel": accel,
+    "sessions": [],
+}
 seen = set()
 
 
@@ -83,7 +94,7 @@ print $'CORE-BOOT-($boot)'
     return [
         str(exe),
         "-accel",
-        "whpx",
+        accel,
         "-cpu",
         "host",
         "-m",
@@ -102,7 +113,8 @@ print $'CORE-BOOT-($boot)'
         "-drive",
         "file=probe.raw,format=raw,if=virtio,readonly=on",
         "-append",
-        "rootwait root=/dev/vda console=ttyS0 net.ifnames=0 systemd.show_status=false",
+        "rootwait root=/dev/vda console=ttyS0 net.ifnames=0 systemd.show_status=false"
+        + (f" {kernel_timer}" if kernel_timer else ""),
         "-serial",
         "stdio",
         "-vga",
