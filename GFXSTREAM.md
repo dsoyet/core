@@ -2,7 +2,7 @@
 
 ## 取舍
 
-保留 [Venera 0.2.5](https://github.com/Aleksanaa/Venera/tree/c71bd5dab85817490aac7e2b1ff83b3b2af72beb) 和 Venus。优先让现有 SDL 接收真实 GPU 纹理。若改走 Vulkan，最简单的目标是把已经合成好的单层画面复制到 HWND 交换链。以下分析基于 [gfxstream f2a035a](https://github.com/google/gfxstream/tree/f2a035a1d2cbc05f77c235b4ea6654f0c2610ae5/host)、[Rutabaga 481477d](https://github.com/magma-gpu/rutabaga_gfx/tree/481477db08f02c1067011393c43551ee469a5eee)、[QEMU 6da210f](https://github.com/dsoyet/winq-emu-qemu/tree/6da210f0bc4863e38c8e52d7c1bb2a373e7eace9) 和 [virglrenderer f6b2373](https://github.com/dsoyet/winq-emu-virglrenderer/tree/f6b2373b275eb7554d5ede1b898df338920066b3)。
+保留 [Venera 0.2.5](https://github.com/Aleksanaa/Venera/tree/c71bd5dab85817490aac7e2b1ff83b3b2af72beb) 和 Venus。实测 SDL 的 GL 纹理路径未恢复 Venera 动态画面。独立 Vulkan 后端将合成好的单层画面复制到 HWND 交换链，见 [Core 实机记录](README.md#cs64-实机记录)。以下分析基于 [gfxstream f2a035a](https://github.com/google/gfxstream/tree/f2a035a1d2cbc05f77c235b4ea6654f0c2610ae5/host)、[Rutabaga 481477d](https://github.com/magma-gpu/rutabaga_gfx/tree/481477db08f02c1067011393c43551ee469a5eee)、[QEMU 6da210f](https://github.com/dsoyet/winq-emu-qemu/tree/6da210f0bc4863e38c8e52d7c1bb2a373e7eace9) 和 [virglrenderer f6b2373](https://github.com/dsoyet/winq-emu-virglrenderer/tree/f6b2373b275eb7554d5ede1b898df338920066b3)。
 
 ### 两条协议路径
 
@@ -26,7 +26,7 @@
 
 ## Windows 独立验证
 
-在 CS64 运行 `pwsh -NoProfile -File tests/gfxstream.ps1`。脚本按上述提交检出两个原始项目，构建 DLL 和 `tests/gfxstream.c`，逐次核对 Vulkan 设备名，将本次哈希和日志写入 `dist/gfx-host/test-*`。使用 Git 2.56、MSVC 19.44、Windows SDK 26100、现有 Android NDK 30.0.16248370 的 clang-cl 21 Windows 目标、uv 临时 CMake 3.31.6 与 Ninja 1.11.1.4、Cargo stable 1.101。仅使用 NDK 的编译器。cl 直接编译上游会因 -Wno-macro-redefined 触发 D8021，头文件也含 #include_next。独立图形检测器依赖 Protobuf，构建后端时已关闭该选项。Rutabaga 未提供入库的 Cargo.lock，首次解析后复用本地锁并记录哈希，跨时间构建的依赖和二进制可能不同。
+在 CS64 运行 `pwsh -NoProfile -File tests/gfxstream.ps1`。脚本按上述提交检出两个原始项目，构建 DLL 和 `tests/gfxstream.c`，逐次核对 Vulkan 设备名，将本次哈希和日志写入 `dist/gfx-host/test-*`。使用 Git 2.56、MSVC 19.44、Windows SDK 26100、现有 Android NDK 30.0.16248370 的 clang-cl 21 Windows 目标、uv 临时 CMake 3.31.6 与 Ninja 1.11.1.4、Cargo stable 1.101。仅使用 NDK 的编译器。cl 直接编译上游会因 -Wno-macro-redefined 触发 D8021，头文件也含 #include_next。独立图形检测器依赖 Protobuf，构建后端时已关闭该选项。Rutabaga 未提供入库的 Cargo.lock，Core 用 tests/rutabaga.lock 固定本次 Windows 实验的依赖解析，构建前核对内容并使用 --locked。
 
 | 无窗口测试 | RTX 4080 Laptop，Vulkan 1.4.341 | Intel RaptorLake-S Mobile，Vulkan 1.3.295 |
 | --- | --- | --- |
