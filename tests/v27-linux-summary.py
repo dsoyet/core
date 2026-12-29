@@ -185,6 +185,8 @@ def watchdog_elapsed(stage, meters):
 
 def failure(stage, message, boot, meters):
     # Emit a bounded category, never the command line, traceback or guest text.
+    if "Missing unknown-CA alert" in message:
+        return "missingTlsAlert"
     if "BAD-CERT-CURL-28" in boot and "TLS-PASS" not in boot:
         return "tlsControlTimeout"
     if "Obscured display" in message:

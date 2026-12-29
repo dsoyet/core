@@ -1,0 +1,247 @@
+{
+  "images": {
+    "m4-7eb7e6bd7da1": {
+      "bzImage": "3c229ed5456090744eee5f4cbfc6b91e80c61bed2e9291b5a384d16b00fe993e",
+      "rootfs.ext2": "7eb7e6bd7da114756c3e556dc8fa23796aad17e93c8fc0b779986ea73838d256",
+      "tools.ext2": "2378a6e5de589d1d2b4572848dd2641f5c0b7d5b36ab25d1f58b03dbe8168b76",
+      "versions": {
+        "linux": "6.18.7",
+        "systemd": "262.2",
+        "nu-min": "0.108.0",
+        "mesa3d": "26.2.8",
+        "git": "2.54.0",
+        "buildroot": "2026.11",
+        "zedCommit": "9c3882a219e124202f2ad9551ea839148ad66d0f",
+        "codex-acp": "0.16.0"
+      }
+    }
+  },
+  "runs": [
+    {
+      "run": "linux-native-min-6is91tfi",
+      "backend": "native-min",
+      "passed": false,
+      "timer": "userspace",
+      "kernel_timer": "default",
+      "accel": "whpx,kernel-irqchip=off",
+      "meter": true,
+      "runtime": {
+        "sha256": {
+          "qemu-system-x86_64.exe": "63eee61d88054a9c6fa2bc41ce72fe622a57f926f11d1ba31198ff78bc9d90a2",
+          "libvirglrenderer-1.dll": "075002d5e21fecfc672467e3440d43b245a85faa033d1ab5f9ef2fb9b11e2b28"
+        },
+        "qemuCommit": "5518254caca70b15617b1c6a66d7596408ddaa1b",
+        "rendererCommit": "8bcec45ff8bd7e829522a245fb127079680c6980",
+        "runtimeSHA256": "d994941acfce7a3afc1fd3918639286688b8063f6e50d960409ade3b757a0185",
+        "toolchainSHA256": "5650e2ff625c6fef0fd84a04dad5bca18f70558accbe761e673eeca764ded93a",
+        "keycodemapdb": "f5772a62ec52591ff6870b7e8ef32482371f22c6"
+      },
+      "stages": {
+        "m4": {
+          "image": "m4-7eb7e6bd7da1",
+          "passed": false,
+          "kernelStarts": 2,
+          "login": true,
+          "hello": true,
+          "reboot": true,
+          "rebootLogin": true,
+          "poweroff": true,
+          "loginSeconds": {
+            "boot.log": 4.83,
+            "reboot": 4.921,
+            "resume.log": 4.77
+          },
+          "markers": [
+            "M1-PASS",
+            "VENUS-DRAW-PASS",
+            "DESKTOP-END",
+            "EDIT-SAVED",
+            "READ-SAVED",
+            "ZED-PASS",
+            "TERMINAL-READY",
+            "TLS-PASS",
+            "GIT-COMMIT-PASS",
+            "SANDBOX-PASS",
+            "ACP-V1-AUTH-REQUIRED",
+            "PERSISTENCE-PASS"
+          ],
+          "gpu": {
+            "passed": true,
+            "wsi": "default",
+            "checks": {
+              "offscreen": true,
+              "egl": true,
+              "visible_vulkan": true,
+              "visible_scroll": true,
+              "transport": true,
+              "vulkan": true,
+              "keyboard": true,
+              "mouse": true,
+              "scroll": true,
+              "move": true,
+              "close": true,
+              "restart": true
+            }
+          },
+          "venusDrawPasses": 6,
+          "venusAdapters": [
+            "NVIDIA"
+          ],
+          "tlsNegative": {
+            "endpoint": "local",
+            "curl": 60,
+            "verificationError": null,
+            "serverObservation": "accepted"
+          },
+          "resumeLogin": true,
+          "resumePoweroff": true,
+          "acpInitializeV1": true,
+          "authRequiredSeconds": 0.702,
+          "ppmSHA256": {
+            "agent.ppm": "db8f6f081f59355dd6dde984c8ef8674b209e7caa6d7fbebc583df1b288ce05d",
+            "diff.ppm": "7a98329dc2499e2f802227d2c582188b196f66df7df378a4554d63ee1f9e49fd",
+            "EDIT.ppm": "6e9dde1804682acda82f1fb4eedf4997508212b086f43a52c6d042aa535b16dd",
+            "git.ppm": "858500ff4f4663233fafb99953e93b35fb3eda05aceb6bdb08c13fdc90f3ae0d",
+            "LAST.ppm": "f61af1c35d59a9435c7f67998e0f27e2f32a94060e56c59b6fe422202b08ea6f",
+            "LEFT.ppm": "3ba37bc69efcb04679842e1183724b808930cc5729ed3f169e32bd61011e02d1",
+            "MOVE.ppm": "06ced9ecf8bed252342a1f08d50a912d42e6e1063d35fefe28a6a4f880aa61f7",
+            "READ.ppm": "0cc768d3bd8685557a1ab75080f6dfafe35889e6a3994bbd18212c95ccb21628",
+            "terminal0.ppm": "1c6cc840a3d2cf2e4e4640ee966a3e1a885e9416dd5907d49f2265fd7399ce3e",
+            "terminal1.ppm": "3b42a963a600842a5f38c2f1f2daa6a159c21515ae63836334da690e684606b3"
+          },
+          "meter": [
+            {
+              "session": "boot",
+              "pid": 38456,
+              "samples": 167,
+              "exitCode": 0,
+              "ageMs": [
+                18,
+                83040
+              ],
+              "workingSetBytes": [
+                17907712,
+                1211494400
+              ],
+              "privateBytes": [
+                7692288,
+                4878733312
+              ],
+              "cpuPercent": {
+                "samples": 166,
+                "mean": 23.12,
+                "peak": 146.875
+              },
+              "modules": [
+                55,
+                129
+              ],
+              "moduleSamples": 166,
+              "sdlModules": [],
+              "windowSamples": 167,
+              "visible": [
+                0,
+                1
+              ],
+              "hwnds": [
+                "WINQ-Vulkan-0x000000000108166E"
+              ],
+              "handleSamples": 167,
+              "handles": [
+                249,
+                1328
+              ],
+              "gpuPeakBytes": {
+                "NVIDIA-0x00000000_0x000106ed": {
+                  "local": {
+                    "committedBytes": 183648256,
+                    "usageBytes": 183648256
+                  },
+                  "nonlocal": {
+                    "committedBytes": 110612480,
+                    "usageBytes": 110612480
+                  }
+                },
+                "Intel-0x00000000_0x00011d6f": {
+                  "local": {
+                    "committedBytes": 0,
+                    "usageBytes": 0
+                  },
+                  "nonlocal": {
+                    "committedBytes": 0,
+                    "usageBytes": 0
+                  }
+                }
+              }
+            },
+            {
+              "session": "resume",
+              "pid": 28724,
+              "samples": 35,
+              "exitCode": 0,
+              "ageMs": [
+                22,
+                17030
+              ],
+              "workingSetBytes": [
+                19881984,
+                1194418176
+              ],
+              "privateBytes": [
+                11259904,
+                4810018816
+              ],
+              "cpuPercent": {
+                "samples": 34,
+                "mean": 41.021,
+                "peak": 169.574
+              },
+              "modules": [
+                56,
+                129
+              ],
+              "moduleSamples": 35,
+              "sdlModules": [],
+              "windowSamples": 35,
+              "visible": [
+                0,
+                1
+              ],
+              "hwnds": [
+                "WINQ-Vulkan-0x0000000000711858"
+              ],
+              "handleSamples": 35,
+              "handles": [
+                356,
+                1289
+              ],
+              "gpuPeakBytes": {
+                "NVIDIA-0x00000000_0x000106ed": {
+                  "local": {
+                    "committedBytes": 129966080,
+                    "usageBytes": 129966080
+                  },
+                  "nonlocal": {
+                    "committedBytes": 109563904,
+                    "usageBytes": 109563904
+                  }
+                },
+                "Intel-0x00000000_0x00011d6f": {
+                  "local": {
+                    "committedBytes": 0,
+                    "usageBytes": 0
+                  },
+                  "nonlocal": {
+                    "committedBytes": 0,
+                    "usageBytes": 0
+                  }
+                }
+              }
+            }
+          ],
+          "failure": "missingTlsAlert"
+        }
+      }
+    }
+  ]
+}
