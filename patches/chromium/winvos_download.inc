@@ -35,8 +35,28 @@ static bool LocalDownloadFile(HANDLE file, const std::wstring& path) {
          wcscmp(fs, L"NTFS") == 0 && (flags & required) == required;
 }
 
+// Only the exclusively held CREATE_NEW handle can be rolled back safely.
+// If both deletion methods fail, truncate the unannotated copy and report
+// the cleanup failure even when truncation succeeds.
+static HRESULT DiscardWinVosDownload(HANDLE file, DWORD error) {
+#if defined(FILE_DISPOSITION_FLAG_DELETE) && NTDDI_VERSION >= NTDDI_WIN10_RS1
+  FILE_DISPOSITION_INFO_EX remove = {FILE_DISPOSITION_FLAG_DELETE};
+  if (SetFileInformationByHandle(file, FileDispositionInfoEx, &remove,
+                                 sizeof(remove)))
+    return S_OK;
+  error = GetLastError();
+#endif
+  FILE_END_OF_FILE_INFO empty = {};
+  if (!SetFileInformationByHandle(file, FileEndOfFileInfo, &empty,
+                                  sizeof(empty)))
+    return HRESULT_FROM_WIN32(GetLastError());
+  return HRESULT_FROM_WIN32(error);
+}
+
 static HRESULT MoveWinVosDownload(const std::wstring& source,
-                                  const std::wstring& destination) {
+                                  const std::wstring& destination,
+                                  HRESULT* rollback) {
+  *rollback = S_OK;
   const auto local = [](const std::wstring& path) {
     return (path.starts_with(L"C:\\") || path.starts_with(L"U:\\")) &&
            path.find(L':', 2) == std::wstring::npos &&
@@ -77,8 +97,11 @@ static HRESULT MoveWinVosDownload(const std::wstring& source,
                                       sizeof(*action));
   };
   const bool valid_destination = LocalDownloadFile(dst.get(), destination);
-  if (!disposition(dst.get(), &remove))
-    return HRESULT_FROM_WIN32(GetLastError());
+  if (!disposition(dst.get(), &remove)) {
+    const DWORD error = GetLastError();
+    *rollback = DiscardWinVosDownload(dst.get(), error);
+    return HRESULT_FROM_WIN32(error);
+  }
   if (!valid_destination)
     return E_ACCESSDENIED;
   BYTE buffer[64 * 1024];
@@ -97,7 +120,8 @@ static HRESULT MoveWinVosDownload(const std::wstring& source,
     return HRESULT_FROM_WIN32(GetLastError());
   if (!disposition(src.get(), &remove)) {
     const DWORD error = GetLastError();
-    disposition(dst.get(), &remove);
+    if (!disposition(dst.get(), &remove))
+      *rollback = DiscardWinVosDownload(dst.get(), GetLastError());
     return HRESULT_FROM_WIN32(error);
   }
   return S_OK;

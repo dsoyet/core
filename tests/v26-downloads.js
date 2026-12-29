@@ -59,6 +59,7 @@ export async function runChecks({tab, navigate, evaluate, call, events, poll, po
             await navigate(secure ? revisions : origin + "/");
             await call("Browser.setDownloadBehavior", {behavior:"allow", downloadPath:folder, eventsEnabled:true});
             delete report.fileError;
+            report.fileErrors = record.errors = [];
             await call("Tracing.start", {categories:"-*,download", transferMode:"ReportEvents"});
             try {
                 await evaluate(`(() => {
@@ -74,8 +75,13 @@ export async function runChecks({tab, navigate, evaluate, call, events, poll, po
                 const progress = () => events.filter(e => e.method === "Browser.downloadProgress" &&
                     e.params.guid === params.guid).map(e => e.params);
                 if (name === "cancel") {
-                    const started = await poll(() => progress().find(e => e.state !== "inProgress" || e.receivedBytes > 0));
-                    assert.equal(started.state, "inProgress", "Download interrupted before cancellation");
+                    const started = await poll(() => {
+                        const history = progress();
+                        assert(history.every(e => e.state === "inProgress"), "Download ended before cancellation");
+                        const latest = history.at(-1);
+                        return latest?.receivedBytes > 0 && latest;
+                    });
+                    record.cancelAtBytes = started.receivedBytes;
                     await call("Browser.cancelDownload", {guid:params.guid});
                     record.cancelSent = true;
                 }
@@ -86,7 +92,9 @@ export async function runChecks({tab, navigate, evaluate, call, events, poll, po
                 await call("Tracing.end");
                 await poll(() => events.some(e => e.method === "Tracing.tracingComplete"));
                 record.error = report.fileError;
+                delete report.fileErrors;
             }
+            assert(!record.errors.some(e => e.operation === "MoveWinVosDownloadRollback"), "Download rollback failed");
             if (name === "explicitCollision") {
                 record.afterSha256 = hash(target);
                 assert.equal(record.afterSha256, record.beforeSha256, "Pre-existing destination changed");
@@ -100,8 +108,10 @@ export async function runChecks({tab, navigate, evaluate, call, events, poll, po
             if (name === "cancel" || name === "denied") {
                 assert.equal(record.state, "canceled");
                 if (name === "denied") assert.equal(record.error?.interrupt_reason, "FILE_ACCESS_DENIED");
-                if (name === "cancel" && record.error) {
-                    assert.equal(record.error.interrupt_reason, "USER_CANCELED", "File failure raced with cancellation");
+                if (name === "cancel") {
+                    assert(record.cancelSent && record.cancelAtBytes > 0);
+                    assert(record.errors.every(e => e.interrupt_reason === "USER_CANCELED" && e.net_error == null),
+                        "File or network failure raced with cancellation");
                 }
                 assert.equal(guest(`ls -a '${folder}' | where name =~ '${filename}' | length`), "0");
                 return;
@@ -110,8 +120,11 @@ export async function runChecks({tab, navigate, evaluate, call, events, poll, po
             record.sha256 = hash(target);
             assert.equal(record.sha256, expectedHash);
             if (secure) {
-                const zone = guest(`cmd.exe /d /c 'more <${target}:Zone.Identifier'`);
-                assert.match(zone, /^ZoneId=3\s*$/m);
+                const zone = guest(`cmd.exe /d /c 'findstr.exe /r "." <"${target}:Zone.Identifier"'`);
+                const lines = zone.split(/\r?\n/).map(line => line.trim());
+                assert.deepEqual(lines.filter(line => line.startsWith("[")), ["[ZoneTransfer]"]);
+                assert.equal(lines[0], "[ZoneTransfer]");
+                assert.deepEqual(lines.filter(line => /^ZoneId\s*=/i.test(line)), ["ZoneId=3"]);
                 record.zone = 3;
             }
         });

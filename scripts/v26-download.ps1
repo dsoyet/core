@@ -77,9 +77,10 @@ try {
     if ((Invoke-Guest "open --raw '$final' | hash sha256") -ne (Get-FileHash $sample).Hash) { throw 'Conflict overwrite' }
     Test-DownloadMove $conflict "$dst\denied\test.txt" '0x80070005'
     if ((Invoke-Guest "open --raw '$conflict'") -ne 'retain') { throw 'Lost source on failure' }
-    Invoke-Guest "cmd.exe /d /c 'echo ZoneId=3 >$conflict`:Zone.Identifier'"
+    Invoke-Guest "cmd.exe /d /c '(echo [ZoneTransfer]&echo ZoneId=3)>$conflict`:Zone.Identifier'"
     Test-DownloadMove $conflict "$dst\marked.txt" '0x80070032'
-    if ((Invoke-Guest "cmd.exe /d /v:on /c 'set /p x=<$conflict`:Zone.Identifier & echo !x!'") -notmatch 'ZoneId=3') {
+    $marker = Invoke-Guest "cmd.exe /d /c 'findstr.exe /r . <$conflict`:Zone.Identifier'"
+    if (($marker -join '|') -cne '[ZoneTransfer]|ZoneId=3') {
         throw 'Missing source security marker'
     }
     $report.passed = $true

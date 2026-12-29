@@ -8,11 +8,19 @@
 
 补丁保留 [DownloadItem](https://chromium.googlesource.com/chromium/src/+/2d1cc99a86685ba61c84bf7922d234a7744cf625/components/download/internal/common/download_item_impl.cc) 的中间路径、重名处理与最终重命名流程，以及 [DownloadFileImpl](https://chromium.googlesource.com/chromium/src/+/2d1cc99a86685ba61c84bf7922d234a7744cf625/components/download/internal/common/download_file_impl.cc) 在重命名成功后的 AnnotateWithSourceInformation。既有标记不会被无声丢弃。该版本 [BaseFile 的隔离结果映射](https://chromium.googlesource.com/chromium/src/+/2d1cc99a86685ba61c84bf7922d234a7744cf625/components/download/internal/common/base_file.cc) 允许 ANNOTATION_FAILED 继续，集成后仍须检查实际 Zone.Identifier。
 
-## 已验证范围
+## 旧版独立探针实测
 
 - 在已启动的隔离 V2 lab 客体执行 `task v26:download-probe`。构建步骤固定原文件 SHA-256 并执行 git apply，将补丁后的两个文件输出到新的 dist/v26-download 下。单独运行 `pwsh -File scripts/v26-download.ps1` 只构建探针。探针编译同一个 .inc，使用独立句柄封装。
 - [客体独立探针](download-probe.json)通过。SSH 管理员上下文分别验证 13 和 1048583 字节，从 C: 到 U: 的中文 .crdownload 文件和同目录最终名称。内容散列匹配，存在继承的 ACL，旧路径消失。冲突返回 0x80070050，显式拒写目录返回 0x80070005，已有 Zone.Identifier 的源文件返回 0x80070032 并保留原标记。首次测试发现 NTFS 在待删除时报告链接数 0，已将目标校验移至设置待删除状态之前。
 - 未找到 Windows Chromium 完整源码和 depot_tools 构建环境。未编译、分发或运行打补丁的 Chrome，未验证新下载的来源标记。现用 V2.6 镜像仍含原版快照。不能将探针结果视为浏览器集成通过。
+
+## 下载检查与回滚修订
+
+以下修订只通过本地验证。对照固定版本缓存核验 SHA-256，应用补丁并用 MSVC C++20、`/W4 /WX` 编译独立探针，使用 Bun 打包浏览器测试。未编译 Chromium，未在客体重跑探针或下载套件。[探针](download-probe.json)和[浏览器](downloads-native.json)原始记录均来自修订前。
+
+- 取消前要求同一 GUID 的全部已收进度仍为 inProgress，记录最新的正字节数。保留每次下载的所有 DownloadFileError，包括独立的 net_error。取消需收到 canceled、无残留文件，且错误记录只允许 USER_CANCELED。
+- 使用九包系统已有的 findstr.exe 读取 Zone.Identifier。HTTPS 下载要求首行和唯一节名为 `[ZoneTransfer]`，且仅有一条 `ZoneId=3`。独立探针给源文件设置两行标记，验证拒绝移动后原标记仍在。旧探针仅检查单行 ZoneId。
+- 目标首次设置待删除状态失败，或无法标记源文件删除且目标回滚失败时，候选补丁仅通过本次新建目标的独占句柄清理。支持 FileDispositionInfoEx 时尝试删除，仍无法删除则尝试截断。保留源文件并报告原错误。删除失败另记 MoveWinVosDownloadRollback，可能残留空文件，截断也失败时可能残留未标记内容。尚未实测这些异常分支。
 
 ## 交付层复验
 

@@ -23,7 +23,13 @@ class ScopedHandle {
 
 int wmain(int argc, wchar_t** argv) {
   if (argc != 3) return 2;
-  HRESULT result = MoveWinVosDownload(argv[1], argv[2]);
+  HRESULT rollback;
+  HRESULT result = MoveWinVosDownload(argv[1], argv[2], &rollback);
+  if (FAILED(rollback)) {
+    std::fprintf(stderr, "Rollback failed: 0x%08lx\n",
+                 static_cast<unsigned long>(rollback));
+    return 2;
+  }
   std::printf("0x%08lx\n", static_cast<unsigned long>(result));
   return FAILED(result) ? 1 : 0;
 }

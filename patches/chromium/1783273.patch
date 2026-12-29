@@ -17,7 +17,7 @@
 
  // By and large the errors seen here are listed in sherrors.h, included from
  // shobjidl.h.
-@@ -286,11 +289,25 @@
+@@ -286,11 +289,31 @@
                                    sink.Get());
    }
 
@@ -33,11 +33,17 @@
 +  // missing entry point after the copy engine attempted the operation.
 +  if (performed && hr == HRESULT_FROM_WIN32(ERROR_PROC_NOT_FOUND) &&
 +      IsValidationOS()) {
++    HRESULT rollback;
 +    const HRESULT moved =
-+        MoveWinVosDownload(full_path_.value(), new_path.value());
++        MoveWinVosDownload(full_path_.value(), new_path.value(), &rollback);
 +    if (FAILED(moved)) {
-+      return LogInterruptReason("MoveWinVosDownload", moved,
-+                                HRESULTToDownloadInterruptReason(moved));
++      const auto reason = LogInterruptReason(
++          "MoveWinVosDownload", moved, HRESULTToDownloadInterruptReason(moved));
++      if (FAILED(rollback)) {
++        return LogInterruptReason("MoveWinVosDownloadRollback", rollback,
++                                  DOWNLOAD_INTERRUPT_REASON_FILE_FAILED);
++      }
++      return reason;
 +    }
 +    return DOWNLOAD_INTERRUPT_REASON_NONE;
 +  }
