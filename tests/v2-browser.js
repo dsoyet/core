@@ -2,7 +2,7 @@
 import {join} from "node:path";
 import {strict as assert} from "node:assert";
 
-const [, , pid, dir, port, knownHosts, suite = "full"] = Bun.argv;
+const [, , pid, dir, port, knownHosts, suite = "full", fixture] = Bun.argv;
 assert(dir && /^[1-9][0-9]*$/.test(pid), "Expected QEMU PID and run directory");
 const report = {suite, passed: false, failures: []};
 const save = () => Bun.write(join(dir, "browser.json"), JSON.stringify(report, null, 2));
@@ -209,15 +209,18 @@ async function run() {
     const pin = await Bun.file("config/v2-chromium.json").json();
     assert.equal(report.version.product, "Chrome/" + pin.version);
     const info = await call("SystemInfo.getInfo");
-    const profile = /--user-data-dir="?U:\\Chromium(?:"|\s|$)/i;
-    assert(profile.test(info.commandLine), "Unexpected Chromium profile");
+    if (suite === "collision") assert.match(fixture, /^[a-f0-9]{32}$/);
+    const profile = suite === "collision" ? "U:\\Chromium-" + fixture : "U:\\Chromium";
+    assert.equal(info.commandLine.match(/--user-data-dir="?([^"\s]+)(?:"|\s|$)/i)?.[1].toLowerCase(),
+        profile.toLowerCase(), "Unexpected Chromium profile");
     assert(!/--(?:no-sandbox|disable-\S*sandbox|ignore-certificate-errors|enable-unsafe-webgpu|allow-third-party-modules|disable-dawn-features=\S*adapter_blocklist)/i.test(info.commandLine));
     report.closedTabs = [];
     if (suite !== "full") {
         assert.equal(port, "2213");
         try {
-            const {runChecks} = suite === "downloads" ? await import("./v26-downloads.js") : await import("./v26-network.js");
-            await runChecks({suite, report, check, tab, evaluate, navigate, call, poll, events, guestModules,
+            const {runChecks} = suite === "downloads" || suite === "collision" ?
+                await import("./v26-downloads.js") : await import("./v26-network.js");
+            await runChecks({suite, fixture, report, check, tab, evaluate, navigate, call, poll, events, guestModules,
                 port, knownHosts, page: (...args) => page(...args)});
         } finally {
             await check("browserClose", closeBrowser);

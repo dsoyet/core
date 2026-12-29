@@ -4,7 +4,7 @@ const revisions = "https://storage.googleapis.com/chromium-browser-snapshots/Win
 const revisionsSha256 = "87d9c27881084bd786bd23cce49424b42914b9e9c2131e049a430cb5a6ebe733";
 const digest = body => new Bun.CryptoHasher("sha256").update(body).digest("hex");
 
-export async function runChecks({tab, navigate, evaluate, call, events, poll, port, knownHosts, report}) {
+export async function runChecks({suite, fixture, tab, navigate, evaluate, call, events, poll, port, knownHosts, report}) {
     const guest = command => {
         const result = Bun.spawnSync(["ssh.exe", "-F", "none", "-p", port, "-o", "BatchMode=yes",
             "-o", "StrictHostKeyChecking=yes", "-o", "UserKnownHostsFile=" + knownHosts,
@@ -12,10 +12,11 @@ export async function runChecks({tab, navigate, evaluate, call, events, poll, po
         assert.equal(result.exitCode, 0, "Guest download query failed");
         return result.stdout.toString().trim();
     };
-    const id = crypto.randomUUID();
+    const collision = suite === "collision";
+    const id = collision ? fixture : crypto.randomUUID();
     const directory = "U:\\Downloads\\" + id;
     const denied = "C:\\Core\\denied-" + id;
-    guest(`mkdir '${directory}'; mkdir '${denied}'`);
+    if (!collision) guest(`mkdir '${directory}'; mkdir '${denied}'`);
     const small = "Core download";
     guest(`echo '${small}' | save '${directory}\\repeat.txt'`);
     const large = "x".repeat(1048583);
@@ -43,7 +44,7 @@ export async function runChecks({tab, navigate, evaluate, call, events, poll, po
     report.downloads = {};
     // CDP "allow" delegates filename selection to DevTools. It never asks
     // ChromeDownloadManagerDelegate to reserve a unique final pathname.
-    report.defaultFilenameConflict = {tested:false, reason:"CDP overrides the target path"};
+    report.defaultFilenameConflict = collision ? {tested:false} : {tested:false, reason:"CDP overrides the target path"};
     const hash = file => guest(`open --raw '${file}' | hash sha256`);
     async function download(name, path, filename, expectedHash) {
         await tab(name, async () => {
@@ -52,12 +53,28 @@ export async function runChecks({tab, navigate, evaluate, call, events, poll, po
             const folder = name === "denied" ? denied : directory;
             const record = report.downloads[name] = {url, folder, filename};
             const target = folder + "\\" + filename;
-            if (name === "explicitCollision") {
+            if (collision || name === "explicitCollision") {
                 record.beforeSha256 = hash(target);
                 assert.equal(record.beforeSha256, digest(small));
             }
+            if (collision) {
+                // Read the effective prefs. Never set policy, drive a picker or
+                // fall back to a DevTools-supplied download directory.
+                await navigate("chrome://settings/downloads");
+                const [location, prompt] = await evaluate(`Promise.all(
+                    ["download.default_directory", "download.prompt_for_download"].map(
+                        key => new Promise(resolve => chrome.settingsPrivate.getPref(key, resolve))))`);
+                assert.equal(location.value, directory);
+                assert.equal(prompt.value, false);
+                assert(!location.controlledBy && !prompt.controlledBy, "Managed download preferences");
+                record.numbered = target.replace(/\.txt$/, " (1).txt");
+                assert.equal(guest(`'${record.numbered}' | path exists`), "false");
+                report.defaultFilenameConflict.directory = location.value;
+                report.defaultFilenameConflict.prompt = prompt.value;
+            }
             await navigate(secure ? revisions : origin + "/");
-            await call("Browser.setDownloadBehavior", {behavior:"allow", downloadPath:folder, eventsEnabled:true});
+            await call("Browser.setDownloadBehavior", collision ? {behavior:"default", eventsEnabled:true} :
+                {behavior:"allow", downloadPath:folder, eventsEnabled:true});
             delete report.fileError;
             report.fileErrors = record.errors = [];
             await call("Tracing.start", {categories:"-*,download", transferMode:"ReportEvents"});
@@ -71,6 +88,7 @@ export async function runChecks({tab, navigate, evaluate, call, events, poll, po
                 const {params} = await poll(() => events.find(e => e.method === "Browser.downloadWillBegin" &&
                     e.params.url === url));
                 record.guid = params.guid;
+                if (collision) report.defaultFilenameConflict.tested = true;
                 assert.equal(params.suggestedFilename, filename);
                 const progress = () => events.filter(e => e.method === "Browser.downloadProgress" &&
                     e.params.guid === params.guid).map(e => e.params);
@@ -95,9 +113,15 @@ export async function runChecks({tab, navigate, evaluate, call, events, poll, po
                 delete report.fileErrors;
             }
             assert(!record.errors.some(e => e.operation === "MoveWinVosDownloadRollback"), "Download rollback failed");
-            if (name === "explicitCollision") {
+            if (collision || name === "explicitCollision") {
                 record.afterSha256 = hash(target);
                 assert.equal(record.afterSha256, record.beforeSha256, "Pre-existing destination changed");
+                if (collision) {
+                    assert.equal(record.state, "completed");
+                    record.sha256 = hash(record.numbered);
+                    assert.equal(record.sha256, expectedHash);
+                    return;
+                }
                 assert.equal(record.state, "canceled");
                 // ERROR_FILE_EXISTS, ERROR_ALREADY_EXISTS or COPYENGINE_E_ALREADY_EXISTS_NORMAL.
                 const hr = Number(record.error?.os_error) >>> 0;
@@ -130,6 +154,10 @@ export async function runChecks({tab, navigate, evaluate, call, events, poll, po
         });
     }
     try {
+        if (collision) {
+            await download("defaultCollision", "/large", "repeat.txt", digest(large));
+            return;
+        }
         await download("small", "/small", "core.txt", digest(small));
         await download("large", "/large", "中文.txt", digest(large));
         await download("explicitCollision", "/large", "repeat.txt");
