@@ -1,5 +1,6 @@
 @echo off
 cd /d C:\Core
+echo ready>phase.txt
 :wait
 if not exist go.txt (
     ping.exe -n 2 127.0.0.1 >nul

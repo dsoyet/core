@@ -45,10 +45,20 @@ try {
     $null = $reader.ReadLine()
     Monitor @{execute='qmp_capabilities'}
     New-Item -ItemType File "$run\samples.txt" | Out-Null
+    $readPhase = 'if (''C:\Core\phase.txt'' | path exists) { open --raw C:\Core\phase.txt | str trim } else { 0 }'
+    # Wait for the interactive logon script before starting the first timed phase.
+    if (!$Gui) {
+        foreach ($attempt in 1..30) {
+            $armed = (Guest $readPhase)
+            if ($armed -eq 'ready') { break }
+            Start-Sleep -Milliseconds 250
+        }
+        if ($armed -ne 'ready') { throw 'Probe did not reach the start barrier' }
+    }
     scp.exe @opts "$run\start.cmd" 'Administrator@127.0.0.1:C:/Core/go.txt'
     foreach ($attempt in 1..30) {
-        if ((Guest 'ls C:\Core | where name =~ phase.txt | is-not-empty') -eq 'true') { break }
-        Start-Sleep 1
+        if ((Guest $readPhase) -in $phases) { break }
+        Start-Sleep -Milliseconds 100
     }
     $watch = [Diagnostics.Stopwatch]::StartNew()
     foreach ($i in 1..300) {
