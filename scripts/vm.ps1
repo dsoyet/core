@@ -1,10 +1,16 @@
-param([Parameter(Mandatory)][string]$Action, [switch]$Winq, [switch]$Native, [switch]$Gui, [ValidateSet('base','winq','display')][string]$Backend,[switch]$V0,[switch]$V1,[ValidatePattern("^[a-f0-9]{32}$")][string]$BuildId,[ValidateSet("M0","M1")][string]$Control)
+param([Parameter(Mandatory)][string]$Action, [switch]$Winq, [switch]$Native, [switch]$Gui, [ValidateSet('base','winq','display')][string]$Backend,[switch]$V0,[switch]$V1,[switch]$V2,[switch]$Lab,[ValidatePattern("^[a-f0-9]{32}$")][string]$BuildId,[ValidateSet("M0","M1")][string]$Control)
 . "$PSScriptRoot/common.ps1"
-$variant = if ($V1) { 'v1' } else { 'v0' }
+if ($Lab -and (!$V2 -or $Action -notin 'ssh','stop','audit')) { throw 'Invalid lab action' }
+if ($V2) {
+    $V1 = $Native = $true
+    $Backend = 'display'
+    . "$PSScriptRoot/v2-runtime.ps1"
+}
+$variant = if ($V2) { 'v2' } elseif ($V1) { 'v1' } else { 'v0' }
 if ($V1) { $V0 = $true }
 if ($Backend -eq "display" -and !$V1) { throw "Experimental backend requires V1" }
 if ($Gui -and (!$V1 -or $Action -ne 'present')) { throw "GUI probe requires V1 presentation" }
-if ($Native -and ($Backend -ne 'display' -or $Action -notin 'gpu','present','power')) {
+if (!$V2 -and $Native -and ($Backend -ne 'display' -or $Action -notin 'gpu','present','power')) {
     throw "Native scanout requires a display GPU run"
 }
 $env:WINQ_BLOB_GL = $null
@@ -54,6 +60,11 @@ if ($Action -eq 'clean') {
 if ($Control) {
     if (!$V0 -or $Action -notin "test","stop" -or $Backend -ne "base") { throw "Invalid control run" }
     $id = if ($Control -eq "M0") { "cfea26dd4ce34c559620dfc6117135ce" } else { "311062a72a0c41b4bc2f96d84a6cc89a" }
+} elseif ($V2 -and $Action -eq 'provision') {
+    $id = Get-Content "$out\candidate"
+    if ((Test-Path "$out\current") -and (Get-Content "$out\current") -eq $id) {
+        throw 'Build a new candidate before provisioning'
+    }
 } else { $id = Get-Content "$out\current" }
 if ($BuildId) {
     if (!$V1 -or $Action -notin "gpu","present","power","window","test","stop") { throw "Invalid graphics run" }
@@ -124,14 +135,83 @@ function CloneDisk {
     Set-Content "$build\active" $clone
 }
 
-function Running {
-    if (Test-Path "$out\vm.json") {
-        $state = Get-Content "$out\vm.json" -Raw | ConvertFrom-Json
+function Running($folder=$out) {
+    if (Test-Path "$folder\vm.json") {
+        $state = Get-Content "$folder\vm.json" -Raw | ConvertFrom-Json
         $proc = Get-Process -Id $state.pid -ErrorAction SilentlyContinue
         if ($proc -and $proc.StartTime.Ticks -eq $state.ticks -and $proc.Path -in $qemu,$winqExe) { return $proc }
     }
 }
-if ($graphics -or $Action -in 'clone','test','boot') {
+if ($V2) {
+    $data = "$out\data.qcow2"
+    $seed = "$out\seed.qcow2"
+    if ($Action -notin 'boot','ssh','audit','stop','provision','test','lab','scanout') { throw 'Unsupported V2 action' }
+    if ((Get-Item $data).LinkType) { throw 'Unexpected disk link' }
+    if ($Action -in 'provision','boot','test','lab','scanout' -and
+        ((Running "$out\test") -or (Running "$out\test\scanout"))) { throw 'Stop the V2 test guest first' }
+    if ($Action -in 'provision','boot','test','lab','scanout') {
+        if (Running) { throw 'Stop V2 first' }
+        $disk = if ($Action -eq 'boot') { $data } else { $seed }
+        $item = Get-Item -LiteralPath $disk
+        if ($item.LinkType -or ($disk -eq $seed -and !$item.IsReadOnly)) { throw 'Unsafe V2 data input' }
+        $info = & $img info -f qcow2 --output=json $disk | ConvertFrom-Json
+        if ($info.'backing-filename' -or $info.'virtual-size' -ne 64GB) { throw 'Expected standalone V2 data disk' }
+        # Read the primary GPT created by v2-data.ps1 before attaching a restored volume.
+        $table = "$build\gpt-$([guid]::NewGuid().ToString('N')).bin"
+        try {
+            & $img dd -f qcow2 -O raw bs=17408 count=1 "if=$disk" "of=$table"
+            $bytes = [IO.File]::ReadAllBytes($table)
+            $partitions = foreach ($i in 0..127) {
+                $offset = 1040 + 128 * $i
+                [guid]::new([byte[]]$bytes[$offset..($offset+15)])
+            }
+            $expected = [guid](Get-Content "$out\data.guid")
+            if ([Text.Encoding]::ASCII.GetString($bytes,512,8) -ne 'EFI PART' -or
+                !$expected.Guid -or $expected -eq [guid]::Empty -or $expected -notin $partitions) {
+                throw 'V2 data partition mismatch'
+            }
+        } finally {
+            if (Test-Path -LiteralPath $table) { Remove-Item -LiteralPath $table }
+        }
+    }
+    if ($Lab) {
+        $temporary = $true
+        $out += '\test'
+        $build = "$out\build-$id\lab"
+    } elseif ($Action -eq 'provision') {
+        CloneDisk
+        $clone = Get-Content "$build\active"
+        $data = "$build\$clone\data.qcow2"
+        & $img create -q -f qcow2 -F qcow2 -b $seed $data
+    } elseif ($Action -in 'test','boot','lab','scanout') {
+        $parentId = Get-Content "$build\provisioned"
+        if ($parentId -notmatch '^[0-9a-f]{32}$') { throw 'Invalid V2 parent' }
+        $accepted = $parentId
+        $parent = "$build\$parentId"
+        $base = "$parent\run.qcow2"
+        if (!(Get-Item $base).IsReadOnly) { throw 'Parent is writable' }
+        $temporary = $Action -in 'lab','test','scanout'
+        if ($temporary) {
+            $out += '\test'
+            CheckDirectory $out
+            if ($Action -eq 'scanout') { $out += '\scanout'; CheckDirectory $out }
+            $build = "$out\build-$id"
+            if ($Action -eq 'lab') { $build += '\lab' }
+            CheckDirectory $build
+        }
+        if ($temporary -or (Get-Content "$build\active") -eq $parentId) {
+            CloneDisk
+            $clone = Get-Content "$build\active"
+            if ($temporary) {
+                (Get-Content "$parent\known_hosts").Replace(']:2212 ',']:2213 ') | Set-Content "$build\$clone\known_hosts"
+                & $img create -q -f qcow2 -F qcow2 -b $seed "$build\$clone\data.qcow2"
+                $data = "$build\$clone\data.qcow2"
+            } else {
+                Copy-Item "$parent\known_hosts" "$build\$clone"
+            }
+        }
+    }
+} elseif ($graphics -or $Action -in 'clone','test','boot') {
     if (Running) { throw 'Project VM already running' }
     if ($Action -ne 'boot' -or !(Test-Path "$build\active")) { CloneDisk }
     if ($Action -eq 'clone') { return }
@@ -143,7 +223,10 @@ CheckDirectory $run
 if ($V1 -and $Action -in "present","power") { Copy-Item "$parent\known_hosts" $run }
 $sshPort = if ($Control) { 22203 } elseif ($V1) { 2203 } elseif ($V0) { 2202 } elseif ($Backend -eq 'base') { 22202 } else { 2201 }
 $qmpPort = if ($Control) { 44204 } elseif ($V1) { 44205 } elseif ($V0) { 44203 } elseif ($Backend -eq 'base') { 44202 } else { 44201 }
-if ($graphics) {
+if ($V2) {
+    $sshPort = if ($temporary) { 2213 } else { 2212 }
+    $qmpPort = $sshPort + 42002
+} elseif ($graphics) {
     $sshPort = if ($Action -in 'gpu','present','power') { 2205 } else { 2204 }
     $qmpPort = $sshPort + 42002
 }
@@ -159,23 +242,30 @@ function StartGuest {
         '-m','8G','-vga','std','-display','none','-drive',"if=pflash,format=raw,readonly=on,file=$code",
         '-drive','if=none,id=os,format=qcow2,file=run.qcow2','-device','virtio-blk-pci,drive=os',
         '-netdev',"user,id=net0,hostfwd=tcp:127.0.0.1:$sshPort-:22",'-device','virtio-net-pci,netdev=net0')
-    if ($graphics) {
+    if ($V2) {
+        if ((Get-Item $data).LinkType -or (Get-Content "$root\dist\v2\data.guid") -ne
+            (Get-Content "$root\dist\v2\build-$id\build.json" -Raw | ConvertFrom-Json).dataPartition) {
+            throw 'Unexpected V2 data disk'
+        }
+        $params += '-drive',"if=none,id=data,format=qcow2,file=$data",'-device','virtio-blk-pci,drive=data'
+    }
+    if ($graphics -or $V2) {
         $params[$params.IndexOf('none')] = 'sdl'
-        if ($Action -in 'gpu','present','power') {
+        if ($V2 -or $Action -in 'gpu','present','power') {
             $params[$params.IndexOf('sdl')] = 'sdl,gl=on'
             $params[$params.IndexOf('std')] = 'none'
             $params += '-device','virtio-vga-gl,blob=on,hostmem=1G,venus=on'
-            if ($Action -eq 'present') {
+            if ($Action -in 'present','scanout') {
                 $params += '-d','guest_errors','-trace','enable=virtio_gpu_cmd_*,file=scanout.trace'
             }
         }
     }
-    if ($graphics -or $Action -eq 'test') { $params += '-qmp',"tcp:127.0.0.1:$qmpPort,server=on,wait=off" }
+    if ($V2 -or $graphics -or $Action -eq 'test') { $params += '-qmp',"tcp:127.0.0.1:$qmpPort,server=on,wait=off" }
     if ($Backend) { $params += '-L',"$(Split-Path $qemu)\share" }
     if ((Get-Item "$run\run.qcow2").LinkType) { throw 'Unexpected disk link' }
     $disk = & $img info --output=json "$run\run.qcow2" | ConvertFrom-Json
     if ($disk.format -ne 'qcow2' -or $disk.'full-backing-filename' -ne $base) { throw 'Unexpected backing file' }
-    $style = if ($graphics) { "Normal" } else { "Hidden" }
+    $style = if ($V2 -or $graphics) { "Normal" } else { "Hidden" }
     $p = Start-Process $qemu -ArgumentList $params -WindowStyle $style -WorkingDirectory $run -PassThru `
         -RedirectStandardError "$run\qemu.err" -RedirectStandardOutput "$run\qemu.log"
     SaveJson @{pid=$p.Id;ticks=$p.StartTime.Ticks;run=$run;args=$params} vm
@@ -249,8 +339,9 @@ function ConfirmGuest($i,$p,$watch,$file) {
     }
 }
 if ($V0) { . "$root\tests\validation.ps1" }
-if ($graphics) { . "$root\tests\graphics.ps1"; return }
+if ($graphics -or ($V2 -and $Action -in 'provision','test','scanout')) { . "$root\tests\graphics.ps1"; return }
 switch ($Action) {
+    lab { if ($V2) { StartGuest } }
     boot { StartGuest }
     test { . "$root\tests\regression.ps1" }
     default {

@@ -6,13 +6,18 @@ $apps = "$out\stage\apps"
 $path = "$apps\chromium"
 $pin = Get-Content -Raw "$root\config\v2-chromium.json" | ConvertFrom-Json
 $zip = "$out\cache\chrome-win-$($pin.revision).zip"
-New-Item -Force -ItemType Directory "$out\cache", "$path\locales" | Out-Null
+foreach ($dir in $out,"$out\cache","$out\stage",$apps,$path) {
+    New-Item -Force -ItemType Directory $dir | Out-Null
+    if ((Get-Item -LiteralPath $dir).Attributes.HasFlag([IO.FileAttributes]::ReparsePoint)) { throw "Unexpected link $dir" }
+}
 if (!(Test-Path -LiteralPath $zip)) {
     curl.exe --fail --show-error --silent --location --retry 3 "$($pin.source)/chrome-win.zip" -o "$zip.partial"
     if ($LASTEXITCODE -ne 0) { throw 'Chromium download failed' }
     Move-Item -LiteralPath "$zip.partial" $zip
 }
 if ((Get-FileHash $zip).Hash -ne $pin.sha256) { throw 'Chromium archive hash mismatch' }
+Remove-Item -LiteralPath $path -Recurse -Force
+New-Item -ItemType Directory "$path\locales" | Out-Null
 
 # Exclude installer, updater helpers, interactive UI test suite and SwiftShader.
 $files = @(

@@ -27,7 +27,7 @@ function ConfirmValidation {
         ($i -and ($probe.key -ne $report.boots[0].probe.key -or $probe.boot -eq $report.boots[$i-1].probe.boot))) {
         throw 'V0 persistence, network or boot identity failed'
     }
-    if ($i -and !($probe.processes | Where-Object { $_.name -eq "nu.exe" -and $_.session_id -eq 1 })) {
+    if (!$V2 -and $i -and !($probe.processes | Where-Object { $_.name -eq "nu.exe" -and $_.session_id -eq 1 })) {
         # sshd can become ready before the interactive startup command.
         foreach ($attempt in 1..10) {
             Start-Sleep 1
@@ -45,7 +45,7 @@ function ConfirmValidation {
         if ($report.nu.version -ne '0.118.0' -or $report.pty.version -ne $report.nu.version) { throw 'Nu mismatch' }
         $report.https = ssh.exe @sshArgs 'http get --max-time 20sec https://example.com | str contains "Example Domain"'
         if ($report.https -ne 'true') { throw 'HTTPS validation failed' }
-        ssh.exe @sshArgs '"nu" | save -f C:\Core\local-nu'
+        if (!$V2) { ssh.exe @sshArgs '"nu" | save -f C:\Core\local-nu' }
     }
 }
 function ValidationAudit {

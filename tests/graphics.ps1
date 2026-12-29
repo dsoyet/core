@@ -73,8 +73,29 @@ $p = StartGuest
 try {
     Ready
     scp.exe @opts "$run\window.exe" 'Administrator@127.0.0.1:C:/Core/'
-    if ($Action -eq 'present') { . "$root\tests\present.ps1" }
-    elseif ($Action -eq 'power') { . "$root\tests\power.ps1" }
+    if ($V2 -and $Action -eq 'provision') {
+        . "$root\tests\gpu.ps1"
+        scp.exe @opts config/shell.json 'Administrator@127.0.0.1:C:/Core/shell/'
+        scp.exe @opts config/v2/session.cmd config/v2/desktop.cmd 'Administrator@127.0.0.1:C:/Core/'
+        $launcher = "$root\dist\v2\stage\user.exe"
+        scp.exe @opts $launcher 'Administrator@127.0.0.1:C:/Core/'
+        $expectedHash = (Get-FileHash $launcher).Hash
+        if ((Guest 'open --raw C:\Core\user.exe | hash sha256') -ne $expectedHash) { throw 'Launcher mismatch' }
+        Set-Content "$run\launcher.sha256" $expectedHash
+        Get-FileHash $launcher,config/shell.json,config/v2/*.cmd | Select-Object Path,Hash |
+            ConvertTo-Json | Set-Content "$run\desktop.json"
+        if ((Guest '"U:\\" | path exists') -ne 'true') { throw 'Missing data disk' }
+        Get-Content config/validation-os/start.cmd | Set-Content "$run\start.cmd" -Encoding ascii
+        Add-Content "$run\start.cmd" 'call C:\Core\desktop.cmd'
+        scp.exe @opts "$run\start.cmd" 'Administrator@127.0.0.1:C:/Windows/start.cmd'
+        StopGuest $p
+        (Get-Item "$run\run.qcow2").IsReadOnly = $true
+        Set-Content "$build\provisioned" $clone
+        Set-Content "$out\current.new" $id
+        [IO.File]::Move("$out\current.new","$out\current",$true)
+    }
+    elseif ($Action -in 'present','scanout') { . "$root\tests\present.ps1" }
+    elseif ($V2 -or $Action -eq 'power') { . "$root\tests\power.ps1" }
     elseif ($Action -eq 'gpu') { . "$root\tests\gpu.ps1" }
     else {
         Get-Content config/validation-os/start.cmd | Set-Content "$run\start.cmd" -Encoding ascii

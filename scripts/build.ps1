@@ -1,15 +1,18 @@
-param([switch]$V0,[switch]$V1,[ValidateSet("v1","dx","theme","monitor","support","lsm","gui","no-monitor","diagnostic")][string]$Preset="v1")
+param([switch]$V0,[switch]$V1,[switch]$V2,[ValidateSet("v1","dx","theme","monitor","support","lsm","gui","no-monitor","diagnostic")][string]$Preset="v1")
 . "$PSScriptRoot/common.ps1"
-$variant = if ($V1) { 'v1' } else { 'v0' }
+if ($V2) { $V1 = $true; $Preset = 'no-monitor' }
+$variant = if ($V2) { 'v2' } elseif ($V1) { 'v1' } else { 'v0' }
 if ($V1) { $V0 = $true }
 if ($V0) { $out += "\$variant"; CheckDirectory $out }
 if (!$admin) { throw 'Run task build from elevated PowerShell' }
-$diagnostic = $V1 -and $Preset -in "lsm","gui","no-monitor","diagnostic"
+$diagnostic = !$V2 -and $V1 -and $Preset -in "lsm","gui","no-monitor","diagnostic"
 if (!$diagnostic -and (Test-Path "$out\vm.json")) {
     $vm = Get-Content "$out\vm.json" -Raw | ConvertFrom-Json
     $active = Get-Process -Id $vm.pid -ErrorAction Ignore
     if ($active -and $active.StartTime.Ticks -eq $vm.ticks) { throw 'Stop the current VM before rebuilding' }
 }
+# Offline candidates can be built while a disposable test child is running.
+# Provisioning checks both ports before it can promote a new candidate.
 $timer = [Diagnostics.Stopwatch]::StartNew()
 $key = PublicKey
 $profile = Get-Content config/m1.json -Raw | ConvertFrom-Json
@@ -34,7 +37,7 @@ $report = @{
     tools = Toolchain
     stage = "M1"
     profile = $profile
-    sources = Get-FileHash scripts/*.ps1,config/*.json,overlay/*,Taskfile.yml | Select-Object Path,Hash
+    sources = Get-FileHash scripts/*.ps1,config/*.json,overlay/*.*,Taskfile.yml | Select-Object Path,Hash
 }
 function Media($path) {
     if (!(Get-DiskImage -ImagePath $path).Attached) {
@@ -49,7 +52,7 @@ function Target {
     CheckDirectory $out
     CheckDirectory $work
     $file = Get-Item -LiteralPath $vhd
-    if ($file.FullName -ne "$out\build-$id\disk.vhdx" -or $file.LinkType) { throw 'Unsafe image path' }
+    if ($file.FullName -notin "$out\build-$id\disk.vhdx","$out\build-$id\system.vhdx" -or $file.LinkType) { throw 'Unsafe image path' }
     $image = Get-DiskImage -ImagePath $vhd
     if (!$image.Attached -or $image.ImagePath -ne $vhd -or $image.Size -ne 64GB -or
         $image.DevicePath -notmatch '^\\\\\.\\PhysicalDrive(\d+)$') { throw 'Unexpected VHDX association' }
@@ -65,6 +68,18 @@ function Verify($part) {
     if ($p.DiskNumber -ne $d.Number -or !$part.Guid -or $p.Guid -ne $part.Guid -or
         $p.IsBoot -or $p.IsSystem -or $p.DriveLetter -eq $env:SystemDrive[0]) { throw 'Partition mismatch' }
 }
+function NewDisk {
+    if (Test-Path $vhd) { throw 'VHDX already exists' }
+    'create vdisk file="' + $vhd + '" maximum=65536 type=expandable' | Set-Content "$work\create.txt" -Encoding ascii
+    diskpart.exe /s "$work\create.txt"
+    Mount-DiskImage -ImagePath $vhd -NoDriveLetter | Out-Null
+    $mounted.Push($vhd)
+    $identity = (Target).Path
+    if ((Target).PartitionStyle -ne 'RAW') { throw 'Expected blank disk' }
+    Target | Initialize-Disk -PartitionStyle GPT
+    $guid = (Target).Guid
+    if (!$guid) { throw 'Missing disk GUID' }
+}
 function OfflineReg {
     Verify $os
     $hive = "HKLM\Core$id"
@@ -78,6 +93,12 @@ function OfflineReg {
         try {
             $rawPath = $environment.GetValue('Path', $null, 'DoNotExpandEnvironmentNames')
             if (!$rawPath) { throw 'Missing guest PATH' }
+            if ($V2) {
+                $rawPath += ';C:\Core\apps\git\cmd;C:\Core\apps\acp;C:\Core\apps\ssh;C:\Core\apps\zed'
+                $map = [byte[]]([Text.Encoding]::ASCII.GetBytes('DMIO:ID:') + $dataGuid.ToByteArray())
+                $devices = [Microsoft.Win32.Registry]::LocalMachine.CreateSubKey("Core$id\MountedDevices")
+                try { $devices.SetValue('\DosDevices\U:', $map) } finally { $devices.Dispose() }
+            }
             $environment.SetValue('Path', $rawPath.TrimEnd(';') + ';C:\Core', $environment.GetValueKind('Path'))
         } finally { $environment.Dispose() }
         foreach ($service in $profile.disabledServices) {
@@ -119,6 +140,7 @@ try {
             $info.Architecture -notin '9','x64','amd64' -or $info.Languages -notcontains 'en-US') { throw 'Wrong WIM metadata' }
     }
     $report.media = Get-FileHash $windows,$virtio | Select-Object Path,Hash
+    if ($V2 -and $report.media[1].Hash -ne 'E14CF2B94492C3E925F0070BA7FDFEDEB2048C91EEA9C5A5AFB30232A3976331') { throw 'Unexpected VirtIO ISO' }
     $infs = foreach ($driver in 'viostor','NetKVM') {
         Get-Item "$drivers\$driver\2k25\amd64\$driver.inf"
     }
@@ -129,16 +151,8 @@ try {
             files = Get-FileHash "$($inf.DirectoryName)\*" | Select-Object Path,Hash
         }
     }
-    if (Test-Path $vhd) { throw 'VHDX already exists' }
-    'create vdisk file="' + $vhd + '" maximum=65536 type=expandable' | Set-Content "$work\create.txt" -Encoding ascii
-    diskpart.exe /s "$work\create.txt"
-    Mount-DiskImage -ImagePath $vhd -NoDriveLetter | Out-Null
-    $mounted.Push($vhd)
-    $identity = (Target).Path
-    if ((Target).PartitionStyle -ne 'RAW') { throw 'Expected blank disk' }
-    Target | Initialize-Disk -PartitionStyle GPT
-    $guid = (Target).Guid
-    if (!$guid) { throw 'Missing disk GUID' }
+    . NewDisk
+    if ($V2) { . "$PSScriptRoot/v2-data.ps1" }
     $initial = @(Target | Get-Partition)
     if ($initial.Count) {
         if ($initial.Count -ne 1 -or $initial[0].Type -ne 'Reserved' -or $initial[0].IsBoot -or $initial[0].IsSystem) { throw 'Unexpected initial partitions' }
@@ -221,6 +235,28 @@ try {
         Copy-Item config/m1.json "$win\Core"
         Copy-Item overlay/init.ps1 "$win\Core"
     }
+    if ($V2) {
+        Verify $os
+        $report.sources += Get-FileHash config/v2/*,config/v2-*.json,overlay/v2-dev/*,shell/Cargo.*,shell/src/*,shell/user.c,shell/zed-dxvk.* | Select-Object Path,Hash
+        if (!(Test-Path "$out\stage\apps\zed\Zed.exe")) { throw 'Run task v2:build to stage applications' }
+        $dxvk = Get-Content config/v2-dxvk.json -Raw | ConvertFrom-Json -AsHashtable
+        foreach ($file in $dxvk.files.Keys) {
+            if ((Get-FileHash "$out\stage\apps\zed\$file").Hash -ne $dxvk.files[$file]) { throw "Invalid Zed library $file" }
+        }
+        New-Item -ItemType Directory "$win\Core\apps" | Out-Null
+        foreach ($app in 'zed','acp','ssh','git','defaults','chromium','browser-test.html') {
+            Copy-Item "$out\stage\apps\$app" "$win\Core\apps" -Recurse
+        }
+        New-Item -ItemType Directory "$win\Core\shell" | Out-Null
+        Copy-Item "$out\stage\shell\shell.exe" "$win\Core\shell"
+        # The sandboxed renderer needs read/execute access to its own installation.
+        icacls.exe "$win\Core\apps\chromium" /grant:r '*S-1-15-2-1:(OI)(CI)RX' '*S-1-15-2-2:(OI)(CI)RX'
+
+        $report.payload = @(Get-ChildItem "$win\Core" -Recurse -File | ForEach-Object {
+            @{name=$_.FullName.Substring(3);sha256=(Get-FileHash $_).Hash}
+        })
+        Get-ChildItem "$win\Windows\System32" -File -Name | Set-Content "$work\system32.txt"
+    }
     Copy-Item overlay/sshd_config $sshDir
     Set-Content "$sshDir\administrators_authorized_keys" $key -Encoding ascii
     if (!$V0) {
@@ -245,7 +281,7 @@ try {
     $report.bytes = (Get-Item $base).Length
     $report.buildSeconds = $timer.Elapsed.TotalSeconds
     SaveJson $report "build-$id\build"
-    $pointer = if ($diagnostic) { $Preset } else { "current" }
+    $pointer = if ($V2) { 'candidate' } elseif ($diagnostic) { $Preset } else { "current" }
     Set-Content "$out\$pointer" $id
 } finally {
     while ($mounted.Count) {

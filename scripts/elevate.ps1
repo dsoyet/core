@@ -1,10 +1,11 @@
-param([Parameter(Mandatory)][ValidateSet('doctor','build')][string]$Task,[switch]$V0,[switch]$V1,[ValidateSet("v1","dx","theme","monitor","support","lsm","gui","no-monitor","diagnostic")][string]$Preset="v1")
+param([Parameter(Mandatory)][ValidateSet('doctor','build')][string]$Task,[switch]$V0,[switch]$V1,[switch]$V2,[ValidateSet("v1","dx","theme","monitor","support","lsm","gui","no-monitor","diagnostic")][string]$Preset="v1")
 . "$PSScriptRoot/common.ps1"
-$variant = if ($V1) { 'v1' } else { 'v0' }
+if ($V2) { $V1 = $true; $Preset = 'no-monitor' }
+$variant = if ($V2) { 'v2' } elseif ($V1) { 'v1' } else { 'v0' }
 if ($V1) { $V0 = $true }
 $script = "$PSScriptRoot\$Task.ps1"
 if ($admin) {
-    if ($V0) { & $script -V0 -V1:$V1 -Preset $Preset } else { & $script }
+    if ($V0) { & $script -V0 -V1:$V1 -V2:$V2 -Preset $Preset } else { & $script }
     return
 }
 if ($V0) { $out += "\$variant"; CheckDirectory $out }

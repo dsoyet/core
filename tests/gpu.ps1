@@ -7,6 +7,13 @@ foreach ($file in $pins.Keys) {
     if ((Get-FileHash $file).Hash -ne $pins[$file]) { throw "Probe mismatch $file" }
 }
 $driver = "$root\dist\v1\driver\venera.inf_amd64_d3399aef217f189c"
+if ($V2) {
+    $files = Get-Content config/v2/driver.json -Raw | ConvertFrom-Json
+    if (@(Get-ChildItem $driver -Force).Count -ne $files.Count) { throw 'Unexpected driver package' }
+    foreach ($item in $files) {
+        if ((Get-FileHash "$driver\$($item.name)").Hash -ne $item.sha256) { throw "Driver mismatch $($item.name)" }
+    }
+}
 $cat = "$driver\venera.cat"
 if ((Get-FileHash $cat).Hash -ne '1A97AE955B4BD8CBD71CF3DCC43AEBED5E4CB94AF978593E336570C4540A86AA') { throw 'Unexpected M2.0 catalog' }
 [IO.File]::WriteAllBytes("$run\signer.cer",(Get-AuthenticodeSignature $cat).SignerCertificate.RawData)

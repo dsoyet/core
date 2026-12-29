@@ -58,3 +58,37 @@ tasks:
     deps: [v1:gui]
     cmds:
       - pwsh -NoProfile -File scripts/vm.ps1 present -V1 -Backend display -Native -Gui {{.CLI_ARGS}}
+  v2:base: pwsh -NoProfile -File scripts/elevate.ps1 build -V2
+  v2:provision: pwsh -NoProfile -File scripts/vm.ps1 provision -V2
+  v2:run: pwsh -NoProfile -File scripts/vm.ps1 boot -V2
+  v2:ssh:
+    interactive: true
+    cmds:
+      - pwsh -NoProfile -File scripts/vm.ps1 ssh -V2
+  v2:stop: pwsh -NoProfile -File scripts/vm.ps1 stop -V2
+  v2:test: pwsh -NoProfile -File scripts/vm.ps1 test -V2
+  v2:audit: pwsh -NoProfile -File scripts/vm.ps1 audit -V2
+  v2:shell: pwsh -NoProfile -File scripts/v2-shell.ps1
+  v2:dev:
+    cmds:
+      - pwsh -NoProfile -File scripts/v2-dev.ps1
+      - pwsh -NoProfile -File scripts/v2-zed-dxvk.ps1
+  v2:browser: pwsh -NoProfile -File scripts/v2-browser.ps1
+  v2:build:
+    cmds:
+      - task: v2:dev
+      - task: v2:browser
+      - task: v2:shell
+      - task: v2:base
+      - task: v2:provision
+  v2:lab: pwsh -NoProfile -File scripts/vm.ps1 lab -V2
+  v2:lab-stop: pwsh -NoProfile -File scripts/vm.ps1 stop -V2 -Lab
+  v2:lab-ssh:
+    interactive: true
+    cmds:
+      - pwsh -NoProfile -File scripts/vm.ps1 ssh -V2 -Lab
+  v2:test-browser: pwsh -NoProfile -File tests/v2-browser.ps1 -Test
+  v2:test-zed: pwsh -NoProfile -File tests/v2-zed.ps1 -Test
+  v2:test-dev: pwsh -NoProfile -File tests/v2-dev.ps1
+  v2:compare: pwsh -NoProfile -File scripts/compare-v2.ps1
+  v2:test-present: pwsh -NoProfile -File scripts/vm.ps1 scanout -V2

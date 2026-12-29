@@ -71,7 +71,8 @@ try {
             if ($_.Exception.Message -notmatch 'no surface') { throw }
             "$file no surface" | Add-Content "$run\scanout.log"
         }
-        $sample = if ($Gui) { & "$run\screen.exe" $p.Id pattern $i click }
+        # Give each newly created guest window focus before testing keyboard input.
+        $sample = if ($Gui -or $V2) { & "$run\screen.exe" $p.Id pattern $i click }
                   else { & "$run\screen.exe" $p.Id pattern $i }
         "$file $sample" | Tee-Object "$run\samples.txt" -Append
         Start-Sleep -Milliseconds 250

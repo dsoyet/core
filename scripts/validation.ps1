@@ -1,5 +1,6 @@
 $profile = Get-Content config/validation-os/profile.json -Raw | ConvertFrom-Json
 if ($V1) { $profile.packages = "$Preset.pkg" }
+if ($V2) { $profile.packages = 'v2.pkg' }
 $windows = $profile.iso
 if ((Get-FileHash $windows).Hash -ne $profile.sha256) { throw 'Unexpected Validation ISO' }
 $iso = Media $windows
@@ -15,6 +16,10 @@ $report.profile = $profile
 $report.nushell = $nu
 $qemu = "$root\dist\m20\base\qemu-system-x86_64.exe"
 if ($V1) { $qemu = "$root\dist\m20\winq\qemu-system-x86_64.exe" }
+if ($V2) {
+    . "$PSScriptRoot/v2-runtime.ps1"
+    $qemu = "$runtime\qemu-system-x86_64.exe"
+}
 $report.tools = Toolchain
 $report.wim = $images[0]
 $report.sourceBytes = (Get-Item $source).Length
@@ -30,7 +35,8 @@ $pkg = "$root\config\validation-os\$($profile.packages)"
 $selected = @(Get-Content $pkg)
 if (!$selected.Count -or ($selected -notmatch '^Microsoft-[A-Za-z0-9-]+-Package$')) { throw 'Expected explicit CAB names' }
 foreach ($package in $selected) {
-    if (!(Test-Path "$iso\cabs\Common\neutral\$package.cab")) { throw "Missing $package" }
+    if (!(Test-Path "$iso\cabs\Common\neutral\$package.cab") -and
+        !($V2 -and (Test-Path "$iso\cabs\Extra\neutral\$package.cab"))) { throw "Missing $package" }
 }
 foreach ($name in 'VOS_SYSTEM','VOS_SOFTWARE') {
     if (Test-Path "HKLM:\$name") { throw 'GenImage hive name in use' }

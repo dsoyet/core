@@ -53,12 +53,32 @@ try {
         }
         if ($record.rdp.exit_code -ne 1060 -and ($record.rdp.exit_code -ne 0 -or
             $record.rdp.stdout -notmatch 'STATE\s*:\s*1\s+STOPPED')) { throw 'Expected absent or stopped TermService' }
+        if ($V2) {
+            if (!$i) { Guest ('"' + $clone + '" | save U:\' + $clone + '.txt') }
+            if ((Guest "open --raw U:\$clone.txt") -ne $clone) { throw 'User disk persistence failure' }
+            $shellLog = $null
+            foreach ($n in 1..20) {
+                $desktop = Guest 'ps -l | where session_id == 1 | where name == shell.exe | select user pid mem | to json -r' | ConvertFrom-Json
+                if ($desktop) {
+                    $shellLog = Guest 'open --raw U:\shell.log'
+                    if ($shellLog -match 'first_present_us=') { break }
+                }
+                Start-Sleep 1
+            }
+            if (!$desktop) { throw 'Missing desktop' }
+            $record.desktop = $desktop
+            $record.shell = $shellLog
+            if (!($shellLog -match 'first_present_us=') -or !($shellLog -match 'admin_effective=0 integrity=8192')) {
+                throw 'Unverified shell presentation or token'
+            }
+        }
         if (!$i) {
             # Run real Venus work in session 1 before the local Nu prompt.
             BuildDraw
             scp.exe @opts "$run\draw.exe" 'Administrator@127.0.0.1:C:/Core/'
             $startup = Get-Content "$root\config\validation-os\start.cmd"
             $draw = 'for %%i in (0 1) do C:\Core\draw.exe %%i > C:\Core\power-%%i.txt 2>&1'
+            if ($V2) { $startup[-1] = "call C:\Core\desktop.cmd" }
             @($startup[0..($startup.Count-2)]; $draw; $startup[-1]) | Set-Content "$run\start.cmd" -Encoding ascii
             scp.exe @opts "$run\start.cmd" 'Administrator@127.0.0.1:C:/Windows/start.cmd'
         } else {
