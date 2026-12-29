@@ -233,7 +233,11 @@ def soak(directory):
     report["meter"] = meter(path, pid)
     samples = checkpoint_rows(path)
     points = report["measurements"] = []
-    for line in lines(directory / "samples.jsonl"):
+    diagnostics = directory / "cdp.jsonl"
+    if diagnostics.exists():
+        report["startupAndSlowCalls"] = [json.loads(line) for line in lines(diagnostics)]
+    path = directory / "samples.jsonl"
+    for line in lines(path) if path.exists() else ():
         row = json.loads(line)
         point = {
             "elapsedMs": row["elapsedMs"], "pairs": Counter(row["hostRGB"]),

@@ -1,0 +1,369 @@
+{
+  "passed": false,
+  "requestedSeconds": 7200,
+  "qemu": 37936,
+  "checkpoints": 0,
+  "launch": "QMP shell shortcut",
+  "inputTest": false,
+  "hwnd": 40309980,
+  "browserPid": 2780,
+  "product": "Chrome/162.0.8246.0",
+  "gpu": {
+    "pid": 3020,
+    "sandboxed": true,
+    "renderer": "ANGLE (VirtIO, VirtIO GPU (Venus) with Venera D3D10/11/12 (0x00001050) Direct3D11 vs_5_0 ps_5_0, D3D11-0.0.0.0)"
+  },
+  "failure": "Exception calling \"GetResult\" with \"0\" argument(s): \"The operation was canceled.\"",
+  "meter": {
+    "pid": 37936,
+    "samples": 194,
+    "exitCode": 0,
+    "ageMs": [
+      51,
+      96549
+    ],
+    "workingSetBytes": [
+      2719744,
+      9835913216
+    ],
+    "privateBytes": [
+      1748992,
+      9428377600
+    ],
+    "modules": [
+      4,
+      134
+    ],
+    "cpuPercent": {
+      "samples": 193,
+      "mean": 43.396,
+      "peak": 434.375
+    },
+    "handleSamples": 192,
+    "handles": [
+      30,
+      2005
+    ],
+    "handleTypes": {
+      "ALPC Port": [
+        1,
+        20
+      ],
+      "Desktop": [
+        0,
+        1
+      ],
+      "Directory": [
+        1,
+        3
+      ],
+      "DxgkCompositionObject": [
+        0,
+        1
+      ],
+      "DxgkDisplayManagerObject": [
+        0,
+        1
+      ],
+      "DxgkSharedResource": [
+        0,
+        9
+      ],
+      "DxgkSharedSyncObject": [
+        0,
+        3
+      ],
+      "EtwRegistration": [
+        4,
+        224
+      ],
+      "Event": [
+        7,
+        471
+      ],
+      "File": [
+        7,
+        179
+      ],
+      "IRTimer": [
+        2,
+        31
+      ],
+      "IoCompletion": [
+        1,
+        35
+      ],
+      "IoCompletionReserve": [
+        0,
+        1
+      ],
+      "Key": [
+        1,
+        674
+      ],
+      "Mutant": [
+        0,
+        17
+      ],
+      "SchedulerSharedData": [
+        1,
+        1
+      ],
+      "Section": [
+        0,
+        208
+      ],
+      "Semaphore": [
+        0,
+        174
+      ],
+      "Thread": [
+        0,
+        137
+      ],
+      "Timer": [
+        0,
+        130
+      ],
+      "TpWorkerFactory": [
+        1,
+        2
+      ],
+      "WaitCompletionPacket": [
+        4,
+        13
+      ],
+      "WindowStation": [
+        0,
+        2
+      ]
+    },
+    "windowSamples": 194,
+    "visible": [
+      0,
+      1
+    ],
+    "hwnds": [
+      "WINQ-Vulkan-0x00000000026714DC"
+    ],
+    "clientSizes": [
+      "1280x800",
+      "1360x756",
+      "1410x786",
+      "1462x816",
+      "1512x846",
+      "1922x1090",
+      "1974x1120",
+      "2024x1150",
+      "2076x1180",
+      "2560x1600",
+      "936x576"
+    ],
+    "moduleSamples": 193,
+    "sdlModules": [],
+    "gpu": {
+      "NVIDIA-0x00000000_0x000106ed": {
+        "samples": 190,
+        "local": {
+          "committedBytes": [
+            15290368,
+            294248448
+          ],
+          "usageBytes": [
+            15290368,
+            294248448
+          ],
+          "allocations": [
+            70,
+            1260
+          ]
+        },
+        "nonlocal": {
+          "committedBytes": [
+            16625664,
+            980414464
+          ],
+          "usageBytes": [
+            16625664,
+            980414464
+          ],
+          "allocations": [
+            36,
+            525
+          ]
+        }
+      },
+      "Intel-0x00000000_0x00011d6f": {
+        "samples": 190,
+        "local": {
+          "committedBytes": [
+            0,
+            0
+          ],
+          "usageBytes": [
+            0,
+            0
+          ],
+          "allocations": [
+            0,
+            0
+          ]
+        },
+        "nonlocal": {
+          "committedBytes": [
+            0,
+            0
+          ],
+          "usageBytes": [
+            0,
+            0
+          ],
+          "allocations": [
+            0,
+            0
+          ]
+        }
+      }
+    }
+  },
+  "measurements": [],
+  "trace": {
+    "successBySource": {
+      "surface": {
+        "status": {
+          "0": 78
+        },
+        "count": 78,
+        "intervalUs": {
+          "median": 31120,
+          "p95": 35278
+        },
+        "rateHz": 0.815,
+        "prepareUs": {
+          "median": 55.0,
+          "p95": 70
+        },
+        "submitUs": {
+          "median": 40.0,
+          "p95": 58
+        },
+        "presentUs": {
+          "median": 34.0,
+          "p95": 81
+        },
+        "waitUs": {
+          "median": 530.0,
+          "p95": 955
+        }
+      },
+      "gl": {
+        "status": {
+          "-1000001004": 1,
+          "0": 7
+        },
+        "count": 7,
+        "intervalUs": {
+          "median": 297580.5,
+          "p95": 88927477
+        },
+        "rateHz": 0.066,
+        "prepareUs": {
+          "median": 1092,
+          "p95": 24542
+        },
+        "submitUs": {
+          "median": 43,
+          "p95": 76
+        },
+        "presentUs": {
+          "median": 37,
+          "p95": 104
+        },
+        "waitUs": {
+          "median": 244,
+          "p95": 1515
+        }
+      },
+      "blob": {
+        "status": {
+          "0": 34
+        },
+        "count": 34,
+        "intervalUs": {
+          "median": 20767,
+          "p95": 736688
+        },
+        "rateHz": 0.509,
+        "prepareUs": {
+          "median": 47.0,
+          "p95": 62
+        },
+        "submitUs": {
+          "median": 28.0,
+          "p95": 38
+        },
+        "presentUs": {
+          "median": 63.5,
+          "p95": 279
+        },
+        "waitUs": {
+          "median": 159.5,
+          "p95": 1470
+        }
+      },
+      "redraw": {
+        "status": {
+          "0": 52
+        },
+        "count": 52,
+        "intervalUs": {
+          "median": 441002,
+          "p95": 522406
+        },
+        "rateHz": 2.287,
+        "prepareUs": {
+          "median": 29082.5,
+          "p95": 52774
+        },
+        "submitUs": {
+          "median": 34.0,
+          "p95": 55
+        },
+        "presentUs": {
+          "median": 42.0,
+          "p95": 138
+        },
+        "waitUs": {
+          "median": 725.0,
+          "p95": 5774
+        }
+      }
+    },
+    "fences": {
+      "requests": 1328,
+      "responses": 1328,
+      "pending": 0,
+      "unmatchedResponses": 0
+    },
+    "bufferEvents": {
+      "retain": 3,
+      "release": 3,
+      "unmatchedStarts": 0,
+      "unmatchedEnds": 0
+    },
+    "wglEvents": {
+      "create": 2,
+      "delete": 2,
+      "unmatchedStarts": 0,
+      "unmatchedEnds": 0
+    },
+    "guestContextCommands": {
+      "create": 5,
+      "destroy": 5,
+      "unmatchedStarts": 0,
+      "unmatchedEnds": 0
+    },
+    "setScanoutBlobCommands": null,
+    "flushCommands": null
+  }
+}

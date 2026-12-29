@@ -1,0 +1,72 @@
+{
+  "simulated": true,
+  "hardwareFaultTested": false,
+  "built": true,
+  "buildOnly": false,
+  "passed": true,
+  "qemuCommit": "5518254caca70b15617b1c6a66d7596408ddaa1b",
+  "rendererCommit": "8bcec45ff8bd7e829522a245fb127079680c6980",
+  "runtimeSHA256": "D994941ACFCE7A3AFC1FD3918639286688B8063F6E50D960409ADE3B757A0185",
+  "testSourceSHA256": "F0F41BDB03E4ADB5DC6E3D712E61035D9F6FC1A91BE1D823F86214967E8A0A25",
+  "testExeSHA256": "031B30875544E75F5E240CA70722CE461CA28093DE8B0659841F7E37287B2AD1",
+  "firmwareSHA256": "3C50FF1F61152D1D859C091714B2EB491FCABA53AEFDB6449714DE12CC31DFAE",
+  "args": [
+    "-nodefaults",
+    "-S",
+    "-machine",
+    "q35,usb=off",
+    "-accel",
+    "whpx",
+    "-cpu",
+    "host",
+    "-smp",
+    "2",
+    "-m",
+    "1G",
+    "-vga",
+    "std",
+    "-display",
+    "win32-vulkan",
+    "-nic",
+    "none",
+    "-monitor",
+    "none",
+    "-serial",
+    "none",
+    "-qmp",
+    "stdio",
+    "-drive",
+    "if=pflash,unit=0,format=raw,readonly=on,file=code.fd",
+    "-L",
+    "share",
+    "-trace",
+    "enable=win32_vk_*,file=scanout.trace"
+  ],
+  "status": [
+    {
+      "status": "running",
+      "running": true
+    },
+    {
+      "status": "running",
+      "running": true
+    }
+  ],
+  "pid": 2332,
+  "exitCode": 0,
+  "frames": [
+    [
+      "surface",
+      "0"
+    ],
+    [
+      "surface",
+      "0"
+    ],
+    [
+      "surface",
+      "-4"
+    ]
+  ],
+  "run": "loss-5810sj4g"
+}

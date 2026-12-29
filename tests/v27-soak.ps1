@@ -52,7 +52,13 @@ function Start-SoakBrowser {
 function Invoke-SoakCdp([string]$method, $params = @{}, [string]$session) {
     $msg = @{id=(++$script:seq);method=$method;params=$params}
     if ($session) { $msg.sessionId = $session }
-    $timeout = [Threading.CancellationTokenSource]::new(15000)
+    # Account for cold profile initialization separately from live rendering.
+    # Never retry a command, including target creation and navigation.
+    $startup = $null -eq $watch
+    $budgetMs = if ($startup) { 60000 } else { 15000 }
+    $timeout = [Threading.CancellationTokenSource]::new($budgetMs)
+    $latency = [Diagnostics.Stopwatch]::StartNew()
+    $ok = $false
     try {
         $json = $msg | ConvertTo-Json -Compress -Depth 6
         $data = [ArraySegment[byte]]::new([Text.Encoding]::UTF8.GetBytes($json))
@@ -69,8 +75,17 @@ function Invoke-SoakCdp([string]$method, $params = @{}, [string]$session) {
             $reply = [Text.Encoding]::UTF8.GetString($buffer, 0, $length) | ConvertFrom-Json -AsHashtable
         } until ($reply.id -eq $msg.id)
         if ($reply.error) { throw "$method failed, $($reply.error.message)" }
+        $ok = $true
         $reply.result
-    } finally { $timeout.Dispose() }
+    } catch {
+        throw "CDP $method after $($latency.ElapsedMilliseconds) ms, $($_.Exception.Message)"
+    } finally {
+        $timeout.Dispose()
+        if ($startup -or !$ok -or $latency.ElapsedMilliseconds -ge 1000) {
+            @{method=$method;startup=$startup;elapsedMs=$latency.ElapsedMilliseconds;ok=$ok} |
+                ConvertTo-Json -Compress | Add-Content "$dir\cdp.jsonl"
+        }
+    }
 }
 function Invoke-SoakPage($session, $expression) {
     $response = Invoke-SoakCdp 'Runtime.evaluate' @{expression=$expression;awaitPromise=$true;returnByValue=$true} $session
