@@ -38,7 +38,11 @@ async function connect() {
         if (msg.id) pending.get(msg.id)?.(msg);
         else if (msg.method === "Tracing.dataCollected") {
             for (const entry of msg.params.value) {
-                if (entry.name === "DownloadFileError") report.fileError = entry.args?.file_error;
+                if (entry.name === "DownloadFileError") {
+                    // BaseFile logs either file_error or a flat operation/net_error.
+                    report.fileError = entry.args?.file_error ?? entry.args ?? {};
+                    report.fileErrors?.push(report.fileError);
+                }
             }
         }
         else if (["Network.responseReceived", "Page.loadEventFired", "Browser.downloadProgress",
