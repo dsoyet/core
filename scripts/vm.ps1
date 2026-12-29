@@ -309,6 +309,10 @@ function StartGuest {
     $p = Start-Process $qemu -ArgumentList $params -WindowStyle $style -WorkingDirectory $run -PassThru `
         -RedirectStandardError "$run\qemu.err" -RedirectStandardOutput "$run\qemu.log"
     SaveJson @{pid=$p.Id;ticks=$p.StartTime.Ticks;run=$run;args=$params} vm
+    if ($V2 -and $Action -in 'test','scanout','lab' -and (Test-Path "$root/dist/v27/meter.exe")) {
+        Start-Process -WindowStyle Hidden "$root/dist/v27/meter.exe" -WorkingDirectory $run `
+            -ArgumentList "$($p.Id) meter-$($p.Id).jsonl 500"
+    }
     Start-Sleep 2
     if ($unified -and !$p.HasExited) {
         $modules = @((Get-Process -Id $p.Id).Modules.ModuleName)

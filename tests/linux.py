@@ -90,6 +90,28 @@ def regress(stage, folder):
         source = gpu.read_text()
         if source.count('"sdl,gl=on"') != 1:
             raise RuntimeError("Unexpected GL launch contract")
+        # A WGL window DC may refer to its unused default GL framebuffer.
+        # Read the visible desktop rectangle and reject obscured samples.
+        if 'dc = user.GetDC(hwnd)' not in source:
+            raise RuntimeError("Unknown window capture contract")
+        source = source.replace("user.SetThreadDpiAwarenessContext(-4)",
+                                "user.SetThreadDpiAwarenessContext(c.c_void_p(-4))")
+        source = source.replace("    dc = user.GetDC(hwnd)", """
+    if len([a for a, *_ in handles if a >= 40000]) != 1:
+        raise RuntimeError("Expected one visible display")
+    if not user.SetWindowPos(w.HWND(hwnd), w.HWND(-1), 16, 16, 0, 0, 0x11):
+        raise c.WinError()
+    origin = w.POINT()
+    if not user.ClientToScreen(hwnd, c.byref(origin)):
+        raise RuntimeError("Missing display origin")
+    for x in (0, width // 2, width - 1):
+        for y in (0, height // 2, height - 1):
+            if user.WindowFromPoint(w.POINT(origin.x + x, origin.y + y)) != hwnd:
+                raise RuntimeError("Obscured display")
+    dc = user.GetDC(0)""")
+        source = source.replace("height, dc, 0, 0, 0x00CC0020",
+                                "height, dc, origin.x, origin.y, 0x00CC0020")
+        source = source.replace("user.ReleaseDC(hwnd, dc)", "user.ReleaseDC(0, dc)")
         source = source.replace('capture_window(vm.pid, images / "cube.ppm")',
                                 'capture_window(vm.pid, images / "cube.ppm", live=True)')
         gpu.write_text(source.replace('"sdl,gl=on"', '"win32-vulkan", "-d", "guest_errors"'))
