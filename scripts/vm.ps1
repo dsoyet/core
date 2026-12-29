@@ -1,5 +1,9 @@
-param([Parameter(Mandatory)][string]$Action, [switch]$Winq, [switch]$Native, [switch]$Gui, [ValidateSet('base','winq','display','native-min','native-compat')][string]$Backend,[switch]$V0,[switch]$V1,[switch]$V2,[switch]$BrowserNetwork,[switch]$Lab,[ValidatePattern("^[a-f0-9]{32}$")][string]$Image,[ValidatePattern("^[a-f0-9]{32}$")][string]$BuildId,[ValidateSet("M0","M1")][string]$Control)
+param([Parameter(Mandatory)][string]$Action, [switch]$Winq, [switch]$Native, [switch]$Gui, [ValidateSet('base','winq','display','native-min','native-compat')][string]$Backend,[switch]$V0,[switch]$V1,[switch]$V2,[switch]$BrowserNetwork,[switch]$Lab,[ValidateSet('deferred','immediate')][string]$Diagnostics,[ValidatePattern("^[a-f0-9]{32}$")][string]$Image,[ValidatePattern("^[a-f0-9]{32}$")][string]$BuildId,[ValidateSet("M0","M1")][string]$Control)
 . "$PSScriptRoot/common.ps1"
+if ($Diagnostics -and (!$V2 -or $Backend -ne 'native-min' -or
+    !($Action -eq 'lab' -or ($Action -eq 'stop' -and $Lab)))) {
+    throw 'Renderer diagnostics require a disposable native-min lab'
+}
 if ($Image -and (!$V2 -or $Action -notin 'test','scanout','lab')) {
     throw 'V2.6 images are read-only parents for isolated tests'
 }
@@ -50,6 +54,18 @@ if ($V0) {
                 (Get-FileHash "$folder/$($file.name)").Hash -ne $file.Hash) {
                 throw "Native runtime mismatch"
             }
+        }
+        if ($Diagnostics) {
+            $env:WINQ_VKR_MEMORY_STATS = '1'
+            $env:WINQ_VKR_NVIDIA_IMMEDIATE = if ($Diagnostics -eq 'immediate') { '1' } else { '0' }
+            $diag = "$root\dist\v27\diagnostics"
+            $metadata = Get-Content "$diag\profile.json" -Raw | ConvertFrom-Json
+            if ($metadata.commit -ne $pin.diagnosticRenderer) { throw 'Diagnostic renderer mismatch' }
+            foreach ($file in $manifest) {
+                $hash = if ($file.name -eq 'libvirglrenderer-1.dll') { $metadata.sha256 } else { $file.Hash }
+                if ((Get-FileHash "$diag/$($file.name)").Hash -ne $hash) { throw 'Diagnostic runtime mismatch' }
+            }
+            $qemu = "$diag\qemu-system-x86_64.exe"
         }
         ($manifest | Where-Object name -eq "qemu-system-x86_64.exe").Hash
     } elseif ($Backend -eq "display") {
@@ -312,21 +328,28 @@ function StartGuest {
             $trace = "power-$index.trace"
         }
         if ($Action -in 'test','lab') {
-            foreach ($event in 'cmd_ctx_create','cmd_ctx_destroy','fence_ctrl','fence_resp') {
+            $events = 'cmd_ctx_create','cmd_ctx_destroy','fence_ctrl','fence_resp'
+            if ($Action -eq 'lab') {
+                $events += 'cmd_res_create_blob','cmd_res_create_2d','cmd_res_create_3d','cmd_res_unref'
+            }
+            foreach ($event in $events) {
                 $params += '-trace',"enable=virtio_gpu_$event"
             }
         }
         # QEMU uses the file option of the last -trace argument.
         $params += '-trace',"enable=win32_vk_*,file=$trace"
     }
-    if ($Backend) { $params += '-L',"$(Split-Path $qemu)\share" }
+    if ($Diagnostics) { $params += '-L',"$root\dist\v27\native-min\share" }
+    elseif ($Backend) { $params += '-L',"$(Split-Path $qemu)\share" }
     if ((Get-Item "$run\run.qcow2").LinkType) { throw 'Unexpected disk link' }
     $disk = & $img info --output=json "$run\run.qcow2" | ConvertFrom-Json
     if ($disk.format -ne 'qcow2' -or $disk.'full-backing-filename' -ne $base) { throw 'Unexpected backing file' }
     $style = if ($V2 -or $graphics) { "Normal" } else { "Hidden" }
     $p = Start-Process $qemu -ArgumentList $params -WindowStyle $style -WorkingDirectory $run -PassThru `
         -RedirectStandardError "$run\qemu.err" -RedirectStandardOutput "$run\qemu.log"
-    SaveJson @{pid=$p.Id;ticks=$p.StartTime.Ticks;run=$run;args=$params} vm
+    $state = @{pid=$p.Id;ticks=$p.StartTime.Ticks;run=$run;args=$params}
+    if ($Diagnostics) { $state.diagnostics = $Diagnostics }
+    SaveJson $state vm
     if ($V2 -and $Action -in 'test','scanout','lab' -and (Test-Path "$root/dist/v27/meter.exe")) {
         Start-Process -WindowStyle Hidden "$root/dist/v27/meter.exe" -WorkingDirectory $run `
             -RedirectStandardOutput "$run\meter-$($p.Id).log" -RedirectStandardError "$run\meter-$($p.Id).err" `

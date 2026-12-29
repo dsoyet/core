@@ -86,6 +86,8 @@ def host(path):
     actions = defaultdict(list)
     commands = Counter()
     pending = Counter()
+    blobs, sizes = {}, Counter()
+    blob_bytes = peak_bytes = peak_count = blob_unref = reused = 0
     requests = responses = missing = 0
     for line in lines(path):
         if line.startswith("win32_vk_frame "):
@@ -120,7 +122,24 @@ def host(path):
                     if not pending[key]:
                         del pending[key]
         elif line.startswith("virtio_gpu_cmd_"):
-            commands[line.split()[0].removeprefix("virtio_gpu_cmd_")] += 1
+            op = line.split()[0].removeprefix("virtio_gpu_cmd_")
+            commands[op] += 1
+            if op == "res_create_blob":
+                _, _, key, _, size = line.split()
+                key, size = key.rstrip(","), int(size)
+                sizes[size] += 1
+                if key in blobs:
+                    reused += 1
+                    blob_bytes -= blobs[key]
+                blobs[key] = size
+                blob_bytes += size
+                peak_bytes = max(peak_bytes, blob_bytes)
+                peak_count = max(peak_count, len(blobs))
+            elif op == "res_unref":
+                key = line.split()[2].rstrip(",")
+                if key in blobs:
+                    blob_bytes -= blobs.pop(key)
+                    blob_unref += 1
     summary = {}
     for source, rows in frames.items():
         success = [row for row in rows if row["status"] == 0]
@@ -143,6 +162,12 @@ def host(path):
         "guestContextCommands": balance(actions["virtio_gpu_cmd_ctx"], "create"),
         "setScanoutBlobCommands": commands.get("set_scanout_blob"),
         "flushCommands": commands.get("res_flush"),
+        "guestBlobCommands": {
+            "create": sizes.total(), "unref": blob_unref, "reuseBeforeUnref": reused,
+            "outstanding": len(blobs), "bytes": blob_bytes,
+            "peak": peak_count, "peakBytes": peak_bytes,
+            "mostFrequentSizes": sizes.most_common(8),
+        } if sizes else None,
     }
 
 
@@ -224,6 +249,69 @@ def checkpoint_rows(path):
     return [r for line in lines(path) if line.strip() and (r := json.loads(line)).get("handleTypes")]
 
 
+def commitment_changes(path):
+    """Large per-process KMT steps, including the decline during shutdown."""
+    previous = {}
+    points = []
+    for line in lines(path):
+        row = json.loads(line)
+        for gpu in row.get("adapters", ()):
+            if not gpu or "luid" not in gpu:
+                continue
+            key = gpu["vendor"] + "-" + gpu["luid"]
+            local, other = gpu["local"], gpu["nonlocal"]
+            now = local["committedBytes"], other["committedBytes"]
+            if key in previous and any(abs(a - b) >= 32 << 20 for a, b in zip(previous[key], now)):
+                points.append({
+                    "ageMs": row["ageMs"], "adapter": key,
+                    "local": [now[0], local["allocations"]],
+                    "nonlocal": [now[1], other["allocations"]],
+                    "privateBytes": row["privateBytes"],
+                })
+            previous[key] = now
+    return points
+
+
+def allocations(directory, report):
+    """Separate guest driver pools, renderer VkDeviceMemory and WDDM counters."""
+    guest = directory / "memory.jsonl"
+    if guest.is_file():
+        groups = defaultdict(list)
+        for line in lines(guest):
+            rec = json.loads(line)
+            if rec["type"] == "sample":
+                groups[(rec["pid"], rec["api"])].append(rec)
+        report["driverMemory"] = [{
+            "pid": pid, "api": api,
+            "browserGPU": pid == report.get("gpu", {}).get("pid"),
+            "events": stream[-1]["samples"],
+            "range": {k: span(r[k] for r in stream) for k in ("total", "allocated", "used")},
+            "snapshots": [[r["elapsedMs"], r["total"], r["allocated"], r["used"]] for r in stream],
+        } for (pid, api), stream in groups.items()]
+    if not report.get("diagnostics"):
+        return
+    # There can be multiple devices on one context and IDs can be recycled.
+    active = {}
+    devices = report["rendererMemory"] = []
+    for line in lines(directory.parent / "qemu.err"):
+        if "vkr-memory {" not in line:
+            continue
+        rec = json.loads(line.split("vkr-memory ", 1)[1])
+        key = rec["ctx"], rec["id"]
+        if rec["event"] == "create" or key not in active:
+            device = {k: rec[k] for k in ("ctx", "id", "vendor", "device", "immediate")}
+            device["startTickMs"] = rec["tickMs"] - rec["ageMs"]
+            device["snapshots"] = []
+            active[key] = device
+            devices.append(device)
+        device = active[key]
+        device["last"] = rec
+        points = device["snapshots"]
+        if not points or rec["ageMs"] - points[-1][0] >= 15000:
+            points.append([rec[k] for k in ("ageMs", "liveBytes", "deviceLocalLiveBytes",
+                                             "importLiveBytes", "deferredPeak", "allocs", "frees")])
+
+
 def soak(directory):
     report = json.loads((directory / "soak.json").read_text(encoding="utf-8-sig"))
     pid = report["qemu"]
@@ -231,6 +319,7 @@ def soak(directory):
         window.pop("session", None)
     path = directory.parent / f"meter-{pid}.jsonl"
     report["meter"] = meter(path, pid)
+    report["commitmentChanges"] = commitment_changes(path)
     samples = checkpoint_rows(path)
     points = report["measurements"] = []
     diagnostics = directory / "cdp.jsonl"
@@ -254,6 +343,7 @@ def soak(directory):
         points.append(point)
     if report["passed"] and len(points) != report["checkpoints"]:
         raise ValueError("Incomplete soak samples")
+    allocations(directory, report)
     report["trace"] = host(directory.parent / "scanout.trace")
     return report
 

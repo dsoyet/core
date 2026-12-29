@@ -1,12 +1,13 @@
 # Run against an isolated, already booted V2.6 native-min lab. Keep both
 # quarter points of the host client unobscured. No host input is synthesized.
-param([ValidateRange(1,86400)][int]$Seconds = 7200)
+param([ValidateRange(1,86400)][int]$Seconds = 7200, [switch]$Etw, [switch]$Diagnostics)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot
 $vm = Get-Content "$root\dist\v2\test\vm.json" -Raw | ConvertFrom-Json
 $qemu = Get-Process -Id $vm.pid
+$variant = if ($Diagnostics) { 'diagnostics' } else { 'native-min' }
 if ($qemu.StartTime.Ticks -ne $vm.ticks -or
-    $qemu.Path -ne "$root\dist\v27\native-min\qemu-system-x86_64.exe" -or
+    $qemu.Path -ne "$root\dist\v27\$variant\qemu-system-x86_64.exe" -or
     $vm.run -notmatch ('^' + [regex]::Escape("$root\dist\v2\test\") + 'build-[a-f0-9]{32}\\lab\\[a-f0-9]{32}$') -or
     $vm.args -notcontains 'if=none,id=os,format=qcow2,file=run.qcow2' -or
     $vm.args -notcontains "if=none,id=data,format=qcow2,file=$($vm.run)\data.qcow2" -or
@@ -23,6 +24,36 @@ function Invoke-SoakGuest([string]$command) {
     $lines = ssh.exe @ssh $target $command
     if ($LASTEXITCODE) { throw 'Guest SSH query failed' }
     $lines
+}
+function Start-SoakEtw {
+    $probe = "$root\dist\v27\v27-etw.exe"
+    $id = Split-Path $vm.run -Leaf
+    $name = "v27-etw-$id"
+    $options = @($ssh)
+    $options[2] = '-P'
+    if ((Invoke-SoakGuest 'ls C:\Core | where name =~ "v27-etw" | is-empty') -ne 'true') {
+        throw 'Expected a fresh lab without any ETW probe files'
+    }
+    $id | Set-Content "$dir\$name.lab" -NoNewline -Encoding ascii
+    scp.exe @options $probe "$dir\$name.lab" "$($target):C:/Core/"
+    if ($LASTEXITCODE) { throw 'Cannot deploy guest memory probe' }
+    $duration = [Math]::Min($Seconds + 180,86400)
+    $script:etwName = $name
+    $script:etwClock = [Diagnostics.Stopwatch]::StartNew()
+    $script:etwWorker = Start-Process ssh.exe -WindowStyle Hidden -PassThru -ArgumentList (
+        $ssh + @($target,'C:\Core\v27-etw.exe',"$duration",$id)) -RedirectStandardOutput "$dir\memory.jsonl" -RedirectStandardError "$dir\memory.err"
+    if ($etwWorker.WaitForExit(1500)) { throw 'Venera memory probe exited at startup' }
+}
+function Stop-SoakEtw {
+    if (!$etwWorker.HasExited) {
+        $null = Invoke-SoakGuest ('"stop" | save C:\Core\' + $etwName + '.stop')
+        if (!$etwWorker.WaitForExit(15000)) { throw 'ETW session did not stop' }
+    }
+    $report.memoryExit = $etwWorker.ExitCode
+    $report.memorySummary = Get-Content "$dir\memory.jsonl" -Tail 1 | ConvertFrom-Json
+    if ($report.memorySummary.type -ne 'summary' -or $report.memoryExit -ne 0) {
+        throw 'Missing or incomplete guest memory events'
+    }
 }
 function Get-SoakChromium {
     Invoke-SoakGuest "ps -l | where name =~ '(?i)^chrome\.exe$' | select pid session_id | to json -r" | ConvertFrom-Json
@@ -181,10 +212,16 @@ public static class SoakPixels {
 "@
 }
 
+function Assert-SoakIsolation {
+    if ($qemu.HasExited) { throw 'Native QEMU exited' }
+    if (Get-Process qemu-system-x86_64 -ErrorAction Ignore | Where-Object Id -ne $vm.pid) {
+        throw 'Another QEMU instance started during exclusive display sampling'
+    }
+}
 function Measure-Soak {
     $sample = [ordered]@{utc=[datetime]::UtcNow;elapsedMs=$watch.ElapsedMilliseconds;hostRGB=@();guest=@()}
     try {
-        if ($qemu.HasExited) { throw 'Native QEMU exited' }
+        Assert-SoakIsolation
         $sample.qemuAgeMs = [long]($sample.utc - $qemu.StartTime.ToUniversalTime()).TotalMilliseconds
         $sample.gpu = Get-SoakGpu
         if ($sample.gpu.pid -ne $report.gpu.pid) { throw 'Chromium GPU process changed' }
@@ -222,9 +259,15 @@ $buffer = [byte[]]::new(1048576)
 $script:seq = 0
 $tunnel = $null
 $owned = $false
+$etwWorker = $null
 $watch = $null
 try {
     $null = [SoakPixels]::Pair($hwnd,$vm.pid)
+    Assert-SoakIsolation
+    $report.variant = $variant
+    if ($Diagnostics) { $report.diagnostics = $vm.diagnostics }
+    $report.rendererSha256 = (Get-FileHash "$root\dist\v27\$variant\libvirglrenderer-1.dll").Hash
+    if ($Etw) { Start-SoakEtw }
     Start-SoakBrowser
     $forward = @('-N','-o','ExitOnForwardFailure=yes','-L','127.0.0.1:9223:127.0.0.1:9222')
     $tunnel = Start-Process ssh.exe -ArgumentList ($ssh + $forward + $target) -WindowStyle Hidden -PassThru -RedirectStandardError "$dir\ssh.log"
@@ -250,12 +293,17 @@ try {
     $report.windows = $pages
     if ($pages.Count -ne 2 -or $pages[0].window -eq $pages[1].window) { throw 'Expected two Chromium windows' }
     $watch = [Diagnostics.Stopwatch]::StartNew()
+    if ($Etw) { $report.memoryLeadMs = $etwClock.ElapsedMilliseconds }
     while ($true) {
         $last = $watch.Elapsed.TotalSeconds -ge $Seconds
         Measure-Soak
         if ($last) { break }
         $delay = [Math]::Min(60.0, $Seconds - $watch.Elapsed.TotalSeconds)
-        if ($delay -gt 0) { Start-Sleep -Seconds $delay }
+        $next = $watch.Elapsed.TotalSeconds + $delay
+        while (($left = $next - $watch.Elapsed.TotalSeconds) -gt 0) {
+            Start-Sleep -Seconds ([Math]::Min(3.0, $left))
+            Assert-SoakIsolation
+        }
     }
     $watch.Stop()
     $null = Invoke-SoakCdp 'Browser.close'
@@ -275,5 +323,9 @@ try {
     }
     $ws.Dispose()
     if ($tunnel -and !$tunnel.HasExited) { $tunnel.Kill() }
+    if ($etwWorker) {
+        try { Stop-SoakEtw } catch { $report.memoryFailure = $_.Exception.Message }
+    }
     $report | ConvertTo-Json -Depth 7 | Set-Content "$dir\soak.json"
+    if ($report.memoryFailure -and !$report.failure) { throw $report.memoryFailure }
 }

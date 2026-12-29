@@ -1,0 +1,1609 @@
+{
+  "passed": false,
+  "requestedSeconds": 7200,
+  "qemu": 39784,
+  "checkpoints": 26,
+  "launch": "QMP shell shortcut",
+  "inputTest": false,
+  "hwnd": 16782340,
+  "browserPid": 2692,
+  "product": "Chrome/162.0.8246.0",
+  "gpu": {
+    "renderer": "ANGLE (VirtIO, VirtIO GPU (Venus) with Venera D3D10/11/12 (0x00001050) Direct3D11 vs_5_0 ps_5_0, D3D11-0.0.0.0)",
+    "sandboxed": true,
+    "pid": 2900
+  },
+  "windows": [
+    {
+      "window": 1127213910,
+      "frames": 95537,
+      "renderer": "ANGLE (VirtIO, VirtIO GPU (Venus) with Venera D3D10/11/12 (0x00001050) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "bounds": {
+        "top": 0,
+        "height": 800,
+        "width": 640,
+        "left": 0
+      }
+    },
+    {
+      "window": 1127213912,
+      "frames": 95414,
+      "renderer": "ANGLE (VirtIO, VirtIO GPU (Venus) with Venera D3D10/11/12 (0x00001050) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "bounds": {
+        "top": 0,
+        "height": 800,
+        "width": 640,
+        "left": 640
+      }
+    }
+  ],
+  "failure": "Exception calling \"Pair\" with \"2\" argument(s): \"Obscured Vulkan scanout\"",
+  "durationMs": 1665794,
+  "meter": {
+    "pid": 39784,
+    "samples": 3375,
+    "exitCode": 0,
+    "ageMs": [
+      52,
+      1687074
+    ],
+    "workingSetBytes": [
+      2719744,
+      10134097920
+    ],
+    "privateBytes": [
+      1740800,
+      11030216704
+    ],
+    "modules": [
+      4,
+      134
+    ],
+    "cpuPercent": {
+      "samples": 3374,
+      "mean": 187.768,
+      "peak": 445.995
+    },
+    "handleSamples": 3374,
+    "handles": [
+      52,
+      2224
+    ],
+    "handleTypes": {
+      "ALPC Port": [
+        1,
+        17
+      ],
+      "Desktop": [
+        0,
+        1
+      ],
+      "Directory": [
+        1,
+        3
+      ],
+      "DxgkCompositionObject": [
+        0,
+        1
+      ],
+      "DxgkDisplayManagerObject": [
+        0,
+        1
+      ],
+      "DxgkSharedResource": [
+        0,
+        9
+      ],
+      "DxgkSharedSyncObject": [
+        0,
+        3
+      ],
+      "EtwRegistration": [
+        4,
+        221
+      ],
+      "Event": [
+        10,
+        523
+      ],
+      "File": [
+        19,
+        219
+      ],
+      "IRTimer": [
+        2,
+        32
+      ],
+      "IoCompletion": [
+        1,
+        42
+      ],
+      "Key": [
+        1,
+        672
+      ],
+      "Mutant": [
+        0,
+        17
+      ],
+      "SchedulerSharedData": [
+        1,
+        1
+      ],
+      "Section": [
+        6,
+        280
+      ],
+      "Semaphore": [
+        0,
+        218
+      ],
+      "Thread": [
+        1,
+        162
+      ],
+      "Timer": [
+        0,
+        162
+      ],
+      "TpWorkerFactory": [
+        1,
+        2
+      ],
+      "WaitCompletionPacket": [
+        4,
+        7
+      ],
+      "WindowStation": [
+        0,
+        2
+      ]
+    },
+    "windowSamples": 3375,
+    "visible": [
+      0,
+      1
+    ],
+    "hwnds": [
+      "WINQ-Vulkan-0x0000000001001404"
+    ],
+    "clientSizes": [
+      "1280x800",
+      "936x576"
+    ],
+    "moduleSamples": 3374,
+    "sdlModules": [],
+    "gpu": {
+      "NVIDIA-0x00000000_0x000106ed": {
+        "samples": 3372,
+        "local": {
+          "committedBytes": [
+            3862528,
+            1622831104
+          ],
+          "usageBytes": [
+            3862528,
+            1622831104
+          ],
+          "allocations": [
+            25,
+            1257
+          ]
+        },
+        "nonlocal": {
+          "committedBytes": [
+            8253440,
+            1094373376
+          ],
+          "usageBytes": [
+            8253440,
+            1094373376
+          ],
+          "allocations": [
+            13,
+            694
+          ]
+        }
+      },
+      "Intel-0x00000000_0x00011d6f": {
+        "samples": 3372,
+        "local": {
+          "committedBytes": [
+            0,
+            0
+          ],
+          "usageBytes": [
+            0,
+            0
+          ],
+          "allocations": [
+            0,
+            0
+          ]
+        },
+        "nonlocal": {
+          "committedBytes": [
+            0,
+            0
+          ],
+          "usageBytes": [
+            0,
+            0
+          ],
+          "allocations": [
+            0,
+            0
+          ]
+        }
+      }
+    }
+  },
+  "commitmentChanges": [
+    {
+      "ageMs": 4558,
+      "adapter": "NVIDIA-0x00000000_0x000106ed",
+      "local": [
+        108199936,
+        287
+      ],
+      "nonlocal": [
+        94588928,
+        201
+      ],
+      "privateBytes": 9049169920
+    },
+    {
+      "ageMs": 5057,
+      "adapter": "NVIDIA-0x00000000_0x000106ed",
+      "local": [
+        116375552,
+        384
+      ],
+      "nonlocal": [
+        236875776,
+        219
+      ],
+      "privateBytes": 9107697664
+    },
+    {
+      "ageMs": 5550,
+      "adapter": "NVIDIA-0x00000000_0x000106ed",
+      "local": [
+        158355456,
+        509
+      ],
+      "nonlocal": [
+        394244096,
+        260
+      ],
+      "privateBytes": 9148956672
+    },
+    {
+      "ageMs": 6554,
+      "adapter": "NVIDIA-0x00000000_0x000106ed",
+      "local": [
+        222138368,
+        694
+      ],
+      "nonlocal": [
+        488173568,
+        378
+      ],
+      "privateBytes": 9317425152
+    },
+    {
+      "ageMs": 7071,
+      "adapter": "NVIDIA-0x00000000_0x000106ed",
+      "local": [
+        218521600,
+        834
+      ],
+      "nonlocal": [
+        781283328,
+        387
+      ],
+      "privateBytes": 9324240896
+    },
+    {
+      "ageMs": 13070,
+      "adapter": "NVIDIA-0x00000000_0x000106ed",
+      "local": [
+        233689088,
+        937
+      ],
+      "nonlocal": [
+        877514752,
+        442
+      ],
+      "privateBytes": 9389740032
+    },
+    {
+      "ageMs": 13552,
+      "adapter": "NVIDIA-0x00000000_0x000106ed",
+      "local": [
+        233836544,
+        973
+      ],
+      "nonlocal": [
+        949555200,
+        462
+      ],
+      "privateBytes": 9389748224
+    },
+    {
+      "ageMs": 122554,
+      "adapter": "NVIDIA-0x00000000_0x000106ed",
+      "local": [
+        301277184,
+        1044
+      ],
+      "nonlocal": [
+        991834112,
+        545
+      ],
+      "privateBytes": 9485074432
+    },
+    {
+      "ageMs": 133560,
+      "adapter": "NVIDIA-0x00000000_0x000106ed",
+      "local": [
+        371523584,
+        1257
+      ],
+      "nonlocal": [
+        1094373376,
+        694
+      ],
+      "privateBytes": 9806864384
+    },
+    {
+      "ageMs": 134052,
+      "adapter": "NVIDIA-0x00000000_0x000106ed",
+      "local": [
+        287510528,
+        1040
+      ],
+      "nonlocal": [
+        991834112,
+        545
+      ],
+      "privateBytes": 9506902016
+    },
+    {
+      "ageMs": 134563,
+      "adapter": "NVIDIA-0x00000000_0x000106ed",
+      "local": [
+        352329728,
+        1208
+      ],
+      "nonlocal": [
+        1075707904,
+        669
+      ],
+      "privateBytes": 9743486976
+    },
+    {
+      "ageMs": 135058,
+      "adapter": "NVIDIA-0x00000000_0x000106ed",
+      "local": [
+        287510528,
+        1040
+      ],
+      "nonlocal": [
+        991834112,
+        545
+      ],
+      "privateBytes": 9689669632
+    },
+    {
+      "ageMs": 193053,
+      "adapter": "NVIDIA-0x00000000_0x000106ed",
+      "local": [
+        345653248,
+        1208
+      ],
+      "nonlocal": [
+        1077805056,
+        670
+      ],
+      "privateBytes": 9747263488
+    },
+    {
+      "ageMs": 307556,
+      "adapter": "NVIDIA-0x00000000_0x000106ed",
+      "local": [
+        414863360,
+        1212
+      ],
+      "nonlocal": [
+        1078001664,
+        672
+      ],
+      "privateBytes": 9816023040
+    },
+    {
+      "ageMs": 997058,
+      "adapter": "NVIDIA-0x00000000_0x000106ed",
+      "local": [
+        549081088,
+        1216
+      ],
+      "nonlocal": [
+        1078001664,
+        672
+      ],
+      "privateBytes": 9950257152
+    },
+    {
+      "ageMs": 1184548,
+      "adapter": "NVIDIA-0x00000000_0x000106ed",
+      "local": [
+        817520640,
+        1225
+      ],
+      "nonlocal": [
+        1078001664,
+        672
+      ],
+      "privateBytes": 10219655168
+    },
+    {
+      "ageMs": 1315560,
+      "adapter": "NVIDIA-0x00000000_0x000106ed",
+      "local": [
+        1085956096,
+        1233
+      ],
+      "nonlocal": [
+        1078001664,
+        672
+      ],
+      "privateBytes": 10489630720
+    },
+    {
+      "ageMs": 1444568,
+      "adapter": "NVIDIA-0x00000000_0x000106ed",
+      "local": [
+        1354395648,
+        1242
+      ],
+      "nonlocal": [
+        1078001664,
+        672
+      ],
+      "privateBytes": 10759643136
+    },
+    {
+      "ageMs": 1605059,
+      "adapter": "NVIDIA-0x00000000_0x000106ed",
+      "local": [
+        1622831104,
+        1250
+      ],
+      "nonlocal": [
+        1078001664,
+        672
+      ],
+      "privateBytes": 11029594112
+    },
+    {
+      "ageMs": 1681058,
+      "adapter": "NVIDIA-0x00000000_0x000106ed",
+      "local": [
+        836268032,
+        1195
+      ],
+      "nonlocal": [
+        1057402880,
+        601
+      ],
+      "privateBytes": 10493075456
+    },
+    {
+      "ageMs": 1681560,
+      "adapter": "NVIDIA-0x00000000_0x000106ed",
+      "local": [
+        267157504,
+        1016
+      ],
+      "nonlocal": [
+        867246080,
+        510
+      ],
+      "privateBytes": 9639137280
+    },
+    {
+      "ageMs": 1682062,
+      "adapter": "NVIDIA-0x00000000_0x000106ed",
+      "local": [
+        200175616,
+        831
+      ],
+      "nonlocal": [
+        781283328,
+        387
+      ],
+      "privateBytes": 9439686656
+    },
+    {
+      "ageMs": 1685565,
+      "adapter": "NVIDIA-0x00000000_0x000106ed",
+      "local": [
+        163160064,
+        530
+      ],
+      "nonlocal": [
+        401256448,
+        263
+      ],
+      "privateBytes": 9294327808
+    },
+    {
+      "ageMs": 1686070,
+      "adapter": "NVIDIA-0x00000000_0x000106ed",
+      "local": [
+        142938112,
+        405
+      ],
+      "nonlocal": [
+        189816832,
+        243
+      ],
+      "privateBytes": 9235410944
+    },
+    {
+      "ageMs": 1686569,
+      "adapter": "NVIDIA-0x00000000_0x000106ed",
+      "local": [
+        3862528,
+        25
+      ],
+      "nonlocal": [
+        8253440,
+        13
+      ],
+      "privateBytes": 8746643456
+    }
+  ],
+  "measurements": [
+    {
+      "elapsedMs": 4,
+      "pairs": {
+        "0000ff/00ff00": 6,
+        "ff0000/00ff00": 2,
+        "ff0000/ffff00": 5,
+        "0000ff/ffff00": 1
+      },
+      "frames": [
+        260,
+        258
+      ],
+      "gpuPid": 2900,
+      "engine3dPeakPercent": 27.135183013555686,
+      "host": {
+        "deltaMs": 120,
+        "handles": 2053,
+        "files": 162,
+        "committedBytes": {
+          "NVIDIA": [
+            267657216,
+            994013184
+          ],
+          "Intel": [
+            0,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "elapsedMs": 64292,
+      "pairs": {
+        "0000ff/00ff00": 4,
+        "ff0000/00ff00": 2,
+        "ff0000/ffff00": 6,
+        "0000ff/ffff00": 2
+      },
+      "frames": [
+        4106,
+        4103
+      ],
+      "gpuPid": 2900,
+      "engine3dPeakPercent": 27.993524704829937,
+      "host": {
+        "deltaMs": -170,
+        "handles": 2034,
+        "files": 169,
+        "committedBytes": {
+          "NVIDIA": [
+            267657216,
+            991834112
+          ],
+          "Intel": [
+            0,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "elapsedMs": 128355,
+      "pairs": {
+        "0000ff/ffff00": 2,
+        "0000ff/00ff00": 4,
+        "ff0000/00ff00": 2,
+        "ff0000/ffff00": 6
+      },
+      "frames": [
+        7854,
+        7850
+      ],
+      "gpuPid": 2900,
+      "engine3dPeakPercent": 30.751702863955465,
+      "host": {
+        "deltaMs": -232,
+        "handles": 2067,
+        "files": 177,
+        "committedBytes": {
+          "NVIDIA": [
+            287510528,
+            991834112
+          ],
+          "Intel": [
+            0,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "elapsedMs": 192409,
+      "pairs": {
+        "ff0000/ffff00": 5,
+        "0000ff/ffff00": 1,
+        "0000ff/00ff00": 5,
+        "ff0000/00ff00": 1,
+        "0f1d33/2b4ec9": 1,
+        "0b1323/1b348a": 1
+      },
+      "frames": [
+        11683,
+        11683
+      ],
+      "gpuPid": 2900,
+      "engine3dPeakPercent": 31.972736567801245,
+      "host": {
+        "deltaMs": 217,
+        "handles": 2222,
+        "files": 198,
+        "committedBytes": {
+          "NVIDIA": [
+            347754496,
+            1078001664
+          ],
+          "Intel": [
+            0,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "elapsedMs": 256445,
+      "pairs": {
+        "0000ff/00ff00": 5,
+        "ff0000/ffff00": 6,
+        "0000ff/ffff00": 2,
+        "ff0000/00ff00": 1
+      },
+      "frames": [
+        15526,
+        15525
+      ],
+      "gpuPid": 2900,
+      "engine3dPeakPercent": 35.49008849918599,
+      "host": {
+        "deltaMs": 183,
+        "handles": 2203,
+        "files": 196,
+        "committedBytes": {
+          "NVIDIA": [
+            347754496,
+            1078001664
+          ],
+          "Intel": [
+            0,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "elapsedMs": 320481,
+      "pairs": {
+        "0000ff/00ff00": 6,
+        "ff0000/00ff00": 2,
+        "ff0000/ffff00": 6
+      },
+      "frames": [
+        19368,
+        19368
+      ],
+      "gpuPid": 2900,
+      "engine3dPeakPercent": 34.261140195744524,
+      "host": {
+        "deltaMs": 138,
+        "handles": 2220,
+        "files": 215,
+        "committedBytes": {
+          "NVIDIA": [
+            414863360,
+            1078001664
+          ],
+          "Intel": [
+            0,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "elapsedMs": 384541,
+      "pairs": {
+        "ff0000/ffff00": 6,
+        "0000ff/ffff00": 2,
+        "0000ff/00ff00": 4,
+        "ff0000/00ff00": 2
+      },
+      "frames": [
+        23211,
+        23211
+      ],
+      "gpuPid": 2900,
+      "engine3dPeakPercent": 38.38292072915921,
+      "host": {
+        "deltaMs": 77,
+        "handles": 2198,
+        "files": 197,
+        "committedBytes": {
+          "NVIDIA": [
+            414863360,
+            1078001664
+          ],
+          "Intel": [
+            0,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "elapsedMs": 448577,
+      "pairs": {
+        "ff0000/ffff00": 6,
+        "0000ff/00ff00": 6,
+        "ff0000/00ff00": 2
+      },
+      "frames": [
+        27053,
+        27053
+      ],
+      "gpuPid": 2900,
+      "engine3dPeakPercent": 38.540329548944115,
+      "host": {
+        "deltaMs": 47,
+        "handles": 2192,
+        "files": 193,
+        "committedBytes": {
+          "NVIDIA": [
+            414863360,
+            1078001664
+          ],
+          "Intel": [
+            0,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "elapsedMs": 512614,
+      "pairs": {
+        "0000ff/00ff00": 6,
+        "ff0000/ffff00": 6,
+        "0000ff/ffff00": 2
+      },
+      "frames": [
+        30895,
+        30895
+      ],
+      "gpuPid": 2900,
+      "engine3dPeakPercent": 35.842418196800814,
+      "host": {
+        "deltaMs": 15,
+        "handles": 2185,
+        "files": 188,
+        "committedBytes": {
+          "NVIDIA": [
+            414863360,
+            1078001664
+          ],
+          "Intel": [
+            0,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "elapsedMs": 576650,
+      "pairs": {
+        "0000ff/ffff00": 2,
+        "0000ff/00ff00": 6,
+        "ff0000/ffff00": 6
+      },
+      "frames": [
+        34736,
+        34736
+      ],
+      "gpuPid": 2900,
+      "engine3dPeakPercent": 36.491499893507594,
+      "host": {
+        "deltaMs": -31,
+        "handles": 2155,
+        "files": 184,
+        "committedBytes": {
+          "NVIDIA": [
+            414863360,
+            1078001664
+          ],
+          "Intel": [
+            0,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "elapsedMs": 640685,
+      "pairs": {
+        "ff0000/ffff00": 6,
+        "0000ff/ffff00": 2,
+        "0000ff/00ff00": 6
+      },
+      "frames": [
+        38574,
+        38574
+      ],
+      "gpuPid": 2900,
+      "engine3dPeakPercent": 35.70114351615213,
+      "host": {
+        "deltaMs": -62,
+        "handles": 2150,
+        "files": 179,
+        "committedBytes": {
+          "NVIDIA": [
+            414863360,
+            1078001664
+          ],
+          "Intel": [
+            0,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "elapsedMs": 704717,
+      "pairs": {
+        "0000ff/00ff00": 6,
+        "ff0000/ffff00": 6,
+        "0000ff/ffff00": 2
+      },
+      "frames": [
+        42418,
+        42418
+      ],
+      "gpuPid": 2900,
+      "engine3dPeakPercent": 38.141704717697216,
+      "host": {
+        "deltaMs": -93,
+        "handles": 2144,
+        "files": 179,
+        "committedBytes": {
+          "NVIDIA": [
+            414863360,
+            1078001664
+          ],
+          "Intel": [
+            0,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "elapsedMs": 768780,
+      "pairs": {
+        "0000ff/00ff00": 6,
+        "ff0000/ffff00": 6,
+        "0000ff/ffff00": 2
+      },
+      "frames": [
+        46260,
+        46256
+      ],
+      "gpuPid": 2900,
+      "engine3dPeakPercent": 30.11344320008611,
+      "host": {
+        "deltaMs": -156,
+        "handles": 2141,
+        "files": 176,
+        "committedBytes": {
+          "NVIDIA": [
+            414863360,
+            1078001664
+          ],
+          "Intel": [
+            0,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "elapsedMs": 832835,
+      "pairs": {
+        "ff0000/ffff00": 6,
+        "0000ff/ffff00": 2,
+        "0000ff/00ff00": 6
+      },
+      "frames": [
+        50100,
+        50098
+      ],
+      "gpuPid": 2900,
+      "engine3dPeakPercent": 32.76374866148064,
+      "host": {
+        "deltaMs": -219,
+        "handles": 2145,
+        "files": 176,
+        "committedBytes": {
+          "NVIDIA": [
+            414863360,
+            1078001664
+          ],
+          "Intel": [
+            0,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "elapsedMs": 896877,
+      "pairs": {
+        "ff0000/ffff00": 6,
+        "0000ff/ffff00": 2,
+        "0000ff/00ff00": 5,
+        "ff0000/00ff00": 1
+      },
+      "frames": [
+        53944,
+        53941
+      ],
+      "gpuPid": 2900,
+      "engine3dPeakPercent": 30.294198072709378,
+      "host": {
+        "deltaMs": 246,
+        "handles": 2160,
+        "files": 180,
+        "committedBytes": {
+          "NVIDIA": [
+            414863360,
+            1078001664
+          ],
+          "Intel": [
+            0,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "elapsedMs": 960914,
+      "pairs": {
+        "0000ff/00ff00": 5,
+        "ff0000/ffff00": 6,
+        "0000ff/ffff00": 2,
+        "ff0000/00ff00": 1
+      },
+      "frames": [
+        57783,
+        57777
+      ],
+      "gpuPid": 2900,
+      "engine3dPeakPercent": 32.057884140746125,
+      "host": {
+        "deltaMs": 200,
+        "handles": 2151,
+        "files": 177,
+        "committedBytes": {
+          "NVIDIA": [
+            414863360,
+            1078001664
+          ],
+          "Intel": [
+            0,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "elapsedMs": 1024969,
+      "pairs": {
+        "0000ff/ffff00": 2,
+        "0000ff/00ff00": 5,
+        "ff0000/ffff00": 6,
+        "ff0000/00ff00": 1
+      },
+      "frames": [
+        61616,
+        61609
+      ],
+      "gpuPid": 2900,
+      "engine3dPeakPercent": 32.253906820613224,
+      "host": {
+        "deltaMs": 153,
+        "handles": 2148,
+        "files": 176,
+        "committedBytes": {
+          "NVIDIA": [
+            549081088,
+            1078001664
+          ],
+          "Intel": [
+            0,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "elapsedMs": 1089017,
+      "pairs": {
+        "ff0000/ffff00": 6,
+        "0000ff/ffff00": 2,
+        "0000ff/00ff00": 5,
+        "ff0000/00ff00": 1
+      },
+      "frames": [
+        65451,
+        65444
+      ],
+      "gpuPid": 2900,
+      "engine3dPeakPercent": 25.64848674216323,
+      "host": {
+        "deltaMs": 107,
+        "handles": 2144,
+        "files": 176,
+        "committedBytes": {
+          "NVIDIA": [
+            549081088,
+            1078001664
+          ],
+          "Intel": [
+            0,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "elapsedMs": 1153062,
+      "pairs": {
+        "ff0000/00ff00": 2,
+        "ff0000/ffff00": 6,
+        "0000ff/ffff00": 2,
+        "0000ff/00ff00": 4
+      },
+      "frames": [
+        69267,
+        69265
+      ],
+      "gpuPid": 2900,
+      "engine3dPeakPercent": 28.037559601981226,
+      "host": {
+        "deltaMs": 60,
+        "handles": 2147,
+        "files": 177,
+        "committedBytes": {
+          "NVIDIA": [
+            549081088,
+            1078001664
+          ],
+          "Intel": [
+            0,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "elapsedMs": 1217098,
+      "pairs": {
+        "0000ff/00ff00": 6,
+        "ff0000/ffff00": 6,
+        "0000ff/ffff00": 2
+      },
+      "frames": [
+        73031,
+        73013
+      ],
+      "gpuPid": 2900,
+      "engine3dPeakPercent": 24.09869298058796,
+      "host": {
+        "deltaMs": 30,
+        "handles": 2149,
+        "files": 177,
+        "committedBytes": {
+          "NVIDIA": [
+            817520640,
+            1078001664
+          ],
+          "Intel": [
+            0,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "elapsedMs": 1281134,
+      "pairs": {
+        "ff0000/ffff00": 5,
+        "0000ff/ffff00": 1,
+        "0000ff/00ff00": 6,
+        "ff0000/00ff00": 2
+      },
+      "frames": [
+        76807,
+        76772
+      ],
+      "gpuPid": 2900,
+      "engine3dPeakPercent": 24.2888433031512,
+      "host": {
+        "deltaMs": -16,
+        "handles": 2144,
+        "files": 176,
+        "committedBytes": {
+          "NVIDIA": [
+            817520640,
+            1078001664
+          ],
+          "Intel": [
+            0,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "elapsedMs": 1345211,
+      "pairs": {
+        "ff0000/ffff00": 6,
+        "0000ff/ffff00": 2,
+        "0000ff/00ff00": 5,
+        "ff0000/00ff00": 1
+      },
+      "frames": [
+        80559,
+        80525
+      ],
+      "gpuPid": 2900,
+      "engine3dPeakPercent": 26.214270355725567,
+      "host": {
+        "deltaMs": -92,
+        "handles": 2144,
+        "files": 176,
+        "committedBytes": {
+          "NVIDIA": [
+            1085956096,
+            1078001664
+          ],
+          "Intel": [
+            0,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "elapsedMs": 1409234,
+      "pairs": {
+        "0000ff/00ff00": 6,
+        "ff0000/ffff00": 6,
+        "0000ff/ffff00": 2
+      },
+      "frames": [
+        84254,
+        84208
+      ],
+      "gpuPid": 2900,
+      "engine3dPeakPercent": 21.214246318476516,
+      "host": {
+        "deltaMs": -109,
+        "handles": 2145,
+        "files": 177,
+        "committedBytes": {
+          "NVIDIA": [
+            1085956096,
+            1078001664
+          ],
+          "Intel": [
+            0,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "elapsedMs": 1473405,
+      "pairs": {
+        "0000ff/00ff00": 6,
+        "ff0000/ffff00": 6,
+        "0000ff/ffff00": 2
+      },
+      "frames": [
+        87977,
+        87901
+      ],
+      "gpuPid": 2900,
+      "engine3dPeakPercent": 20.355498196986222,
+      "host": {
+        "deltaMs": 215,
+        "handles": 2142,
+        "files": 176,
+        "committedBytes": {
+          "NVIDIA": [
+            1354395648,
+            1078001664
+          ],
+          "Intel": [
+            0,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "elapsedMs": 1537445,
+      "pairs": {
+        "ff0000/ffff00": 7,
+        "0000ff/00ff00": 6,
+        "0000ff/ffff00": 1
+      },
+      "frames": [
+        91753,
+        91653
+      ],
+      "gpuPid": 2900,
+      "engine3dPeakPercent": 29.11098131442304,
+      "host": {
+        "deltaMs": 167,
+        "handles": 2141,
+        "files": 176,
+        "committedBytes": {
+          "NVIDIA": [
+            1354395648,
+            1078001664
+          ],
+          "Intel": [
+            0,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "elapsedMs": 1601503,
+      "pairs": {
+        "ff0000/ffff00": 6,
+        "0000ff/ffff00": 2,
+        "0000ff/00ff00": 6
+      },
+      "frames": [
+        95537,
+        95414
+      ],
+      "gpuPid": 2900,
+      "engine3dPeakPercent": 22.00689868326683,
+      "host": {
+        "deltaMs": 123,
+        "handles": 2141,
+        "files": 176,
+        "committedBytes": {
+          "NVIDIA": [
+            1622831104,
+            1078001664
+          ],
+          "Intel": [
+            0,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "elapsedMs": 1665570,
+      "pairs": {
+        "0000ff/00ff00": 1
+      },
+      "frames": [],
+      "gpuPid": 2900,
+      "engine3dPeakPercent": null,
+      "host": {
+        "deltaMs": 61,
+        "handles": 2144,
+        "files": 177,
+        "committedBytes": {
+          "NVIDIA": [
+            1622831104,
+            1078001664
+          ],
+          "Intel": [
+            0,
+            0
+          ]
+        }
+      }
+    }
+  ],
+  "startupAndSlowCalls": [
+    {
+      "startup": true,
+      "method": "Browser.getVersion",
+      "ok": true,
+      "elapsedMs": 20
+    },
+    {
+      "startup": true,
+      "method": "SystemInfo.getInfo",
+      "ok": true,
+      "elapsedMs": 3
+    },
+    {
+      "startup": true,
+      "method": "SystemInfo.getProcessInfo",
+      "ok": true,
+      "elapsedMs": 18
+    },
+    {
+      "startup": true,
+      "method": "Target.createTarget",
+      "ok": true,
+      "elapsedMs": 51
+    },
+    {
+      "startup": true,
+      "method": "Target.attachToTarget",
+      "ok": true,
+      "elapsedMs": 40
+    },
+    {
+      "startup": true,
+      "method": "Browser.getWindowForTarget",
+      "ok": true,
+      "elapsedMs": 22
+    },
+    {
+      "startup": true,
+      "method": "Page.navigate",
+      "ok": true,
+      "elapsedMs": 41
+    },
+    {
+      "startup": true,
+      "method": "Page.getFrameTree",
+      "ok": true,
+      "elapsedMs": 34
+    },
+    {
+      "startup": true,
+      "method": "Runtime.evaluate",
+      "ok": true,
+      "elapsedMs": 5
+    },
+    {
+      "startup": true,
+      "method": "Runtime.evaluate",
+      "ok": true,
+      "elapsedMs": 6
+    },
+    {
+      "startup": true,
+      "method": "Browser.setWindowBounds",
+      "ok": true,
+      "elapsedMs": 29
+    },
+    {
+      "startup": true,
+      "method": "Runtime.evaluate",
+      "ok": true,
+      "elapsedMs": 306
+    },
+    {
+      "startup": true,
+      "method": "Target.createTarget",
+      "ok": true,
+      "elapsedMs": 59
+    },
+    {
+      "startup": true,
+      "method": "Target.attachToTarget",
+      "ok": true,
+      "elapsedMs": 30
+    },
+    {
+      "startup": true,
+      "method": "Browser.getWindowForTarget",
+      "ok": true,
+      "elapsedMs": 20
+    },
+    {
+      "startup": true,
+      "method": "Page.navigate",
+      "ok": true,
+      "elapsedMs": 33
+    },
+    {
+      "startup": true,
+      "method": "Page.getFrameTree",
+      "ok": true,
+      "elapsedMs": 25
+    },
+    {
+      "startup": true,
+      "method": "Runtime.evaluate",
+      "ok": true,
+      "elapsedMs": 1
+    },
+    {
+      "startup": true,
+      "method": "Runtime.evaluate",
+      "ok": true,
+      "elapsedMs": 4
+    },
+    {
+      "startup": true,
+      "method": "Browser.setWindowBounds",
+      "ok": true,
+      "elapsedMs": 34
+    },
+    {
+      "startup": true,
+      "method": "Runtime.evaluate",
+      "ok": true,
+      "elapsedMs": 34
+    },
+    {
+      "startup": true,
+      "method": "Runtime.evaluate",
+      "ok": true,
+      "elapsedMs": 171
+    }
+  ],
+  "trace": {
+    "successBySource": {
+      "surface": {
+        "status": {
+          "0": 75
+        },
+        "count": 75,
+        "intervalUs": {
+          "median": 31217.5,
+          "p95": 36187
+        },
+        "rateHz": 0.044,
+        "prepareUs": {
+          "median": 55,
+          "p95": 67
+        },
+        "submitUs": {
+          "median": 41,
+          "p95": 58
+        },
+        "presentUs": {
+          "median": 34,
+          "p95": 48
+        },
+        "waitUs": {
+          "median": 534,
+          "p95": 903
+        }
+      },
+      "gl": {
+        "status": {
+          "0": 5
+        },
+        "count": 5,
+        "intervalUs": {
+          "median": 44674.0,
+          "p95": 1689796
+        },
+        "rateHz": 2.231,
+        "prepareUs": {
+          "median": 1261,
+          "p95": 32073
+        },
+        "submitUs": {
+          "median": 29,
+          "p95": 46
+        },
+        "presentUs": {
+          "median": 26,
+          "p95": 62
+        },
+        "waitUs": {
+          "median": 289,
+          "p95": 454
+        }
+      },
+      "blob": {
+        "status": {
+          "0": 92365
+        },
+        "count": 92365,
+        "intervalUs": {
+          "median": 16800.0,
+          "p95": 31089
+        },
+        "rateHz": 54.974,
+        "prepareUs": {
+          "median": 44,
+          "p95": 69
+        },
+        "submitUs": {
+          "median": 23,
+          "p95": 37
+        },
+        "presentUs": {
+          "median": 120,
+          "p95": 200
+        },
+        "waitUs": {
+          "median": 159,
+          "p95": 266
+        }
+      }
+    },
+    "fences": {
+      "requests": 750749,
+      "responses": 750749,
+      "pending": 0,
+      "unmatchedResponses": 0
+    },
+    "bufferEvents": {
+      "retain": 3,
+      "release": 3,
+      "unmatchedStarts": 0,
+      "unmatchedEnds": 0
+    },
+    "wglEvents": {
+      "create": 3,
+      "delete": 3,
+      "unmatchedStarts": 0,
+      "unmatchedEnds": 0
+    },
+    "guestContextCommands": {
+      "create": 9,
+      "destroy": 7,
+      "unmatchedStarts": 2,
+      "unmatchedEnds": 0
+    },
+    "setScanoutBlobCommands": null,
+    "flushCommands": null,
+    "guestBlobCommands": null
+  }
+}
