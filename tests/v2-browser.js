@@ -2,9 +2,9 @@
 import {join} from "node:path";
 import {strict as assert} from "node:assert";
 
-const [, , pid, dir, port, knownHosts] = Bun.argv;
+const [, , pid, dir, port, knownHosts, suite = "full"] = Bun.argv;
 assert(dir && /^[1-9][0-9]*$/.test(pid), "Expected QEMU PID and run directory");
-const report = {passed: false, failures: []};
+const report = {suite, passed: false, failures: []};
 const save = () => Bun.write(join(dir, "browser.json"), JSON.stringify(report, null, 2));
 const origin = "http://127.0.0.1:9223";
 const app = "file:///C:/Core/apps/browser-test.html";
@@ -42,7 +42,7 @@ async function connect() {
             }
         }
         else if (["Network.responseReceived", "Page.loadEventFired", "Browser.downloadProgress",
-            "Browser.downloadWillBegin"].includes(msg.method)) events.push(msg);
+            "Browser.downloadWillBegin", "Network.webSocketFrameReceived", "Network.loadingFailed"].includes(msg.method)) events.push(msg);
     };
     ws.onclose = () => {
         for (const reject of pending.values()) reject({error: {message: "Connection closed"}});
@@ -177,6 +177,18 @@ async function triangle(api) {
     return proof;
 }
 
+function guestModules() {
+    const scan = Bun.spawnSync(["uv", "run", "--no-project", "tests/v2-dev.py",
+        "-Port", port, "-KnownHosts", knownHosts, "-Only", "modules"]);
+    assert.equal(scan.exitCode, 0, "Guest module inventory failed");
+    return JSON.parse(scan.stdout.toString()).modules;
+}
+
+async function closeBrowser() {
+    await call("Browser.close");
+    await poll(() => version().then(() => false, () => true));
+}
+
 async function run() {
     await connect();
     report.version = await call("Browser.getVersion");
@@ -187,6 +199,17 @@ async function run() {
     assert(profile.test(info.commandLine), "Unexpected Chromium profile");
     assert(!/--(?:no-sandbox|disable-\S*sandbox|ignore-certificate-errors|enable-unsafe-webgpu|allow-third-party-modules|disable-dawn-features=\S*adapter_blocklist)/i.test(info.commandLine));
     report.closedTabs = [];
+    if (suite !== "full") {
+        assert.equal(port, "2213");
+        try {
+            const {runChecks} = await import("./v26-network.js");
+            await runChecks({suite, check, tab, evaluate, navigate, call, poll, events, guestModules,
+                port, knownHosts, page: (...args) => page(...args)});
+        } finally {
+            await check("browserClose", closeBrowser);
+        }
+        return;
+    }
     await check("gpu", async () => {
         const {devices, auxAttributes, featureStatus} = info.gpu;
         const {glRenderer, sandboxed} = auxAttributes;
@@ -277,13 +300,7 @@ async function run() {
     });
     await tab("https", async () => {
         const site = "https://example.com/";
-        try {
-            await navigate(site);
-        } catch (error) {
-            if (error.message !== "net::ERR_QUIC_PROTOCOL_ERROR") throw error;
-            report.httpsFirstError = error.message;
-            await navigate(site);
-        }
+        await navigate(site);
         const response = events.find(e => e.method === "Network.responseReceived" && e.params.response.url === site)?.params.response;
         assert(response && response.status === 200 && response.securityState === "secure");
         return {status: response.status, protocol: response.securityDetails.protocol};
@@ -296,20 +313,14 @@ async function run() {
     if (port && knownHosts) await check("gpuPolicy", async () => {
         const gpu = (await call("SystemInfo.getProcessInfo")).processInfo.find(p => /^gpu$/i.test(p.type));
         assert(gpu, "No current GPU process");
-        const scan = Bun.spawnSync(["uv", "run", "--no-project", "tests/v2-dev.py",
-            "-Port", port, "-KnownHosts", knownHosts, "-Only", "modules"]);
-        assert.equal(scan.exitCode, 0, "Guest module inventory failed");
-        const {modules} = JSON.parse(scan.stdout.toString());
+        const modules = guestModules();
         report.networkCapabilities = modules.filter(p => p.networkCaps).map(({pid, networkCaps}) => ({pid, ...networkCaps}));
         const item = modules.find(p => p.pid === gpu.id);
         assert(item && item.name.toLowerCase() === "chrome.exe", "GPU PID changed during module inventory");
         item.modules = item.modules.filter(name => /^(?:venera_|d3d|dxgi|vulkan|libEGL|libGLES)/i.test(name));
         return item;
     });
-    await check("browserClose", async () => {
-        await call("Browser.close");
-        await poll(() => version().then(() => false, () => true));
-    });
+    await check("browserClose", closeBrowser);
 }
 
 try {

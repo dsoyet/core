@@ -1,5 +1,6 @@
-param([Parameter(Mandatory)][string]$Action, [switch]$Winq, [switch]$Native, [switch]$Gui, [ValidateSet('base','winq','display')][string]$Backend,[switch]$V0,[switch]$V1,[switch]$V2,[switch]$Lab,[ValidatePattern("^[a-f0-9]{32}$")][string]$BuildId,[ValidateSet("M0","M1")][string]$Control)
+param([Parameter(Mandatory)][string]$Action, [switch]$Winq, [switch]$Native, [switch]$Gui, [ValidateSet('base','winq','display')][string]$Backend,[switch]$V0,[switch]$V1,[switch]$V2,[switch]$BrowserNetwork,[switch]$Lab,[ValidatePattern("^[a-f0-9]{32}$")][string]$BuildId,[ValidateSet("M0","M1")][string]$Control)
 . "$PSScriptRoot/common.ps1"
+if ($BrowserNetwork -and (!$V2 -or $Action -ne 'provision')) { throw 'BrowserNetwork requires V2 provisioning' }
 if ($Lab -and (!$V2 -or $Action -notin 'ssh','stop','audit')) { throw 'Invalid lab action' }
 if ($V2) {
     $V1 = $Native = $true
