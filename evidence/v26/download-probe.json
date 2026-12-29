@@ -1,0 +1,71 @@
+{
+  "passed": true,
+  "guest": 17372,
+  "chromiumIntegrated": false,
+  "tests": [
+    {
+      "to": "U:\\download-b2af269f3da041d986b92aa9ce37bee0\\中文-13.txt.crdownload",
+      "code": "0x00000000",
+      "exit": 0,
+      "from": "C:\\Core\\download-b2af269f3da041d986b92aa9ce37bee0\\file-13.txt"
+    },
+    {
+      "to": "U:\\download-b2af269f3da041d986b92aa9ce37bee0\\中文-13.txt",
+      "code": "0x00000000",
+      "exit": 0,
+      "from": "U:\\download-b2af269f3da041d986b92aa9ce37bee0\\中文-13.txt.crdownload"
+    },
+    {
+      "to": "U:\\download-b2af269f3da041d986b92aa9ce37bee0\\中文-1048583.txt.crdownload",
+      "code": "0x00000000",
+      "exit": 0,
+      "from": "C:\\Core\\download-b2af269f3da041d986b92aa9ce37bee0\\file-1048583.txt"
+    },
+    {
+      "to": "U:\\download-b2af269f3da041d986b92aa9ce37bee0\\中文-1048583.txt",
+      "code": "0x00000000",
+      "exit": 0,
+      "from": "U:\\download-b2af269f3da041d986b92aa9ce37bee0\\中文-1048583.txt.crdownload"
+    },
+    {
+      "to": "U:\\download-b2af269f3da041d986b92aa9ce37bee0\\中文-1048583.txt",
+      "code": "0x80070050",
+      "exit": 1,
+      "from": "U:\\download-b2af269f3da041d986b92aa9ce37bee0\\conflict.txt"
+    },
+    {
+      "to": "U:\\download-b2af269f3da041d986b92aa9ce37bee0\\denied\\test.txt",
+      "code": "0x80070005",
+      "exit": 1,
+      "from": "U:\\download-b2af269f3da041d986b92aa9ce37bee0\\conflict.txt"
+    },
+    {
+      "to": "U:\\download-b2af269f3da041d986b92aa9ce37bee0\\marked.txt",
+      "code": "0x80070032",
+      "exit": 1,
+      "from": "U:\\download-b2af269f3da041d986b92aa9ce37bee0\\conflict.txt"
+    }
+  ],
+  "file13": {
+    "sha256": "EA156A2C16EB8F24FE98EC6A36B3CB23229DFDB192C100F49828704FED25E43E",
+    "acl": [
+      "U:\\download-b2af269f3da041d986b92aa9ce37bee0\\中文-13.txt BUILTIN\\Users:(I)(RX)",
+      "                                                       BUILTIN\\Administrators:(I)(F)",
+      "                                                       NT AUTHORITY\\SYSTEM:(I)(F)",
+      "                                                       NT AUTHORITY\\Authenticated Users:(I)(M)",
+      "",
+      "Successfully processed 1 files; Failed processing 0 files"
+    ]
+  },
+  "file1048583": {
+    "sha256": "168ED845D93EF3AE56E43467533F949BA8CF344BEDE498A2E2E98C4258586BD7",
+    "acl": [
+      "U:\\download-b2af269f3da041d986b92aa9ce37bee0\\中文-1048583.txt BUILTIN\\Users:(I)(RX)",
+      "                                                            BUILTIN\\Administrators:(I)(F)",
+      "                                                            NT AUTHORITY\\SYSTEM:(I)(F)",
+      "                                                            NT AUTHORITY\\Authenticated Users:(I)(M)",
+      "",
+      "Successfully processed 1 files; Failed processing 0 files"
+    ]
+  }
+}

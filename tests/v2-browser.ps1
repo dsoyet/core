@@ -1,4 +1,4 @@
-param([switch]$Test, [ValidateSet('full','network')][string]$Suite = 'full', [switch]$Repeat)
+param([switch]$Test, [ValidateSet('full','network','downloads')][string]$Suite = 'full', [switch]$Repeat)
 # Launch via the local shell, audit the guest listener, then forward CDP only for this test.
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot

@@ -1,0 +1,46 @@
+--- a/components/download/internal/common/base_file_win.cc
++++ b/components/download/internal/common/base_file_win.cc
+@@ -13,6 +13,7 @@
+ #include <wrl/client.h>
+ #include <wrl/implements.h>
+
++#include <string>
+ #include <utility>
+
+ #include "base/location.h"
+@@ -24,6 +25,8 @@
+
+ namespace download {
+ namespace {
++
++#include "components/download/internal/common/winvos_download.inc"
+
+ // By and large the errors seen here are listed in sherrors.h, included from
+ // shobjidl.h.
+@@ -286,11 +289,25 @@
+                                   sink.Get());
+   }
+
+-  if (SUCCEEDED(hr))
++  const bool performed = SUCCEEDED(hr);
++  if (performed)
+     hr = file_operation->PerformOperations();
+
+   if (SUCCEEDED(hr))
+     hr = sink->GetOperationResult();
++
++  // The WinVOS Shell has no sync root provider. Only recover from its
++  // missing entry point after the copy engine attempted the operation.
++  if (performed && hr == HRESULT_FROM_WIN32(ERROR_PROC_NOT_FOUND) &&
++      IsValidationOS()) {
++    const HRESULT moved =
++        MoveWinVosDownload(full_path_.value(), new_path.value());
++    if (FAILED(moved)) {
++      return LogInterruptReason("MoveWinVosDownload", moved,
++                                HRESULTToDownloadInterruptReason(moved));
++    }
++    return DOWNLOAD_INTERRUPT_REASON_NONE;
++  }
+
+   // Convert HRESULT to DownloadInterruptReason.
+   DownloadInterruptReason interrupt_reason =

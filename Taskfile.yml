@@ -87,6 +87,8 @@ tasks:
     interactive: true
     cmds:
       - pwsh -NoProfile -File scripts/vm.ps1 ssh -V2 -Lab
+  v26:download-probe: pwsh -NoProfile -File scripts/v26-download.ps1 -Test
+  v26:test-downloads: pwsh -NoProfile -File tests/v2-browser.ps1 -Test -Suite downloads -Repeat
   v26:test-network: pwsh -NoProfile -File tests/v2-browser.ps1 -Test -Suite network -Repeat
   v2:test-browser: pwsh -NoProfile -File tests/v2-browser.ps1 -Test
   v2:test-zed: pwsh -NoProfile -File tests/v2-zed.ps1 -Test
