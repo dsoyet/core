@@ -1,5 +1,45 @@
 # core
 
+## V2.12 · 原生 Vulkan 动态分辨率
+
+[QEMU 11.2.0.6 运行包、校验值和源码](https://github.com/dsoyet/winq-emu-qemu/releases/tag/v11.2.0-win32-vulkan.6) 默认按客体分辨率调整窗口。已安装 `dev/qemu` 时，先关闭虚拟机，升级后在系统盘目录沿用原命令。
+
+```powershell
+scoop update
+scoop update qemu -g
+qemu-system-x86_64.exe -readconfig 2025-clipboard.cfg -nodefaults -cpu host
+```
+
+要切换模式，可在启动命令末尾加一项。已有 `-display` 时，将 `resize` 和 `seamless`、`auto-recapture` 等选项写在同一项内。运行 `qemu-system-x86_64.exe -help` 可查看参数。
+
+| 显示参数 | 客体改变分辨率时 | 用户调整窗口时 |
+| --- | --- | --- |
+| `-display win32-vulkan,resize=guest`（默认） | 普通窗口客户区匹配可见像素，超出工作区时等比缩小 | 保留手动大小，直到客体分辨率再次变化 |
+| `-display win32-vulkan,resize=host` | 保留窗口大小 | 通过 QemuUIInfo 提交客户区物理宽高，由客体驱动决定是否切换 |
+| `-display win32-vulkan,resize=fixed` | 保留窗口大小 | 只缩放图像，不发送尺寸请求 |
+
+Guest 模式在帧成功呈现后比较可见宽高，忽略占位图、纹理容量和重复尺寸，用 100 毫秒合并短暂变化。最大化、最小化或全屏期间不改变窗口状态，返回普通窗口后再适配。窗口尽量保留位置，按当前 DPI 实测标题栏和边框，客户区直接使用物理像素。三种模式均保持画面宽高比，沿用黑边、光标热点和鼠标映射。Host 模式下驱动未接受尺寸时仍可正常缩放，无需安装分辨率代理。
+
+### CS64 验收
+
+Windows Server 2025 原盘单次启动，Venera 0.2.5.193、WHPX 和 CPU host。通过交互桌面的 EnumDisplaySettings 和 ChangeDisplaySettings 临时切换并回读模式。用宿主 GetClientRect 测量，普通窗口客户区左上角始终为 (276,316)。全程使用同一 HWND。
+
+| 客体实际分辨率 | 宿主客户区（物理像素） | 窗口状态 |
+| --- | --- | --- |
+| 800×600 | 800×600 | 普通 |
+| 1280×720 | 1280×720 | 普通 |
+| 1920×1080 | 1920×1080 | 普通 |
+| 1024×768 | 2560×1476 → 1024×768 | 最大化时切换，再恢复 |
+| 1280×800 | 2560×1600 → 1280×800 | 全屏时切换，再退出全屏，最小化恢复后尺寸不变 |
+
+1920×1080 时，宿主热点 (1237,857) 对应客体点击与系统光标 (961,541)，命中中心目标。客体到达 (1919,707) 后继续右移解除捕获，移回图像恢复捕获，Ctrl+Alt 可手动释放。复用 Clip-Win 和原生 EDIT，宿主复制合成文本，客体粘贴、校验并插入标记再复制，宿主粘贴逐字比对通过。恢复启动时的 1280×800，清理临时程序与任务后正常关机。启动时仍有已知中断向量 0 警告。
+
+在 2560×1600、175%（168 DPI）的交互桌面上，运行 `task v212:resize -- <qemu-system-x86_64.exe 路径>` 可复测三种模式。测试用 QMP / HMP 控制暂停的无盘 VirtIO VGA，独立读取 Win32 客户区并检查通知记录。Guest 下 800×600 匹配，手动改为 960×700 后重复同一分辨率仍保持，切至 2560×1600 后缩为 2323×1452。Host 仅提交 936×576 和 960×700，Fixed 无通知，两者均未因 VGA 模式变化调整窗口。未在运行中的 Venera 或 Niri 上验证 Host 请求能否被接受。
+
+Buildroot M8 单次启动，Niri 的 Virtual-1 从 1280×800 切至 1024×768，客户区同步从 1280×800 变为 1024×768，左上角保持 (24,70)。复用 V2.10 修正的 Vulkan 探针，Venus 在 RTX 4080 Laptop 上完成读回，应用交换链从 767×768 重建为 608×736。切换前后宿主实屏均记录到上下半区颜色交替。Wayland 客户端收到了 A 键和鼠标移动，未记录额外测试的按钮按下事件。系统正常关机，QEMU 退出码 0。仍有已知 WHPX 00002095 警告。
+
+发行包基于 [QEMU 09bd07bb3](https://github.com/dsoyet/winq-emu-qemu/commit/09bd07bb38a78aad33761f431d5bd0365a9ab63b)，沿用 [virglrenderer 9a317a2](https://github.com/dsoyet/winq-emu-virglrenderer/commit/9a317a2718181d46a54cbb5544f87d5b1a2ec184)。ZIP 的 SHA-256 为 `2f68935b868d8f1094224fdeb725994aec57c3d652822addf3cfa0ee9137570c`。Scoop 隔离安装验证了三个可执行文件、usb-host 和 89 项包内容，19 个 DLL 与 .5 一致，无 SDL、GTK 或 SPICE Server 依赖。
+
 ## V2.11 · 可选纯文本共享和无缝鼠标
 
 [QEMU 11.2.0.5 运行包、校验值及源码](https://github.com/dsoyet/winq-emu-qemu/releases/tag/v11.2.0-win32-vulkan.5) 使用 [QEMU 54641134f](https://github.com/dsoyet/winq-emu-qemu/commit/54641134f61f5869b6b7116bc60b0cdd4c3174a8)、virglrenderer 9a317a2 和可选的 [M8 客户端](https://github.com/dsoyet/buildroot/commit/6b1fd3436e39ad6a834e3ed462c552a716538729)。运行包 SHA-256 为 `0f97f8c9e23b08f28d88d4365b0b45cd64ea44946a58a35a10a296f1fa1c3606`。客体客户端独立构建。已安装 dev/qemu 时，关闭虚拟机后执行以下命令。

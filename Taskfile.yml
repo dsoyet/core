@@ -1,6 +1,9 @@
 version: '3'
 
 tasks:
+  v212:resize:
+    cmds:
+      - uv run --no-project python tests/v212-resize.py {{.CLI_ARGS}}
   v211:clip-win:
     env:
       CARGO_TARGET_DIR: dist/clip-win
