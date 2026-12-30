@@ -803,3 +803,11 @@ QEMU 11.2 WHPX 通过正式显示选项选择 ui 后端。单一 HWND 跨 UEFI�
 独立 LTSC Profile，保留 M1、Validation OS、Buildroot 及默认配置与磁盘。L0 扫描本地 ISO，用 DISM 元数据选择最新 en-US AMD64 Enterprise LTSC，区分 IoT 和普通版本，固定索引、版本、语言及 SHA-256。复用离线 GPT/UEFI 部署、VirtIO、密钥 SSH、首次启动、只读 QCOW2 基盘、独立写层和持久数据盘。不处理激活，不修改宿主安全策略。保留正常 Windows API、Winlogon、DWM、WDDM、AppContainer、WFP、用户权限和组件维护。仅实验客体允许测试签名。使用第 21 节固定无 SDL QEMU 11.2 WHPX host 和 renderer，验收 Venera/Venus 三 API 硬件绘制、读回、宿主动态呈现、键鼠与正常关机。
 
 L1 以独立普通用户本地图形登录，优先 Shell Launcher 运行 V2 Rust Shell，保留启动器、热键、切换、关机重启及独立管理通道。沿用 V2 软件版本，优先未修改发行版。验证中等完整性、Zed GPU 项目编辑保存、中文、剪贴板、Nu 终端、Git、真实 ACP 初始化和认证界面，不登录。核验 Chromium 沙箱、HTTPS、Windows.Storage 下载、网络隔离、WebGL2、Dawn/WebGPU 绘制计算及动态 Canvas、CDP。记录阻塞复现、实测边界及与 V2.6、M1 的单次资源对照。深度裁剪、性能优化和长测另行处理。
+
+## 24. V2.9 — Server 2025 Venera 兼容与 QEMU 发布
+
+CS64 使用用户已备份的原始 2025.cfg 与 system.qcow2，授权直接读写、修正配置、客体驱动和必要系统设置。无需差分盘、快照、额外备份、重装或制镜。单实例独占磁盘，切换版本或改磁盘配置前正常关机。仅回环转发 SSH 和 RDP。保留登录认证和安全机制，不接触密码，必要时由用户手动登录一次。不得改宿主 USB 驱动、安全或虚拟化设置。
+
+复用 V1、V2.7 和发布缓存，从 11.2.0.2 最小对照定位 Blob 创建、共享映射、renderer、Vulkan 外部内存及协议问题。区分登录冻结、旧帧、Win32 焦点和键鼠、Input Core、PS/2 和安全桌面路径。保留原命令、WHPX host、单窗 win32-vulkan、VirGL、Venus、Venera、libusb、VirtIO、UEFI、DirectSound、监控和现有工具、图标与包结构，不恢复已裁剪后端。
+
+限时一次 Windows 验收，核对 Venera 加载、无重复 0x10c/0x1200、原生窗口实际键鼠、登录桌面刷新、D3D11/12 和 Vulkan 硬件绘制读回与正常关机。复用 M8 或更新镜像一次启动，核对 WHPX、Niri、VirGL、Venus、动态实屏与关机。若宿主截图失败，补充授权仅再启动一次 M8 补测动态实屏。检查 usb-host、无 SDL、变更 DLL 及 Scoop 隔离安装启动。验收预算约 15 分钟，编译、下载和必要定位另计，长测和优化延后。通过后提交推送、核对远端、发布 11.2.0.3 或下一空闲版本 Windows x86_64 包及 SHA-256，更新 dev/qemu，保留历史及全局安装。核心故障未修复不发布。

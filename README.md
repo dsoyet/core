@@ -1,5 +1,25 @@
 # core
 
+## V2.9 · Windows Server 2025 与 QEMU 11.2.0.3
+
+[Windows x86_64 发布包及源码](https://github.com/dsoyet/winq-emu-qemu/releases/tag/v11.2.0-win32-vulkan.3) 使用 [QEMU 806560635](https://github.com/dsoyet/winq-emu-qemu/commit/806560635022f7fb46952065d3649151079dccad) 和 [virglrenderer 9a317a2](https://github.com/dsoyet/winq-emu-virglrenderer/commit/9a317a2718181d46a54cbb5544f87d5b1a2ec184)。ZIP SHA-256 为 `dd0ee0dfd8ed6c7b145ce0d6b547a334ab7f74856d7212bcaca2597c00f1b2b9`。已装 dev/qemu 的主机在客体正常关机后执行以下命令，最后一行在虚拟机目录执行。
+
+```powershell
+scoop update
+scoop update qemu -g
+qemu-system-x86_64.exe -readconfig 2025.cfg -nodefaults -cpu host
+```
+
+升级前检查 `[netdev]` 下的所有 `hostfwd`。旧版字典只保留最后一条，新版按命令行的多值语义处理。CS64 的原配置不变，SSH 2200 和 RDP 13389 均只监听 127.0.0.1。
+
+**根因与边界**　CS64 的 RTX 4080 Laptop 上，普通缓冲区的类型掩码为 `0x1f`，OPAQUE_WIN32 为 `0x0f`。V1 已修正外部缓冲区和线性扫描输出查询，其他分配仍可选中 CPU 可见的本地显存类型 4。旧版强制为可映射分配请求 NT 导出。在 11.2.0.2 的 WindowsTerminal 上捕获到 ctx 105、4096 字节、type 4、export 0x2、vkAllocateMemory 返回 -2。资源 508 的 Blob 77 找不到内存，随后释放触发 Venus 解码错误，资源 509 再次失败。失败发生在导出句柄和扫描输出之前。相同大小的独立分配也曾成功，故障间歇出现。
+
+故障时的客体事件显示 LogonUI 在 `venera_vulkan_virtio.dll` 中反复以 `0x40000015` 退出。旧版复现时设置和终端出现同模块异常。登录进程当时没有逐条分配日志。原生窗口空格按下和释放通过 Input Core 和 PS/2 到达客体，登录策略未要求 Ctrl+Alt+Delete。未改键盘、认证、窗口后端或驱动。修复针对有一致性系统内存可选的 NVIDIA 独显，保留内存索引和本地显存用途，在普通和带扩展链的内存属性查询中统一去掉该 BAR 类型的 CPU 可见性。诊断用 `-d guest_errors` 和进程环境 `VIRGL_LOG_LEVEL=info`，不要在输入凭据时跟踪按键。
+
+**2026-12-30 验收**　按 [SPEC 第 24 节](SPEC.md) 直接使用已备份的原盘和原配置，单实例正常关机切换。Server 2025 26100.34034，Venera 0.2.5.193 已启动。候选版从引导到正常关机共 203 次 Blob 创建，无 `0x10c / 0x1200`。用户在原生窗口完成登录，Win32 点击后客体报告 (620, 360)，宿主实屏由 RGB (72, 61, 139) 变为 (0, 128, 128)，Esc 关闭窗口。D3D11、D3D12 均为 Venera 1af4:1050，Vulkan 为 Venus NVIDIA，三项退出码 0，中心 ff0000ff、背景 ffff0000。SSH、RDP 协商和 TCP QMP 正常。
+
+M8 经 WHPX 启动，Niri 列出 EGL 和 Vulkan 窗口，VirGL 和 Venus 均使用 NVIDIA，Vulkan 读回通过。首次宿主定位窗口失败，经补充授权单独补测动态实屏。红色像素上下半屏计数由 47124 / 141990 变为 141375 / 47124，两次均正常关机。隔离 Scoop 全局目录安装、WHPX 启动、usb-host 帮助和 PE 导入检查通过，无 SDL，唯一变更 DLL 为 libvirglrenderer-1.dll，SHA-256 为 `b6d22f1c2d466570dafccd3f1b45b1675192f94c69d4a2939d3c73e26f533fa6`。未更新 CS64 全局安装。
+
 ## Windows 11 Enterprise LTSC 2024
 
 L0 和 L1 共用一次离线构建，在 `dist/ltsc` 中运行独立实验客体。见 [配置](config/ltsc.json) 和 [资源与兼容性报告](LTSC.md)。无需在 VM 中运行 Windows 安装程序。原 M1、V0 至 V2.7 入口和磁盘保持独立。
