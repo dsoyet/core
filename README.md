@@ -1,5 +1,55 @@
 # core
 
+## V2.10 · 原生 Win32 Vulkan 桌面
+
+[QEMU 11.2.0.4 运行包、校验值与源码](https://github.com/dsoyet/winq-emu-qemu/releases/tag/v11.2.0-win32-vulkan.4) 使用 [QEMU 1df015abf](https://github.com/dsoyet/winq-emu-qemu/commit/1df015abf4f15e481995e35b88cd748298f8b8cc) 和原版次的 virglrenderer 9a317a2。ZIP SHA-256 为 `c300dbbed21f99106c3cb7fa655b91e0720d2e49613a1d3b306d73633ef427d0`。已全局安装 dev/qemu 时，在客体正常关机后升级。原配置和启动命令不变。
+
+```powershell
+scoop update
+scoop update qemu -g
+qemu-system-x86_64.exe -readconfig 2025.cfg -nodefaults -cpu host
+```
+
+默认 PS/2 鼠标在图像内第一次左击时捕获，这一击不传给客体。单独按下并松开 **Ctrl+Alt** 释放。失焦、最小化或暂停后需重新点击捕获。**Ctrl+Alt+End** 向客体发送 Ctrl+Alt+Delete，**Alt+Enter** 切换全屏，Alt+Tab 切换宿主应用。窗口关闭按钮请求客体电源关机，客体电源策略可以忽略请求。此时请在客体内正常关机。
+
+### SDL 与原生后端对照
+
+基线为 [QEMU 806560635 的 UI 源码](https://github.com/dsoyet/winq-emu-qemu/tree/806560635022f7fb46952065d3649151079dccad/ui) 中的 sdl2、sdl2-input、sdl2-gl、input、console、win32-vulkan 及 [UI 接口](https://github.com/dsoyet/winq-emu-qemu/tree/806560635022f7fb46952065d3649151079dccad/include/ui)，并对照 [SDL 2.32.10 Windows 实现](https://github.com/libsdl-org/SDL/tree/release-2.32.10/src/video/windows) 中的 mouse、keyboard、events、window 和 video。
+
+| 功能 | SDL 参考与 .3 差异 | V2.10 处理 |
+| --- | --- | --- |
+| 相对指针 | SDL 首击捕获，.3 窗口前台即转发 Raw Input | 已补齐。仅捕获时注册，释放时注销。保留原始绝对数据包差分和注册失败时的回中路径 |
+| 绝对指针与热切换 | SDL 监听设备，.3 每次查询并使用整个客户区 | 已补齐。模式通知唤醒主循环，按图像闭区间换算，黑边不触发新点击 |
+| 客体光标 | SDL 两个 DCL 光标回调在 .3 缺失 | 已补齐。复制形状，缩放热点，按客体反馈定位相对模式光标，客体软件绘制时隐藏宿主指针 |
+| 按钮、拖动与滚轮 | .3 三键，已有双轴滚轮余量累计 | 增加侧键、独立捕获状态和拖出边缘释放，沿用滚轮处理 |
+| 键盘 | SDL 用 USB 扫描码及 QKbdState，.3 用 Win32 扫描码，只有少量特键例外 | 保留 QKbdState。补齐左右与扩展键、AltGr、PrintScreen、Pause、NumLock、高编号功能键、重复及上述快捷键 |
+| 生命周期 | SDL 处理焦点、曝光、缩放与关闭，.3 已有全屏还原和基本焦点清理 | 增加跨屏全屏对齐、最小化降频、恢复重绘和关机请求。暂停恢复及队列溢出清理两端状态 |
+| DPI、显示与输入 | .3 已在窗口和呈现线程请求 PMv2，图像拉伸且无尺寸通知 | 统一使用物理像素和等比图像矩形，按需清黑边，处理交换链失效，通过 QemuUIInfo 合并通知。是否切换分辨率由客体决定 |
+| 线程边界 | SDL 在主线程处理事件，.3 已有独立 HWND、FIFO 和 EventNotifier | 保留单生产者队列。窗口线程负责 Win32，主循环负责设备输入，尺寸单独传递，光标快照异步合并 |
+| 其他功能 | SDL 可切换控制台、调整缩放、管理多个窗口，部分平台支持 DMA-BUF | 本轮不实现控制台切换、多虚拟显示器、菜单、手动缩放快捷键、剪贴板和拖放。Linux 宿主 DMA-BUF 接口不适用于 Win32 |
+
+在 Core 构建目录执行 `task v210:probe`，将 `dist/v210/pointer.exe` 放入客体可写目录并从交互桌面运行。三个方块中心位于屏幕两轴的 1/4、1/2、3/4 处，命中变绿。工作目录下的 `pointer.txt` 记录屏幕、移动、点击消息、系统光标和目标编号。A 测试 Ctrl 和 Shift，Esc 退出，三分钟自动关闭。相对模式按移动与客体命中验收，宿主光标可固定在捕获点。绝对模式按宿主图像内位置与客体命中验收。
+
+### CS64 验收 · 2026-12-30
+
+原始 2025.cfg，WHPX host，Windows Server 2025 26100，Venera 0.2.5.193 正常。宿主 2560×1600、168 DPI，客体 936×576、96 DPI。下表是相对模式下点击前的宿主热点，图像为屏幕左上角及宽高。每行客体点击消息和 GetCursorPos 完全相同。宿主的相对移动经客体加速后，按客体反馈显示热点。缩放后的图像留黑符合预期。
+
+| 状态 | 宿主热点 | 实际图像 | 客体坐标 | 命中 |
+| --- | --- | --- | --- | --- |
+| 初始 | 621,464 | 144,184 · 936×576 | 477,280 | 中 |
+| 调整尺寸 | 357,397 | 82,226 · 1116×687 | 231,143 | 左上 |
+| 最大化 | 1886,1148 | 81,40 · 2398×1476 | 704,432 | 右下 |
+| 全屏 | 1270,795 | 0,12 · 2560×1575 | 464,286 | 中 |
+| 还原、Alt+Tab 返回再捕获 | 357,395 | 82,226 · 1116×687 | 231,142 | 左上 |
+
+窗口实屏显示命中变绿，图像中无第二个指针。Win32 光标可见，缩放后位图 76×76，215 个非透明像素。Ctrl+Alt、Alt+Tab、暂停及最小化均解除裁剪，恢复后重新捕获和移动正常。A、Ctrl+A、Shift+A 记录符合预期。关闭窗口后客体记录正常关机事件 13，QEMU 退出码 0。另用实际 C 变换及 Input Core 缩放函数验证 100%、125%、150%、175%、200% 共八组几何，中心误差至多一个客体像素。未实测跨物理显示器。
+
+**Recovery 调查**　关机后按原配置末尾追加用户的 qemu-xhci 和 usb-tablet 两节，未更改原文件。QMP 与客体均确认 GPU、系统盘、网卡保留 00:01.0、02.0、03.0，xHCI 位于 04.0。Windows 正常启动，USBXHCI、USBHUB3 均运行，xHCI 驱动 10.0.26100.34029，HID 0627:0001 与 Venera 正常。两次启动都有已有的中断向量 0 警告。12 月 28 日 PnP 事件 410 也记录该控制器和 Tablet 成功启动。此前的 41、6008 说明非正常关机，不能证明具体原因。此次未复现，无法确认先前画面属于 WinRE 还是引导错误，未单独重启控制器或修改安全设置。
+
+**绝对模式**　同一探针，宿主 168 DPI。初始窗口 (378,328)、调整尺寸后 (640,570)、最大化 (1881,1148) 分别命中客体 (234,144)、(468,288)、(702,432)，均与目标中心和系统光标一致。运行中通过 HMP 从 Tablet 切至 PS/2，首击捕获后负向移动有效，再切回 Tablet 自动解除裁剪。恢复窗口后 (361,398) 精确命中 (234,144)。客体正常关机。用户原配置未变。
+
+**M8 与发布包**　隔离 Scoop 全局安装启动 WHPX。Niri 显示 Zed 与 Vulkan，Venus 使用 RTX 4080 Laptop，记录 KEY 30、MOTION、BUTTON 272 及实屏动态。放大窗口后旧探针收到 SIGABRT，旧脚本只检查动态与关机而误报通过。镜像内 window 与缓存工具链按源码复编的二进制散列一致。其 Wayland 回调更新宽高，绘制循环仍用原交换链，放大时目标范围越界。按补充授权只替换独立只读测试工具盘中的临时探针，在尺寸变化时重建交换链，未重建或修改 M8 镜像。补测 554×544 至 666×844，宿主实屏上下半区红色像素从 24162/72574 翻转到 72548/24132，放大后从 135214/45054 翻转到 45050/135208，重建后持续至帧号 85，未再异常。两次均正常关机。已有 WHPX 00002095 警告仍在。最终包 88 个文件与实测包逐项内容相同，DLL 与 .3 相同，usb-host 可用，PE 普通与延迟导入无 SDL。未替换 CS64 全局安装。
+
 ## V2.9 · Windows Server 2025 与 QEMU 11.2.0.3
 
 [Windows x86_64 发布包及源码](https://github.com/dsoyet/winq-emu-qemu/releases/tag/v11.2.0-win32-vulkan.3) 使用 [QEMU 806560635](https://github.com/dsoyet/winq-emu-qemu/commit/806560635022f7fb46952065d3649151079dccad) 和 [virglrenderer 9a317a2](https://github.com/dsoyet/winq-emu-virglrenderer/commit/9a317a2718181d46a54cbb5544f87d5b1a2ec184)。ZIP SHA-256 为 `dd0ee0dfd8ed6c7b145ce0d6b547a334ab7f74856d7212bcaca2597c00f1b2b9`。已装 dev/qemu 的主机在客体正常关机后执行以下命令，最后一行在虚拟机目录执行。

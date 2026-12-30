@@ -1,6 +1,10 @@
 version: '3'
 
 tasks:
+  v210:probe:
+    cmds:
+      - mkdir -p dist/v210
+      - bash -c 'PATH="$PWD/dist/m20/ucrt64/bin:$PATH" gcc -Os -Wall -Werror -mwindows tests/v210-pointer.c -o dist/v210/pointer.exe -lgdi32'
   doctor: pwsh -NoProfile -File scripts/elevate.ps1 doctor
   build: pwsh -NoProfile -File scripts/elevate.ps1 build
   clone: pwsh -NoProfile -File scripts/vm.ps1 clone
