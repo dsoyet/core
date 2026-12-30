@@ -1,8 +1,59 @@
 # core
 
+## V2.12.2 · 桌面推荐 USB Tablet
+
+CS64 的 Windows Server 2025 日常桌面使用 `2025-clipboard.cfg`。在 `system.qcow2` 所在目录运行以下命令。不要同时启动两个使用同一系统盘的实例。
+
+```powershell
+qemu-system-x86_64.exe -readconfig 2025-clipboard.cfg -nodefaults -cpu host
+```
+
+该文件已在现有设备之后追加以下两段。在其他虚拟机上也可按需添加。已有 xHCI 时复用其总线，只添加 Tablet。剪贴板通道中的 `mouse = "off"` 保持不变。
+
+```ini
+[device "xhci"]
+  driver = "qemu-xhci"
+
+[device "tablet"]
+  driver = "usb-tablet"
+  bus = "xhci.0"
+```
+
+Windows Server 2025 使用微软自带的 USBXHCI、HidUsb 和 mouhid 驱动。模拟 Tablet 无需直通物理设备或安装宿主 USB 驱动。QEMU 不会自行添加控制器或改动旧虚拟机的 PCI 拓扑。
+
+| 操作 | USB Tablet 绝对坐标 | PS/2 相对坐标 |
+| --- | --- | --- |
+| 进入图像 | 直接定位，.8 起未激活窗口也可悬停，键盘焦点留在宿主 | 首次左击捕获，客体保留自己的指针位置 |
+| 点击和移动 | 首击直接命中，按实际图像映射，黑边不接收点击 | Raw Input 传递位移，客体决定加速度，后续点击作用于客体热点 |
+| 离开图像 | 自由移出，拖动期间临时捕获，松开最后一个按钮后释放 | Ctrl+Alt 释放，默认窗口模式还可沿客体边缘向外移出 |
+
+**PS/2 兼容配置**　保留原 `2025.cfg`，无需添加 USB 设备。该配置也未启用文本共享。需要连续相对移动的游戏或应用可用 `-display win32-vulkan,seamless=off` 关闭自动越界释放。两种设备共存时，在 QEMU 监视器用 `info mice` 查看当前设备和编号，松开按键后用 `mouse_set 编号` 切换。
+
+```powershell
+qemu-system-x86_64.exe -readconfig 2025.cfg -nodefaults -cpu host
+```
+
+### 漂移原因与版本差异
+
+在 .7 上将客体光标留在 1024×768 的底边 (512,767)，切到 PS/2 后从宿主 (612,524) 捕获。首个横向位移仅为 (-3,0)，客体实际移至 (510,767)。Win32 后端收到光标反馈后用 `ClipCursor` 将宿主热点移到了 (610,907)，正好是客户区原点 (100,140) 加客体位置。**静止捕获正常，首动仍会显露客体原来的位置**。这次复现没有额外纵向输入，反馈也与客体实测一致。PS/2 仍按真实热点显示，不能保证首动时与捕获点重合。
+
+.7 加入 Tablet 后，前台首击和移动已经正常。未激活窗口的移入会被焦点检查拦截，直到点击才定位。[QEMU 11.2.0.8](https://github.com/dsoyet/winq-emu-qemu/releases/tag/v11.2.0-win32-vulkan.8) 在 [Win32 Vulkan 鼠标处理](https://github.com/dsoyet/winq-emu-qemu/commit/dfe0eacb72768641ed715d939494bf73141d0478) 中允许无按键的绝对移动在激活前更新位置和形状。按钮、拖拽、滚轮和键盘仍受焦点约束。沿用原有可见图像映射和 QEMU Input Core，绝对模式不固定或重定位宿主光标。
+
+### CS64 验收
+
+Windows 11，2560×1600，175%（168 DPI），WHPX、CPU host 和 Venera 0.2.5.193。.7 与 .8 均从原盘正常启动，未进入 Recovery。`query-mice` 确认 QEMU HID Tablet 的 `current` 和 `absolute` 都为 true。以下为 .8 实测。宿主通过 Win32 `mouse_event` 移动和点击，客体窗口探针核对按下、松开、系统光标与移动轨迹。QMP 仅查询状态、切换设备和确认关机。
+
+- 客体先停在底边 (960,1199)。宿主其他窗口保持焦点，移入时十字光标图像原点 (457,578) 加热点 (23,22) 对应客体 (480,600)。移回中心变为箭头，未见双指针。宿主 (1104,784) 首击命中 (960,600)，松键后立即连续移动七次，宿主到 (1077,766)，客体到 (933,582)，全程无跳边。
+- 1920×1200 画面反复从四边进出，左右上下分别命中 (8,600)、(1910,600)、(960,8)、(960,1190)。点击位置与客体系统光标一致，与预期目标相差至多 1 个客体像素。拖出右边后在 (1919,609) 收到松键，宿主捕获已释放。
+- 客体改为 1024×768 后普通窗口客户区同步调整。最大化时实际图像 1968×1476，全屏时 2133×1600。两种状态的黑边点击均无客体事件，恢复后宿主 (656,568) 命中 (512,384)。
+- 运行时切换 PS/2 后首击只捕获，单次 (-3,0) 仅有对应的一组相对事件。后续点击命中 (510,384)。Ctrl+Alt 释放后探针确认 Ctrl、Alt、Shift 和左键均松开，切回 Tablet 定位正常。原生 EDIT 文本往返逐字校验通过。恢复 1920×1200，清理探针后收到 `guest-shutdown`。
+- 复用 Buildroot M8 单次启动，仅有默认 PS/2。Wayland 客户端收到 A 键和鼠标移动，Ctrl+Alt 释放，正常关机退出码 0。Windows 的中断向量 0 及 M8 的 WHPX 00002095 警告仍存在。
+
+隔离 Scoop 安装核对 89 个文件、三个可执行文件及 usb-host，19 个 DLL 与 .7 一致。沿用 virglrenderer 9a317a2。Windows x86_64 ZIP 的 SHA-256 为 `380ca6a7068d5eccb7572905d7920d74370b89d168295516ce901964189fc873`。
+
 ## V2.12.1 · 首次鼠标捕获
 
-[QEMU 11.2.0.7 运行包、校验值和源码](https://github.com/dsoyet/winq-emu-qemu/releases/tag/v11.2.0-win32-vulkan.7) 修复了首次点击时宿主光标跳到画面边缘的问题。已安装 `dev/qemu` 时，先关闭虚拟机，升级后在系统盘目录沿用原命令。
+[QEMU 11.2.0.7 运行包、校验值和源码](https://github.com/dsoyet/winq-emu-qemu/releases/tag/v11.2.0-win32-vulkan.7) 修复了相对模式在静止捕获时按旧热点定位的问题。首次移动的行为见上方 V2.12.2。已安装 `dev/qemu` 时，先关闭虚拟机，升级后在系统盘目录沿用原命令。
 
 ```powershell
 scoop update
