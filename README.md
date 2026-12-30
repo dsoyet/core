@@ -1,5 +1,77 @@
 # core
 
+## V2.11 · 可选纯文本共享和无缝鼠标
+
+[QEMU 11.2.0.5 运行包、校验值及源码](https://github.com/dsoyet/winq-emu-qemu/releases/tag/v11.2.0-win32-vulkan.5) 使用 [QEMU 54641134f](https://github.com/dsoyet/winq-emu-qemu/commit/54641134f61f5869b6b7116bc60b0cdd4c3174a8)、virglrenderer 9a317a2 和可选的 [M8 客户端](https://github.com/dsoyet/buildroot/commit/6b1fd3436e39ad6a834e3ed462c552a716538729)。运行包 SHA-256 为 `0f97f8c9e23b08f28d88d4365b0b45cd64ea44946a58a35a10a296f1fa1c3606`。客体客户端独立构建。已安装 dev/qemu 时，关闭虚拟机后执行以下命令。
+
+```powershell
+scoop update
+scoop update qemu -g
+```
+
+仅在可信虚拟机中启用。共享期间客体能读取当前和后续复制的宿主文本，宿主也能读取客体复制的文本。只同步普通剪贴板的 Unicode 纯文本，Windows 使用 CRLF，Wayland 使用 LF。单条 UTF-8 文本上限为 1 MiB 减 28 字节。应用自身的剪贴板历史仍由应用管理。
+
+### 启用共享
+
+Windows 客体先停止占用端口的旧 spice-agent，避免它在登录前连接。再在现有 cfg 末尾追加以下三段。保留原 GPU、磁盘、默认 PS/2 和启动命令。交互式 win32-vulkan 在客体协商成功后注册宿主 Peer，无需另加显示开关。未添加这些段时默认关闭。临时停用可将 `clipboard` 设为 `"off"`，同时停用客体客户端。`mouse` 保持 `"off"`，避免改变输入设备。
+
+```ini
+[device "virtio-serial"]
+  driver = "virtio-serial-pci"
+
+[chardev "vdagent"]
+  backend = "qemu-vdagent"
+  clipboard = "on"
+  mouse = "off"
+
+[device "vdagent-port"]
+  driver = "virtserialport"
+  chardev = "vdagent"
+  name = "com.redhat.spice.0"
+```
+
+```powershell
+qemu-system-x86_64.exe -readconfig 2025.cfg -nodefaults -cpu host
+```
+
+**Windows Server 2025**　原盘已有 VirtIO Serial 100.101.104.28500。若已有 `spice-agent`，先按[安装说明](guest/clip-win/README.md)停止旧服务，避免争用独占端口。在 Core 根目录运行 `task v211:clip-win`，单独传入 `dist/clip-win/release/clip-win.exe`，在客体复制到 Program Files 并按说明注册当前登录用户的 Clip-Win 任务。驱动只允许 SYSTEM 或管理员打开端口。登录时短暂提权的启动器只交接指定设备句柄，常驻进程移除管理员权限并以中等完整性运行。仅适用于当前控制台用户，锁屏、切到安全桌面或其他会话时暂停。不要安装完整 SPICE 图形组件。
+
+**Buildroot M8**　在 [Buildroot](https://github.com/dsoyet/buildroot) 根目录执行 `task m8:clipboard`，仅用 7945HX 上的 Rust 与 M5.1 SDK 构建该组件。也可在已启动的原 buildroot smolvm 上执行 `task m8:clipboard -- --local`。本次默认 SSH 地址不可达，使用了后一条路径。仅为启用共享的 QEMU 配置追加 `-drive file=clipboard.ext2,format=raw,if=virtio,readonly=on`，文件来自 `dist/m8-clipboard/`。在 M8 的 root 串口 Nushell 执行下列命令。示例为第五块盘，其他布局按实际盘符调整。
+
+```nu
+mkdir /run/clip
+^mount -t ext2 -o ro /dev/vde /run/clip
+^sh /run/clip/start.sh
+^systemctl status m8-clipboard --no-pager
+```
+
+启动脚本仅写入本次启动的 /run。udev 将指定端口以 0600 交给 desktop，systemd 随 Niri 启动该用户的客户端。使用 ext-data-control-v1，独立于 X11 和传统 SPICE 桌面组件。物理机和原 M8 镜像不变。
+
+### 鼠标
+
+窗口内首次单击捕获，客体上报可见光标到达图像边缘后继续向外移动即可释放。重新深入前台图像 4 个物理像素可自动捕获。手动 Ctrl+Alt 释放或失焦后需重新点击。拖动、全屏和缺少可靠光标位置时保留捕获，用 Ctrl+Alt 释放。Alt+Enter 进出全屏。绝对设备按实际图像映射，无需手动释放。
+
+- `-display win32-vulkan,auto-recapture=off` 关闭自动重新捕获。
+- `-display win32-vulkan,seamless=off` 保留传统无限相对移动，适用于窗口游戏。
+
+### 必要验收
+
+在 CS64 使用隔离的 Scoop 全局目录安装发行包，包内 89 项与验收版本逐项一致。ZIP 18,619,818 字节，比 .4 增加 14,666 字节。运行包沿用原有 QEMU 核心 GLib 和 19 个 DLL，新增编译期 spice-protocol 0.14.5，无 SDL、GTK、SPICE Server 或 Viewer。usb-host 可用。Windows 和 M8 分别以原盘和临时只读工具盘验证配置。
+
+M8 的 Niri 会话中，m8-clipboard 以 desktop 运行。关闭 Zed 首次设置页后，在空白编辑器粘贴含中文、Emoji 和多行代码的合成文本，加入标记后全选复制，宿主原生 EDIT 粘贴并逐字比对通过。软件光标无可靠位置反馈，实测抓取及 Ctrl+Alt 释放。Venus 使用 RTX 4080 Laptop GPU，Vulkan 读回和宿主实屏上下半区颜色交替通过，正常关机。仍有历史 WHPX 00002095 警告。
+
+Windows 已核实 Venera 0.2.5.193 和 VirtIO Serial 正常加载。原有 spice-agent 已停止并改为手动，未卸载任何驱动。登录界面下实测 168 DPI，1920×1200 的客体报告光标图像原点从 (-3,-3) 到 (1916,1196)。计入热点后，窗口模式向右越界可解除裁剪，回到前台图像自动重新捕获，向左移动正常。全屏继续向右移动仍捕获，恢复原窗口后 Ctrl+Alt 正常释放。
+
+在 Server 2025 控制台登录后，Clip-Win 任务自动启动。宿主原生 EDIT 复制含中文、Emoji 和多行代码的合成文本，客体 EDIT 实际粘贴并逐字校验，插入标记再复制，宿主 EDIT 粘贴并逐字校验。停止客户端并重新启动登录任务，确认新进程和串口重新连接，使用另一组合成文本重复双向粘贴，两轮均通过。
+
+登录后 168 DPI 下客户区为 936×576，1920×1200 画面等比显示。宿主 (794,642) 对应客体点击及系统光标 (973,589)，命中中心目标。客体到达 (1919,589) 后向右继续移动解除捕获，进入图像恢复捕获。全屏与窗口往返、Ctrl+Alt 释放及客体正常关机通过。
+
+CS64 保留原 2025.cfg 供旧版使用。升级后，在 system.qcow2 所在目录用下列命令启动已配置共享的虚拟机。若希望沿用原命令，可将上述三段追加到 2025.cfg。
+
+```powershell
+qemu-system-x86_64.exe -readconfig 2025-clipboard.cfg -nodefaults -cpu host
+```
+
 ## V2.10 · 原生 Win32 Vulkan 桌面
 
 [QEMU 11.2.0.4 运行包、校验值与源码](https://github.com/dsoyet/winq-emu-qemu/releases/tag/v11.2.0-win32-vulkan.4) 使用 [QEMU 1df015abf](https://github.com/dsoyet/winq-emu-qemu/commit/1df015abf4f15e481995e35b88cd748298f8b8cc) 和原版次的 virglrenderer 9a317a2。ZIP SHA-256 为 `c300dbbed21f99106c3cb7fa655b91e0720d2e49613a1d3b306d73633ef427d0`。已全局安装 dev/qemu 时，在客体正常关机后升级。原配置和启动命令不变。
