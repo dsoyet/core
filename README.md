@@ -1,14 +1,31 @@
 # core
 
-## V2.12 · 原生 Vulkan 动态分辨率
+## V2.12.1 · 首次鼠标捕获
 
-[QEMU 11.2.0.6 运行包、校验值和源码](https://github.com/dsoyet/winq-emu-qemu/releases/tag/v11.2.0-win32-vulkan.6) 默认按客体分辨率调整窗口。已安装 `dev/qemu` 时，先关闭虚拟机，升级后在系统盘目录沿用原命令。
+[QEMU 11.2.0.7 运行包、校验值和源码](https://github.com/dsoyet/winq-emu-qemu/releases/tag/v11.2.0-win32-vulkan.7) 修复了首次点击时宿主光标跳到画面边缘的问题。已安装 `dev/qemu` 时，先关闭虚拟机，升级后在系统盘目录沿用原命令。
 
 ```powershell
 scoop update
 scoop update qemu -g
 qemu-system-x86_64.exe -readconfig 2025-clipboard.cfg -nodefaults -cpu host
 ```
+
+默认 PS/2 下，第一次点击只捕获鼠标。宿主光标停在捕获点，客体光标可能暂时不可见。移动鼠标后，按客体反馈显示实际热点，后续点击落在该热点。Ctrl+Alt 手动释放后需再点一次。无缝移出后，移回前台画面即可自动捕获。
+
+**定位与修复**　.6 在捕获时清除了越界跟踪标记，`wv_reclip()` 仍按缓存中的可见光标位置调用 `ClipCursor`。客体停在右缘时，从画面中心点击，宿主横坐标由 1060 变为 2019，客体未移动。[QEMU b4cbc5023](https://github.com/dsoyet/winq-emu-qemu/commit/b4cbc5023018ce0d4a21f39dc58c4645b798eeda) 分开记录宿主捕获点与客体热点，过滤旧输入与宿主定位产生的移动。只有本次捕获的相对移动送达输入核心后，才使用新收到的有效热点定位并判断后续越界，不注入补偿位移。
+
+**CS64 验收**　Windows Server 2025 原盘，175% DPI。登录前宿主光标和登录后首次捕获的坐标均为 (1291,1163)。手动释放后将客体光标置于 (1919,600)，从中心点击捕获，180 次采样均为 (1104,784)。客体光标保持原位，探针未收到点击。向左移动后，客体报告 (1888,600)，宿主跟随至 (2032,784)。无缝移出、重入、Ctrl+Alt 释放和再次点击捕获通过。
+
+| 客体分辨率 | 宿主热点 | 客体点击与系统光标 | 探针结果 |
+| --- | --- | --- | --- |
+| 1920×1200 | (1103,784) | (959,600) | 命中中心目标 |
+| 1024×768 | (654,568) | (510,384) | 命中中心目标 |
+
+客户区左上角保持 (144,184)。退出探针时恢复原分辨率。原生 EDIT 双向粘贴合成文本并逐字校验通过，清理探针后 QMP 确认客体正常关机。Scoop 隔离安装核对了 89 个文件、三个可执行文件及 usb-host。19 个 DLL 与 .6 一致，沿用 virglrenderer 9a317a2。ZIP SHA-256 为 `da95d092c40acd7d4e5b392e52fd024bac15ef22a863e290450ea966dd6ceb2a`。
+
+## V2.12 · 原生 Vulkan 动态分辨率
+
+[QEMU 11.2.0.6](https://github.com/dsoyet/winq-emu-qemu/releases/tag/v11.2.0-win32-vulkan.6) 起默认按客体分辨率调整窗口。
 
 要切换模式，可在启动命令末尾加一项。已有 `-display` 时，将 `resize` 和 `seamless`、`auto-recapture` 等选项写在同一项内。运行 `qemu-system-x86_64.exe -help` 可查看参数。
 
