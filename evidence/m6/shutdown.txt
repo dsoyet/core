@@ -1,0 +1,4 @@
+WaitForExit returned true for QEMU PID 40844 by 2027-01-02 15:44:42 +08:00. Exit code unavailable.
+No errors were found on the image.
+319489/1310720 = 24.38% allocated, 43.63% fragmented, 0.00% compressed clusters
+Image end offset: 20941832192

@@ -1,0 +1,8 @@
+--- original/images-11_enterprise_ltsc_2024-install-1-Windows-hidi2c.inf
++++ lab/images-11_enterprise_ltsc_2024-install-1-Windows-hidi2c.inf
+@@ -42,1 +42,1 @@
+-%MSFT%=Microsoft,NTamd64...1
++%MSFT%=Microsoft,NTamd64
+@@ -44,1 +44,1 @@
+-[Microsoft.NTamd64...1]
++[Microsoft.NTamd64]

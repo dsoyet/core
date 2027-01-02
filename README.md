@@ -620,3 +620,11 @@ Validation OS 按在线根目录清单扣除 pagefile 8192 和 swapfile 256。M1
 6. `task v2:lab` 打开另一套临时差分盘，端口 2213 / 44215。桌面就绪后分别运行 `task v2:test-dev`、`task v2:test-browser`、`task v2:test-zed`。后两项向客体发送按键并捕获宿主窗口。浏览器测试短暂建立回环 9223 SSH 转发，当前会返回非零，仍可单独运行 Zed 测试。它要求空白 Projects，只确认自己生成的测试目录的信任提示。日常使用时由用户决定是否信任项目，按 Ctrl+Alt+C 打开 Codex ACP 新对话。用 `task v2:lab-ssh` 排查、`task v2:compare` 汇总本机历史样本、`task v2:lab-stop` 关机。下一次 lab 会使用全新写层。测试输出在 dist/v2/test 下。
 
 U: 由 dist/v2/data.guid 绑定至 data.qcow2 的 NTFS 分区。停机备份时一起保存 data.guid、data.qcow2 和 seed.qcow2。重建系统仅重用数据盘，测试和驱动安装使用 seed.qcow2 的独立子盘。项目、Zed、Chromium、Codex、Git、Nu 与 SSH 配置分别位于 U:\Projects、Zed、Chromium、Codex、Git、Config、SSH。默认配置只在缺失时写入。原生 SSH 客户端使用 `ssh -F U:\SSH\config`。测试远程构建只接受单次临时密钥和固定命令，仅编译和运行仓库探针。不要在实验环境导入真实凭据或依赖 DPAPI 密钥跨系统替换。
+
+### M6 Windows 11 Minimal
+
+M5 基线保留在 `dist/m5/d809cde79511462c8b6f1f4f31000ad7/`。该目录的 `source` 已包含 v128m 的 M5 修改，跳过 DismHost 缓解设置变更，固定封装时间与卷标，保留 ISOFOLDER。旧 M5 客体构建脚本仅供追溯，已撤下构建任务。
+
+- 在 CS64 仓库根目录执行 `task m6:build`。复用上述源码、`config/m5.ini` 和已校验的 `dist/m5/UUPs`。使用新目录 `dist/m6`，不得覆盖现有构建。检查 convert.log 和 offline.log。封装失败时保留 ISOFOLDER，确认 WIM 已提交且完整后用修改版 convert-UUP.cmd 中对应的 cdimage 命令重新封装。
+- 仅使用 `dist/m6/minimal.iso` 安装真机。独立的 lab.iso 含临时测试账户应答文件，仅限隔离虚拟机。不要将其与成品一起分发。
+- `task m6:install` 创建独立空盘，使用 WHPX 和 UEFI 启动成品。通过本机回环 HMP 44266 发送空格确认光盘启动，WinPE 中按 Shift+F10，运行测试光盘上的 deploy.cmd。脚本仅用于空白 Q35 实验盘，在 WinPE 中用 DISM 应用索引 1 并通过 BCDBoot 部署引导。首次登录及重启后检查 serial.log 和桌面，等待正常关机。

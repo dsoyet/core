@@ -1,0 +1,8 @@
+--- original/images-11_enterprise_ltsc_2024-install-1-Windows-bthpan.inf
++++ lab/images-11_enterprise_ltsc_2024-install-1-Windows-bthpan.inf
+@@ -29,1 +29,1 @@
+-%MfgName%        = Msft,NTamd64...1
++%MfgName%        = Msft,NTamd64
+@@ -31,1 +31,1 @@
+-[Msft.NTamd64...1]
++[Msft.NTamd64]

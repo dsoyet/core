@@ -1,0 +1,174 @@
+﻿{
+    "BootFlags":  [
+
+                  ],
+    "SystemWarnings":  [
+
+                       ],
+    "OS":  "Microsoft Windows Server 2025 Datacenter",
+    "Build":  "26100",
+    "Boot":  "2027-01-02T13:32:24.5000000+08:00",
+    "BIOS":  "LPCN44WW",
+    "Firmware":  [
+                     {
+                         "Method":  "GetIGPUModeStatus",
+                         "Data":  0,
+                         "ReturnValue":  true
+                     },
+                     {
+                         "Method":  "GetGSyncStatus",
+                         "Data":  0,
+                         "ReturnValue":  true
+                     }
+                 ],
+    "Display":  [
+                    {
+                        "DeviceID":  "PCI\\VEN_1002\u0026DEV_164E\u0026SUBSYS_3C5117AA\u0026REV_D8\\4\u002616012499\u00260\u00260041",
+                        "DeviceName":  "AMD Radeon(TM) 610M",
+                        "DriverVersion":  "32.0.11016.14003",
+                        "InfName":  "oem15.inf",
+                        "IsSigned":  false,
+                        "Signer":  null
+                    },
+                    {
+                        "DeviceID":  "PCI\\VEN_10DE\u0026DEV_28E0\u0026SUBSYS_3C5117AA\u0026REV_A1\\4\u0026D0BDF66\u00260\u00260009",
+                        "DeviceName":  "NVIDIA GeForce RTX 4060 Laptop GPU",
+                        "DriverVersion":  "32.0.15.6094",
+                        "InfName":  "oem2.inf",
+                        "IsSigned":  true,
+                        "Signer":  "Microsoft Windows Hardware Compatibility Publisher"
+                    }
+                ],
+    "Devices":  [
+                    {
+                        "DeviceID":  "PCI\\VEN_1002\u0026DEV_164E\u0026SUBSYS_3C5117AA\u0026REV_D8\\4\u002616012499\u00260\u00260041",
+                        "Name":  "AMD Radeon(TM) 610M",
+                        "HardwareID":  [
+                                           "PCI\\VEN_1002\u0026DEV_164E\u0026SUBSYS_3C5117AA\u0026REV_D8",
+                                           "PCI\\VEN_1002\u0026DEV_164E\u0026SUBSYS_3C5117AA",
+                                           "PCI\\VEN_1002\u0026DEV_164E\u0026CC_030000",
+                                           "PCI\\VEN_1002\u0026DEV_164E\u0026CC_0300"
+                                       ],
+                        "CompatibleID":  [
+                                             "PCI\\VEN_1002\u0026DEV_164E\u0026REV_D8",
+                                             "PCI\\VEN_1002\u0026DEV_164E",
+                                             "PCI\\VEN_1002\u0026CC_030000",
+                                             "PCI\\VEN_1002\u0026CC_0300",
+                                             "PCI\\VEN_1002",
+                                             "PCI\\CC_030000\u0026DT_1",
+                                             "PCI\\CC_030000",
+                                             "PCI\\CC_0300\u0026DT_1",
+                                             "PCI\\CC_0300"
+                                         ],
+                        "Service":  "amduw23g",
+                        "ConfigManagerErrorCode":  0
+                    },
+                    {
+                        "DeviceID":  "PCI\\VEN_10DE\u0026DEV_28E0\u0026SUBSYS_3C5117AA\u0026REV_A1\\4\u0026D0BDF66\u00260\u00260009",
+                        "Name":  "NVIDIA GeForce RTX 4060 Laptop GPU",
+                        "HardwareID":  [
+                                           "PCI\\VEN_10DE\u0026DEV_28E0\u0026SUBSYS_3C5117AA\u0026REV_A1",
+                                           "PCI\\VEN_10DE\u0026DEV_28E0\u0026SUBSYS_3C5117AA",
+                                           "PCI\\VEN_10DE\u0026DEV_28E0\u0026CC_030000",
+                                           "PCI\\VEN_10DE\u0026DEV_28E0\u0026CC_0300"
+                                       ],
+                        "CompatibleID":  [
+                                             "PCI\\VEN_10DE\u0026DEV_28E0\u0026REV_A1",
+                                             "PCI\\VEN_10DE\u0026DEV_28E0",
+                                             "PCI\\VEN_10DE\u0026CC_030000",
+                                             "PCI\\VEN_10DE\u0026CC_0300",
+                                             "PCI\\VEN_10DE",
+                                             "PCI\\CC_030000\u0026DT_1",
+                                             "PCI\\CC_030000",
+                                             "PCI\\CC_0300\u0026DT_1",
+                                             "PCI\\CC_0300"
+                                         ],
+                        "Service":  "nvlddmkm",
+                        "ConfigManagerErrorCode":  0
+                    }
+                ],
+    "Services":  [
+                     {
+                         "Name":  "amduw23g",
+                         "State":  "Running",
+                         "File":  "C:\\Windows\\system32\\DriverStore\\FileRepository\\u0413053.inf_amd64_eadcd7e565bad895\\B412887\\amdkmdag.sys",
+                         "SHA256":  "4A6DF56BEBBA0E51B7956D59BABD64D19632693ED3A3430DAE54535DE3F8D0EE",
+                         "Signature":  "Valid",
+                         "Signer":  "CN=Advanced Micro Devices, O=Advanced Micro Devices, S=California, C=US"
+                     },
+                     {
+                         "Name":  "nvlddmkm",
+                         "State":  "Running",
+                         "File":  "C:\\Windows\\system32\\DriverStore\\FileRepository\\nvlt.inf_amd64_ca0d65e1eaa86509\\nvlddmkm.sys",
+                         "SHA256":  "2B00CE2594DB32BBA9E6E7D55435F0CE4BB3AE4531738D397264BDD5527B38D8",
+                         "Signature":  "Valid",
+                         "Signer":  "CN=Microsoft Windows Hardware Compatibility Publisher, O=Microsoft Corporation, L=Redmond, S=Washington, C=US"
+                     }
+                 ],
+    "Extras":  [
+
+               ],
+    "SecureBoot":  false,
+    "CI":  2,
+    "VBS":  0,
+    "BcdChanges":  [
+
+                   ],
+    "Trust":  [
+
+              ],
+    "Events":  [
+                   {
+                       "RecordId":  509,
+                       "TimeCreated":  "\/Date(1798867881922)\/",
+                       "Id":  411,
+                       "Message":  "Device PCI\\VEN_1002\u0026DEV_164E\u0026SUBSYS_3C5117AA\u0026REV_D8\\4\u002616012499\u00260\u00260041 had a problem starting.\r\n\r\nDriver Name: oem15.inf\r\nClass GUID: {4d36e968-e325-11ce-bfc1-08002be10318}\r\nService: amduw23g\r\nLower Filters: \r\nUpper Filters: \r\nProblem: 0x0\r\nProblem Status: 0xC00000E5"
+                   },
+                   {
+                       "RecordId":  506,
+                       "TimeCreated":  "\/Date(1798867881864)\/",
+                       "Id":  400,
+                       "Message":  "Device PCI\\VEN_1002\u0026DEV_164E\u0026SUBSYS_3C5117AA\u0026REV_D8\\4\u002616012499\u00260\u00260041 was configured.\r\n\r\nDriver Name: oem15.inf\r\nDriver Package ID: u0413053.inf_amd64_eadcd7e565bad895\r\nClass GUID: {4d36e968-e325-11ce-bfc1-08002be10318}\r\nDriver Date: 02/18/2025\r\nDriver Version: 32.0.11016.14003\r\nDriver Provider: Core M4 Lab\r\nDriver Section: ati2mtag_DragonRange\r\nDriver Rank: 0xCF0000\r\nMatching Device ID: PCI\\VEN_1002\u0026DEV_164E\u0026SUBSYS_3C5117AA\u0026REV_D8\r\nOutranked Drivers: display.inf:PCI\\CC_0300:00FB2008\r\nDevice Updated: true\r\nParent Device: PCI\\VEN_1022\u0026DEV_14DD\u0026SUBSYS_14DD1022\u0026REV_00\\3\u002611583659\u00260\u002641"
+                   },
+                   {
+                       "RecordId":  306,
+                       "TimeCreated":  "\/Date(1798887677339)\/",
+                       "Id":  400,
+                       "Message":  "Device DISPLAY\\CSO161B\\5\u00262b8b6a89\u00260\u0026UID0 was configured.\r\n\r\nDriver Name: monitor.inf\r\nDriver Package ID: monitor.inf_amd64_26ef477f271fae1f\r\nClass GUID: {4d36e96e-e325-11ce-bfc1-08002be10318}\r\nDriver Date: 06/21/2006\r\nDriver Version: 10.0.26100.33648\r\nDriver Provider: Microsoft\r\nDriver Section: PnPMonitor.Install\r\nDriver Rank: 0xFF2000\r\nMatching Device ID: *PNP09FF\r\nOutranked Drivers: \r\nDevice Updated: false\r\nParent Device: PCI\\VEN_1002\u0026DEV_164E\u0026SUBSYS_3C5117AA\u0026REV_D8\\4\u002616012499\u00260\u00260041"
+                   },
+                   {
+                       "RecordId":  292,
+                       "TimeCreated":  "\/Date(1798887677228)\/",
+                       "Id":  410,
+                       "Message":  "Device PCI\\VEN_1002\u0026DEV_164E\u0026SUBSYS_3C5117AA\u0026REV_D8\\4\u002616012499\u00260\u00260041 was started.\r\n\r\nDriver Name: display.inf\r\nClass GUID: {4d36e968-e325-11ce-bfc1-08002be10318}\r\nService: BasicDisplay\r\nLower Filters: \r\nUpper Filters: "
+                   },
+                   {
+                       "RecordId":  291,
+                       "TimeCreated":  "\/Date(1798887677200)\/",
+                       "Id":  400,
+                       "Message":  "Device PCI\\VEN_1002\u0026DEV_164E\u0026SUBSYS_3C5117AA\u0026REV_D8\\4\u002616012499\u00260\u00260041 was configured.\r\n\r\nDriver Name: display.inf\r\nDriver Package ID: display.inf_amd64_34a28de3c87d810f\r\nClass GUID: {4d36e968-e325-11ce-bfc1-08002be10318}\r\nDriver Date: 06/21/2006\r\nDriver Version: 10.0.26100.1\r\nDriver Provider: Microsoft\r\nDriver Section: MSBDA\r\nDriver Rank: 0xFB2008\r\nMatching Device ID: PCI\\CC_0300\r\nOutranked Drivers: \r\nDevice Updated: false\r\nParent Device: PCI\\VEN_1022\u0026DEV_14DD\u0026SUBSYS_14DD1022\u0026REV_00\\3\u002611583659\u00260\u002641"
+                   },
+                   {
+                       "RecordId":  286,
+                       "TimeCreated":  "\/Date(1798887677176)\/",
+                       "Id":  411,
+                       "Message":  "Device PCI\\VEN_10DE\u0026DEV_28E0\u0026SUBSYS_3C5117AA\u0026REV_A1\\4\u0026d0bdf66\u00260\u00260009 had a problem starting.\r\n\r\nDriver Name: display.inf\r\nClass GUID: {4d36e968-e325-11ce-bfc1-08002be10318}\r\nService: BasicDisplay\r\nLower Filters: \r\nUpper Filters: \r\nProblem: 0xA\r\nProblem Status: 0xC01E0438"
+                   },
+                   {
+                       "RecordId":  285,
+                       "TimeCreated":  "\/Date(1798887677134)\/",
+                       "Id":  400,
+                       "Message":  "Device PCI\\VEN_10DE\u0026DEV_28E0\u0026SUBSYS_3C5117AA\u0026REV_A1\\4\u0026d0bdf66\u00260\u00260009 was configured.\r\n\r\nDriver Name: display.inf\r\nDriver Package ID: display.inf_amd64_34a28de3c87d810f\r\nClass GUID: {4d36e968-e325-11ce-bfc1-08002be10318}\r\nDriver Date: 06/21/2006\r\nDriver Version: 10.0.26100.1\r\nDriver Provider: Microsoft\r\nDriver Section: MSBDA\r\nDriver Rank: 0xFB2008\r\nMatching Device ID: PCI\\CC_0300\r\nOutranked Drivers: \r\nDevice Updated: false\r\nParent Device: PCI\\VEN_1022\u0026DEV_14DB\u0026SUBSYS_14531022\u0026REV_00\\3\u002611583659\u00260\u002609"
+                   },
+                   {
+                       "RecordId":  132,
+                       "TimeCreated":  "\/Date(1798887673105)\/",
+                       "Id":  430,
+                       "Message":  "Device PCI\\VEN_1002\u0026DEV_164E\u0026SUBSYS_3C5117AA\u0026REV_D8\\4\u002616012499\u00260\u00260041 requires further installation."
+                   }
+               ],
+    "CIWarnings":  [
+
+                   ],
+    "SSH":  "Running"
+}

@@ -1,0 +1,14 @@
+<unattend xmlns="urn:schemas-microsoft-com:unattend" xmlns:wcm="http://schemas.microsoft.com/WMIConfig/2002/State">
+ <settings pass="oobeSystem">
+  <component name="Microsoft-Windows-International-Core" processorArchitecture="amd64" publicKeyToken="31bf3856ad364e35" language="neutral" versionScope="nonSxS">
+   <InputLocale>en-US</InputLocale><SystemLocale>en-US</SystemLocale><UILanguage>en-US</UILanguage><UserLocale>en-US</UserLocale>
+  </component>
+  <component name="Microsoft-Windows-Shell-Setup" processorArchitecture="amd64" publicKeyToken="31bf3856ad364e35" language="neutral" versionScope="nonSxS">
+   <OOBE><HideEULAPage>true</HideEULAPage><HideOnlineAccountScreens>true</HideOnlineAccountScreens><HideWirelessSetupInOOBE>true</HideWirelessSetupInOOBE><ProtectYourPC>3</ProtectYourPC></OOBE>
+   <UserAccounts><LocalAccounts><LocalAccount wcm:action="add"><Name>LabUser</Name><Group>Administrators</Group><Password><Value>__SET_EPHEMERAL_LAB_PASSWORD__</Value><PlainText>true</PlainText></Password></LocalAccount></LocalAccounts></UserAccounts>
+   <AutoLogon><Enabled>true</Enabled><LogonCount>2</LogonCount><Username>LabUser</Username><Password><Value>__SET_EPHEMERAL_LAB_PASSWORD__</Value><PlainText>true</PlainText></Password></AutoLogon>
+   <FirstLogonCommands><SynchronousCommand wcm:action="add"><Order>1</Order><CommandLine>cmd.exe /c C:\audit.cmd</CommandLine></SynchronousCommand></FirstLogonCommands>
+  </component>
+ </settings>
+</unattend>
+

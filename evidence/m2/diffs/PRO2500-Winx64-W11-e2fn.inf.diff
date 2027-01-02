@@ -1,0 +1,4 @@
+--- original/PRO2500-Winx64-W11-e2fn.inf
++++ lab/PRO2500-Winx64-W11-e2fn.inf
+@@ -73,0 +74,1 @@
++%E125CNC.DeviceDesc%            = I226.10.0...22000,         PCI\VEN_8086&DEV_125C

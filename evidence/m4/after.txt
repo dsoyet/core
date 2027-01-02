@@ -1,0 +1,154 @@
+Microsoft PnP Utility
+
+Instance ID:                PCI\VEN_1002&DEV_164E&SUBSYS_3C5117AA&REV_D8\4&16012499&0&0041
+Device Description:         AMD Radeon(TM) 610M
+Class Name:                 Display
+Class GUID:                 {4d36e968-e325-11ce-bfc1-08002be10318}
+Manufacturer Name:          Advanced Micro Devices, Inc.
+Status:                     Started
+Driver Name:                oem15.inf
+Hardware IDs:               PCI\VEN_1002&DEV_164E&SUBSYS_3C5117AA&REV_D8
+                            PCI\VEN_1002&DEV_164E&SUBSYS_3C5117AA
+                            PCI\VEN_1002&DEV_164E&CC_030000
+                            PCI\VEN_1002&DEV_164E&CC_0300
+Compatible IDs:             PCI\VEN_1002&DEV_164E&REV_D8
+                            PCI\VEN_1002&DEV_164E
+                            PCI\VEN_1002&CC_030000
+                            PCI\VEN_1002&CC_0300
+                            PCI\VEN_1002
+                            PCI\CC_030000&DT_1
+                            PCI\CC_030000
+                            PCI\CC_0300&DT_1
+                            PCI\CC_0300
+Service:                    amduw23g
+Matching Drivers:
+    Driver Name:            oem15.inf
+    Original Name:          u0413053.inf
+    Provider Name:          Core M4 Lab
+    Class Name:             Display
+    Class GUID:             {4d36e968-e325-11ce-bfc1-08002be10318}
+    Driver Version:         02/18/2025 32.0.11016.14003
+    Signer Name:            Core M4 Display 4df6956b-b289-4b3a-b6bf-11be1cad9048
+    Matching Device ID:     PCI\VEN_1002&DEV_164E&SUBSYS_3C5117AA&REV_D8
+    Driver Rank:            00CF0000
+    Driver Status:          Best Ranked / Installed
+                            
+    Driver Name:            display.inf
+    Provider Name:          Microsoft
+    Class Name:             Display
+    Class GUID:             {4d36e968-e325-11ce-bfc1-08002be10318}
+    Driver Version:         06/21/2006 10.0.26100.1
+    Signer Name:            Microsoft Windows
+    Matching Device ID:     PCI\CC_0300
+    Driver Rank:            00FB2008
+    Driver Status:          Outranked
+
+Instance ID:                PCI\VEN_10DE&DEV_28E0&SUBSYS_3C5117AA&REV_A1\4&d0bdf66&0&0009
+Device Description:         NVIDIA GeForce RTX 4060 Laptop GPU
+Class Name:                 Display
+Class GUID:                 {4d36e968-e325-11ce-bfc1-08002be10318}
+Manufacturer Name:          NVIDIA
+Status:                     Started
+Driver Name:                oem2.inf
+Hardware IDs:               PCI\VEN_10DE&DEV_28E0&SUBSYS_3C5117AA&REV_A1
+                            PCI\VEN_10DE&DEV_28E0&SUBSYS_3C5117AA
+                            PCI\VEN_10DE&DEV_28E0&CC_030000
+                            PCI\VEN_10DE&DEV_28E0&CC_0300
+Compatible IDs:             PCI\VEN_10DE&DEV_28E0&REV_A1
+                            PCI\VEN_10DE&DEV_28E0
+                            PCI\VEN_10DE&CC_030000
+                            PCI\VEN_10DE&CC_0300
+                            PCI\VEN_10DE
+                            PCI\CC_030000&DT_1
+                            PCI\CC_030000
+                            PCI\CC_0300&DT_1
+                            PCI\CC_0300
+Service:                    nvlddmkm
+Matching Drivers:
+    Driver Name:            oem2.inf
+    Original Name:          nvlt.inf
+    Provider Name:          NVIDIA
+    Class Name:             Display
+    Class GUID:             {4d36e968-e325-11ce-bfc1-08002be10318}
+    Driver Version:         08/14/2024 32.0.15.6094
+    Signer Name:            Microsoft Windows Hardware Compatibility Publisher
+    Matching Device ID:     PCI\VEN_10DE&DEV_28E0&SUBSYS_3C5117AA
+    Driver Rank:            00CF0001
+    Driver Status:          Best Ranked / Installed
+                            
+    Driver Name:            display.inf
+    Provider Name:          Microsoft
+    Class Name:             Display
+    Class GUID:             {4d36e968-e325-11ce-bfc1-08002be10318}
+    Driver Version:         06/21/2006 10.0.26100.1
+    Signer Name:            Microsoft Windows
+    Matching Device ID:     PCI\CC_0300
+    Driver Rank:            00FB2008
+    Driver Status:          Outranked
+
+Instance ID:                SWD\RemoteDisplayEnum\RdpIdd_IndirectDisplay&SessionId_0001
+Device Description:         Microsoft Remote Display Adapter
+Class Name:                 Display
+Class GUID:                 {4d36e968-e325-11ce-bfc1-08002be10318}
+Manufacturer Name:          Microsoft
+Status:                     Disconnected
+Driver Name:                rdpidd.inf
+Hardware IDs:               RdpIdd_IndirectDisplay
+Compatible IDs:             RdpIdd_IndirectDisplay
+                            SWD\Generic
+Service:                    WUDFRd
+Upper Filters:              IndirectKmd
+Matching Drivers:
+    Driver Name:            rdpidd.inf
+    Provider Name:          Microsoft
+    Class Name:             Display
+    Class GUID:             {4d36e968-e325-11ce-bfc1-08002be10318}
+    Driver Version:         06/21/2006 10.0.26100.33648
+    Signer Name:            Microsoft Windows
+    Matching Device ID:     RdpIdd_IndirectDisplay
+    Driver Rank:            00FF0000
+    Driver Status:          Best Ranked / Installed
+                            
+    Driver Name:            rdpidd.inf
+    Provider Name:          Microsoft
+    Class Name:             Display
+    Class GUID:             {4d36e968-e325-11ce-bfc1-08002be10318}
+    Driver Version:         06/21/2006 10.0.26100.33648
+    Signer Name:            Microsoft Windows
+    Matching Device ID:     RdpIdd_IndirectDisplay
+    Driver Rank:            00FF2000
+    Driver Status:          Outranked
+
+Instance ID:                SWD\RemoteDisplayEnum\RdpIdd_IndirectDisplay&SessionId_0002
+Device Description:         Microsoft Remote Display Adapter
+Class Name:                 Display
+Class GUID:                 {4d36e968-e325-11ce-bfc1-08002be10318}
+Manufacturer Name:          Microsoft
+Status:                     Disconnected
+Driver Name:                rdpidd.inf
+Hardware IDs:               RdpIdd_IndirectDisplay
+Compatible IDs:             RdpIdd_IndirectDisplay
+                            SWD\Generic
+Service:                    WUDFRd
+Upper Filters:              IndirectKmd
+Matching Drivers:
+    Driver Name:            rdpidd.inf
+    Provider Name:          Microsoft
+    Class Name:             Display
+    Class GUID:             {4d36e968-e325-11ce-bfc1-08002be10318}
+    Driver Version:         06/21/2006 10.0.26100.33648
+    Signer Name:            Microsoft Windows
+    Matching Device ID:     RdpIdd_IndirectDisplay
+    Driver Rank:            00FF0000
+    Driver Status:          Best Ranked / Installed
+                            
+    Driver Name:            rdpidd.inf
+    Provider Name:          Microsoft
+    Class Name:             Display
+    Class GUID:             {4d36e968-e325-11ce-bfc1-08002be10318}
+    Driver Version:         06/21/2006 10.0.26100.33648
+    Signer Name:            Microsoft Windows
+    Matching Device ID:     RdpIdd_IndirectDisplay
+    Driver Rank:            00FF2000
+    Driver Status:          Outranked
+

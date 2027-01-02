@@ -1,0 +1,607 @@
+diff --git a/dist/m4/u0413053.inf b/dist/m4/derived.inf
+index b036aef..fff16ab 100644
+--- a/dist/m4/u0413053.inf
++++ b/dist/m4/derived.inf
+@@ -10,7 +10,7 @@
+ 
+ [Version]
+ Signature="$Windows NT$"
+-Provider=%ATI%
++Provider="Core M4 Lab"
+ ClassGUID={4D36E968-E325-11CE-BFC1-08002BE10318}
+ Class=Display
+ DriverVer=02/18/2025, 32.0.11016.14003
+@@ -66,415 +66,16 @@ ExcludeFromSelect=*
+ ;
+ 
+ [Manufacturer]
+-%ATI% = ATI.Mfg, NTamd64.10.0.1..16299, NTamd64.10.0.1, NTamd64.6.0.1, NTamd64.6.1.1, NTamd64.6.2.1, NTamd64.6.3.1
++%ATI% = ATI.Mfg, NTamd64.10.0.3..26100
+ 
+-[ATI.Mfg.NTamd64.10.0.1..16299]
+-"%AMD164E.1%" = ati2mtag_DragonRange, PCI\VEN_1002&DEV_164E&SUBSYS_3C4A17AA&REV_D8
+-"%AMD164E.2%" = ati2mtag_DragonRange, PCI\VEN_1002&DEV_164E&SUBSYS_3C4A17AA&REV_D9
+-"%AMD164E.3%" = ati2mtag_DragonRange, PCI\VEN_1002&DEV_164E&SUBSYS_3C4A17AA&REV_DA
+-"%AMD164E.4%" = ati2mtag_DragonRange, PCI\VEN_1002&DEV_164E&SUBSYS_3C4A17AA&REV_DB
+-"%AMD164E.5%" = ati2mtag_DragonRange, PCI\VEN_1002&DEV_164E&SUBSYS_3C4B17AA&REV_D8
+-"%AMD164E.6%" = ati2mtag_DragonRange, PCI\VEN_1002&DEV_164E&SUBSYS_3C4B17AA&REV_D9
+-"%AMD164E.7%" = ati2mtag_DragonRange, PCI\VEN_1002&DEV_164E&SUBSYS_3C4B17AA&REV_DA
+-"%AMD164E.8%" = ati2mtag_DragonRange, PCI\VEN_1002&DEV_164E&SUBSYS_3C4B17AA&REV_DB
+-"%AMD164E.9%" = ati2mtag_DragonRange, PCI\VEN_1002&DEV_164E&SUBSYS_3C4D17AA&REV_D8
+-"%AMD164E.10%" = ati2mtag_DragonRange, PCI\VEN_1002&DEV_164E&SUBSYS_3C4D17AA&REV_D9
+-"%AMD164E.11%" = ati2mtag_DragonRange, PCI\VEN_1002&DEV_164E&SUBSYS_3C4D17AA&REV_DA
+-"%AMD164E.12%" = ati2mtag_DragonRange, PCI\VEN_1002&DEV_164E&SUBSYS_3C4D17AA&REV_DB
+-"%AMD164E.13%" = ati2mtag_DragonRange, PCI\VEN_1002&DEV_164E&SUBSYS_3C4E17AA&REV_D8
+-"%AMD164E.14%" = ati2mtag_DragonRange, PCI\VEN_1002&DEV_164E&SUBSYS_3C4E17AA&REV_D9
+-"%AMD164E.15%" = ati2mtag_DragonRange, PCI\VEN_1002&DEV_164E&SUBSYS_3C4E17AA&REV_DA
+-"%AMD164E.16%" = ati2mtag_DragonRange, PCI\VEN_1002&DEV_164E&SUBSYS_3C4E17AA&REV_DB
+-"%AMD164E.17%" = ati2mtag_DragonRange, PCI\VEN_1002&DEV_164E&SUBSYS_3C4F17AA&REV_D8
+-"%AMD164E.18%" = ati2mtag_DragonRange, PCI\VEN_1002&DEV_164E&SUBSYS_3C4F17AA&REV_D9
+-"%AMD164E.19%" = ati2mtag_DragonRange, PCI\VEN_1002&DEV_164E&SUBSYS_3C4F17AA&REV_DA
+-"%AMD164E.20%" = ati2mtag_DragonRange, PCI\VEN_1002&DEV_164E&SUBSYS_3C4F17AA&REV_DB
++[ATI.Mfg.NTamd64.10.0.3..26100]
+ "%AMD164E.21%" = ati2mtag_DragonRange, PCI\VEN_1002&DEV_164E&SUBSYS_3C5117AA&REV_D8
+-"%AMD164E.22%" = ati2mtag_DragonRange, PCI\VEN_1002&DEV_164E&SUBSYS_3C5117AA&REV_D9
+-"%AMD164E.23%" = ati2mtag_DragonRange, PCI\VEN_1002&DEV_164E&SUBSYS_3C5117AA&REV_DA
+-"%AMD164E.24%" = ati2mtag_DragonRange, PCI\VEN_1002&DEV_164E&SUBSYS_3C5117AA&REV_DB
+-"%AMD164E.25%" = ati2mtag_DragonRange, PCI\VEN_1002&DEV_164E&SUBSYS_3C5217AA&REV_D8
+-"%AMD164E.26%" = ati2mtag_DragonRange, PCI\VEN_1002&DEV_164E&SUBSYS_3C5217AA&REV_D9
+-"%AMD164E.27%" = ati2mtag_DragonRange, PCI\VEN_1002&DEV_164E&SUBSYS_3C5217AA&REV_DA
+-"%AMD164E.28%" = ati2mtag_DragonRange, PCI\VEN_1002&DEV_164E&SUBSYS_3C5217AA&REV_DB
+-"%AMD164E.29%" = ati2mtag_DragonRange, PCI\VEN_1002&DEV_164E&SUBSYS_3C5317AA&REV_D8
+-"%AMD164E.30%" = ati2mtag_DragonRange, PCI\VEN_1002&DEV_164E&SUBSYS_3C5317AA&REV_D9
+-"%AMD164E.31%" = ati2mtag_DragonRange, PCI\VEN_1002&DEV_164E&SUBSYS_3C5317AA&REV_DA
+-"%AMD164E.32%" = ati2mtag_DragonRange, PCI\VEN_1002&DEV_164E&SUBSYS_3C5317AA&REV_DB
+-"%AMD164E.33%" = ati2mtag_DragonRange, PCI\VEN_1002&DEV_164E&SUBSYS_3C5517AA&REV_D8
+-"%AMD164E.34%" = ati2mtag_DragonRange, PCI\VEN_1002&DEV_164E&SUBSYS_3C5517AA&REV_D9
+-"%AMD164E.35%" = ati2mtag_DragonRange, PCI\VEN_1002&DEV_164E&SUBSYS_3C5517AA&REV_DA
+-"%AMD164E.36%" = ati2mtag_DragonRange, PCI\VEN_1002&DEV_164E&SUBSYS_3C5517AA&REV_DB
+-"%AMD164E.37%" = ati2mtag_DragonRange, PCI\VEN_1002&DEV_164E&SUBSYS_3C5617AA&REV_D8
+-"%AMD164E.38%" = ati2mtag_DragonRange, PCI\VEN_1002&DEV_164E&SUBSYS_3C5617AA&REV_D9
+-"%AMD164E.39%" = ati2mtag_DragonRange, PCI\VEN_1002&DEV_164E&SUBSYS_3C5617AA&REV_DA
+-"%AMD164E.40%" = ati2mtag_DragonRange, PCI\VEN_1002&DEV_164E&SUBSYS_3C5617AA&REV_DB
+-"%AMD164E.41%" = ati2mtag_DragonRange, PCI\VEN_1002&DEV_164E&SUBSYS_3C5717AA&REV_D8
+-"%AMD164E.42%" = ati2mtag_DragonRange, PCI\VEN_1002&DEV_164E&SUBSYS_3C5717AA&REV_D9
+-"%AMD164E.43%" = ati2mtag_DragonRange, PCI\VEN_1002&DEV_164E&SUBSYS_3C5717AA&REV_DA
+-"%AMD164E.44%" = ati2mtag_DragonRange, PCI\VEN_1002&DEV_164E&SUBSYS_3C5717AA&REV_DB
+-"%AMD164E.45%" = ati2mtag_DragonRange, PCI\VEN_1002&DEV_164E&SUBSYS_3C5917AA&REV_D8
+-"%AMD164E.46%" = ati2mtag_DragonRange, PCI\VEN_1002&DEV_164E&SUBSYS_3C5917AA&REV_D9
+-"%AMD164E.47%" = ati2mtag_DragonRange, PCI\VEN_1002&DEV_164E&SUBSYS_3C5917AA&REV_DA
+-"%AMD164E.48%" = ati2mtag_DragonRange, PCI\VEN_1002&DEV_164E&SUBSYS_3C5917AA&REV_DB
+-"%AMD164E.49%" = ati2mtag_DragonRange, PCI\VEN_1002&DEV_164E&SUBSYS_3C5A17AA&REV_D8
+-"%AMD164E.50%" = ati2mtag_DragonRange, PCI\VEN_1002&DEV_164E&SUBSYS_3C5A17AA&REV_D9
+-"%AMD164E.51%" = ati2mtag_DragonRange, PCI\VEN_1002&DEV_164E&SUBSYS_3C5A17AA&REV_DA
+-"%AMD164E.52%" = ati2mtag_DragonRange, PCI\VEN_1002&DEV_164E&SUBSYS_3C5A17AA&REV_DB
+-"%AMD164E.53%" = ati2mtag_DragonRange, PCI\VEN_1002&DEV_164E&SUBSYS_3C5B17AA&REV_D8
+-"%AMD164E.54%" = ati2mtag_DragonRange, PCI\VEN_1002&DEV_164E&SUBSYS_3C5B17AA&REV_D9
+-"%AMD164E.55%" = ati2mtag_DragonRange, PCI\VEN_1002&DEV_164E&SUBSYS_3C5B17AA&REV_DA
+-"%AMD164E.56%" = ati2mtag_DragonRange, PCI\VEN_1002&DEV_164E&SUBSYS_3C5B17AA&REV_DB
+-"%AMD164E.57%" = ati2mtag_DragonRange, PCI\VEN_1002&DEV_164E&SUBSYS_3C5D17AA&REV_D8
+-"%AMD164E.58%" = ati2mtag_DragonRange, PCI\VEN_1002&DEV_164E&SUBSYS_3C5D17AA&REV_D9
+-"%AMD164E.59%" = ati2mtag_DragonRange, PCI\VEN_1002&DEV_164E&SUBSYS_3C5D17AA&REV_DA
+-"%AMD164E.60%" = ati2mtag_DragonRange, PCI\VEN_1002&DEV_164E&SUBSYS_3C5D17AA&REV_DB
+-"%AMD164E.61%" = ati2mtag_DragonRange, PCI\VEN_1002&DEV_164E&SUBSYS_3C5E17AA&REV_D8
+-"%AMD164E.62%" = ati2mtag_DragonRange, PCI\VEN_1002&DEV_164E&SUBSYS_3C5E17AA&REV_D9
+-"%AMD164E.63%" = ati2mtag_DragonRange, PCI\VEN_1002&DEV_164E&SUBSYS_3C5E17AA&REV_DA
+-"%AMD164E.64%" = ati2mtag_DragonRange, PCI\VEN_1002&DEV_164E&SUBSYS_3C5E17AA&REV_DB
+-"%AMD164E.65%" = ati2mtag_DragonRange, PCI\VEN_1002&DEV_164E&SUBSYS_3C5F17AA&REV_D8
+-"%AMD164E.66%" = ati2mtag_DragonRange, PCI\VEN_1002&DEV_164E&SUBSYS_3C5F17AA&REV_D9
+-"%AMD164E.67%" = ati2mtag_DragonRange, PCI\VEN_1002&DEV_164E&SUBSYS_3C5F17AA&REV_DA
+-"%AMD164E.68%" = ati2mtag_DragonRange, PCI\VEN_1002&DEV_164E&SUBSYS_3C5F17AA&REV_DB
+-"%AMD164E.69%" = ati2mtag_DragonRange, PCI\VEN_1002&DEV_164E&SUBSYS_3C6017AA&REV_D8
+-"%AMD164E.70%" = ati2mtag_DragonRange, PCI\VEN_1002&DEV_164E&SUBSYS_3C6017AA&REV_D9
+-"%AMD164E.71%" = ati2mtag_DragonRange, PCI\VEN_1002&DEV_164E&SUBSYS_3C6017AA&REV_DA
+-"%AMD164E.72%" = ati2mtag_DragonRange, PCI\VEN_1002&DEV_164E&SUBSYS_3C6017AA&REV_DB
+-"%AMD164E.73%" = ati2mtag_DragonRange, PCI\VEN_1002&DEV_164E&SUBSYS_3C6117AA&REV_D8
+-"%AMD164E.74%" = ati2mtag_DragonRange, PCI\VEN_1002&DEV_164E&SUBSYS_3C6117AA&REV_D9
+-"%AMD164E.75%" = ati2mtag_DragonRange, PCI\VEN_1002&DEV_164E&SUBSYS_3C6117AA&REV_DA
+-"%AMD164E.76%" = ati2mtag_DragonRange, PCI\VEN_1002&DEV_164E&SUBSYS_3C6117AA&REV_DB
+-"%AMD164E.77%" = ati2mtag_DragonRange, PCI\VEN_1002&DEV_164E&SUBSYS_3C6217AA&REV_D8
+-"%AMD164E.78%" = ati2mtag_DragonRange, PCI\VEN_1002&DEV_164E&SUBSYS_3C6217AA&REV_D9
+-"%AMD164E.79%" = ati2mtag_DragonRange, PCI\VEN_1002&DEV_164E&SUBSYS_3C6217AA&REV_DA
+-"%AMD164E.80%" = ati2mtag_DragonRange, PCI\VEN_1002&DEV_164E&SUBSYS_3C6217AA&REV_DB
+-"%AMD164E.81%" = ati2mtag_DragonRange, PCI\VEN_1002&DEV_164E&SUBSYS_3C6417AA&REV_D8
+-"%AMD164E.82%" = ati2mtag_DragonRange, PCI\VEN_1002&DEV_164E&SUBSYS_3C6417AA&REV_D9
+-"%AMD164E.83%" = ati2mtag_DragonRange, PCI\VEN_1002&DEV_164E&SUBSYS_3C6417AA&REV_DA
+-"%AMD164E.84%" = ati2mtag_DragonRange, PCI\VEN_1002&DEV_164E&SUBSYS_3C6417AA&REV_DB
+-"%AMD164E.85%" = ati2mtag_DragonRange, PCI\VEN_1002&DEV_164E&SUBSYS_3C6517AA&REV_D8
+-"%AMD164E.86%" = ati2mtag_DragonRange, PCI\VEN_1002&DEV_164E&SUBSYS_3C6517AA&REV_D9
+-"%AMD164E.87%" = ati2mtag_DragonRange, PCI\VEN_1002&DEV_164E&SUBSYS_3C6517AA&REV_DA
+-"%AMD164E.88%" = ati2mtag_DragonRange, PCI\VEN_1002&DEV_164E&SUBSYS_3C6517AA&REV_DB
+-"%AMD164E.89%" = ati2mtag_DragonRange, PCI\VEN_1002&DEV_164E&SUBSYS_3C6617AA&REV_D8
+-"%AMD164E.90%" = ati2mtag_DragonRange, PCI\VEN_1002&DEV_164E&SUBSYS_3C6617AA&REV_D9
+-"%AMD164E.91%" = ati2mtag_DragonRange, PCI\VEN_1002&DEV_164E&SUBSYS_3C6617AA&REV_DA
+-"%AMD164E.92%" = ati2mtag_DragonRange, PCI\VEN_1002&DEV_164E&SUBSYS_3C6617AA&REV_DB
+-"%AMD164E.93%" = ati2mtag_DragonRange, PCI\VEN_1002&DEV_164E&SUBSYS_3C6817AA&REV_D8
+-"%AMD164E.94%" = ati2mtag_DragonRange, PCI\VEN_1002&DEV_164E&SUBSYS_3C6817AA&REV_D9
+-"%AMD164E.95%" = ati2mtag_DragonRange, PCI\VEN_1002&DEV_164E&SUBSYS_3C6817AA&REV_DA
+-"%AMD164E.96%" = ati2mtag_DragonRange, PCI\VEN_1002&DEV_164E&SUBSYS_3C6817AA&REV_DB
+-"%AMD164E.97%" = ati2mtag_DragonRange, PCI\VEN_1002&DEV_164E&SUBSYS_3C6917AA&REV_D8
+-"%AMD164E.98%" = ati2mtag_DragonRange, PCI\VEN_1002&DEV_164E&SUBSYS_3C6917AA&REV_D9
+-"%AMD164E.99%" = ati2mtag_DragonRange, PCI\VEN_1002&DEV_164E&SUBSYS_3C6917AA&REV_DA
+-"%AMD164E.100%" = ati2mtag_DragonRange, PCI\VEN_1002&DEV_164E&SUBSYS_3C6917AA&REV_DB
+-"%AMD164E.101%" = ati2mtag_DragonRange, PCI\VEN_1002&DEV_164E&SUBSYS_3C6A17AA&REV_D8
+-"%AMD164E.102%" = ati2mtag_DragonRange, PCI\VEN_1002&DEV_164E&SUBSYS_3C6A17AA&REV_D9
+-"%AMD164E.103%" = ati2mtag_DragonRange, PCI\VEN_1002&DEV_164E&SUBSYS_3C6A17AA&REV_DA
+-"%AMD164E.104%" = ati2mtag_DragonRange, PCI\VEN_1002&DEV_164E&SUBSYS_3C6A17AA&REV_DB
+-"%AMD164E.105%" = ati2mtag_DragonRange, PCI\VEN_1002&DEV_164E&SUBSYS_3C6C17AA&REV_D8
+-"%AMD164E.106%" = ati2mtag_DragonRange, PCI\VEN_1002&DEV_164E&SUBSYS_3C6C17AA&REV_D9
+-"%AMD164E.107%" = ati2mtag_DragonRange, PCI\VEN_1002&DEV_164E&SUBSYS_3C6C17AA&REV_DA
+-"%AMD164E.108%" = ati2mtag_DragonRange, PCI\VEN_1002&DEV_164E&SUBSYS_3C6C17AA&REV_DB
+-"%AMD164E.109%" = ati2mtag_DragonRange, PCI\VEN_1002&DEV_164E&SUBSYS_3C6D17AA&REV_D8
+-"%AMD164E.110%" = ati2mtag_DragonRange, PCI\VEN_1002&DEV_164E&SUBSYS_3C6D17AA&REV_D9
+-"%AMD164E.111%" = ati2mtag_DragonRange, PCI\VEN_1002&DEV_164E&SUBSYS_3C6D17AA&REV_DA
+-"%AMD164E.112%" = ati2mtag_DragonRange, PCI\VEN_1002&DEV_164E&SUBSYS_3C6D17AA&REV_DB
+-"%AMD164E.113%" = ati2mtag_DragonRange, PCI\VEN_1002&DEV_164E&SUBSYS_3C6E17AA&REV_D8
+-"%AMD164E.114%" = ati2mtag_DragonRange, PCI\VEN_1002&DEV_164E&SUBSYS_3C6E17AA&REV_D9
+-"%AMD164E.115%" = ati2mtag_DragonRange, PCI\VEN_1002&DEV_164E&SUBSYS_3C6E17AA&REV_DA
+-"%AMD164E.116%" = ati2mtag_DragonRange, PCI\VEN_1002&DEV_164E&SUBSYS_3C6E17AA&REV_DB
+-"%AMD164E.117%" = ati2mtag_DragonRange, PCI\VEN_1002&DEV_164E&SUBSYS_3C7017AA&REV_D8
+-"%AMD164E.118%" = ati2mtag_DragonRange, PCI\VEN_1002&DEV_164E&SUBSYS_3C7017AA&REV_D9
+-"%AMD164E.119%" = ati2mtag_DragonRange, PCI\VEN_1002&DEV_164E&SUBSYS_3C7017AA&REV_DA
+-"%AMD164E.120%" = ati2mtag_DragonRange, PCI\VEN_1002&DEV_164E&SUBSYS_3C7017AA&REV_DB
+-"%AMD164E.121%" = ati2mtag_DragonRange, PCI\VEN_1002&DEV_164E&SUBSYS_3C7117AA&REV_D8
+-"%AMD164E.122%" = ati2mtag_DragonRange, PCI\VEN_1002&DEV_164E&SUBSYS_3C7117AA&REV_D9
+-"%AMD164E.123%" = ati2mtag_DragonRange, PCI\VEN_1002&DEV_164E&SUBSYS_3C7117AA&REV_DA
+-"%AMD164E.124%" = ati2mtag_DragonRange, PCI\VEN_1002&DEV_164E&SUBSYS_3C7117AA&REV_DB
+-"%AMD164E.125%" = ati2mtag_DragonRange, PCI\VEN_1002&DEV_164E&SUBSYS_3C7217AA&REV_D8
+-"%AMD164E.126%" = ati2mtag_DragonRange, PCI\VEN_1002&DEV_164E&SUBSYS_3C7217AA&REV_D9
+-"%AMD164E.127%" = ati2mtag_DragonRange, PCI\VEN_1002&DEV_164E&SUBSYS_3C7217AA&REV_DA
+-"%AMD164E.128%" = ati2mtag_DragonRange, PCI\VEN_1002&DEV_164E&SUBSYS_3C7217AA&REV_DB
+-"%AMD164E.129%" = ati2mtag_DragonRange, PCI\VEN_1002&DEV_164E&SUBSYS_3C7417AA&REV_D8
+-"%AMD164E.130%" = ati2mtag_DragonRange, PCI\VEN_1002&DEV_164E&SUBSYS_3C7417AA&REV_D9
+-"%AMD164E.131%" = ati2mtag_DragonRange, PCI\VEN_1002&DEV_164E&SUBSYS_3C7417AA&REV_DA
+-"%AMD164E.132%" = ati2mtag_DragonRange, PCI\VEN_1002&DEV_164E&SUBSYS_3C7417AA&REV_DB
+-"%AMD164E.133%" = ati2mtag_DragonRange, PCI\VEN_1002&DEV_164E&SUBSYS_3C7517AA&REV_D8
+-"%AMD164E.134%" = ati2mtag_DragonRange, PCI\VEN_1002&DEV_164E&SUBSYS_3C7517AA&REV_D9
+-"%AMD164E.135%" = ati2mtag_DragonRange, PCI\VEN_1002&DEV_164E&SUBSYS_3C7517AA&REV_DA
+-"%AMD164E.136%" = ati2mtag_DragonRange, PCI\VEN_1002&DEV_164E&SUBSYS_3C7517AA&REV_DB
+-"%AMD164E.137%" = ati2mtag_DragonRange, PCI\VEN_1002&DEV_164E&SUBSYS_3C7617AA&REV_D8
+-"%AMD164E.138%" = ati2mtag_DragonRange, PCI\VEN_1002&DEV_164E&SUBSYS_3C7617AA&REV_D9
+-"%AMD164E.139%" = ati2mtag_DragonRange, PCI\VEN_1002&DEV_164E&SUBSYS_3C7617AA&REV_DA
+-"%AMD164E.140%" = ati2mtag_DragonRange, PCI\VEN_1002&DEV_164E&SUBSYS_3C7617AA&REV_DB
+-"%AMD164E.141%" = ati2mtag_DragonRange, PCI\VEN_1002&DEV_164E&SUBSYS_3C7717AA&REV_D8
+-"%AMD164E.142%" = ati2mtag_DragonRange, PCI\VEN_1002&DEV_164E&SUBSYS_3C7717AA&REV_D9
+-"%AMD164E.143%" = ati2mtag_DragonRange, PCI\VEN_1002&DEV_164E&SUBSYS_3C7717AA&REV_DA
+-"%AMD164E.144%" = ati2mtag_DragonRange, PCI\VEN_1002&DEV_164E&SUBSYS_3C7717AA&REV_DB
+-"%AMD9400.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_9400
+-"%AMD9403.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_9403
+-"%AMD9405.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_9405
+-"%AMD940A.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_940A
+-"%AMD940B.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_940B
+-"%AMD940F.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_940F
+-"%AMD9440.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_9440
+-"%AMD9441.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_9441
+-"%AMD9442.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_9442
+-"%AMD9443.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_9443
+-"%AMD9444.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_9444
+-"%AMD944A.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_944A
+-"%AMD944C.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_944C
+-"%AMD944E.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_944E
+-"%AMD9450.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_9450
+-"%AMD9452.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_9452
+-"%AMD9456.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_9456
+-"%AMD945A.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_945A
+-"%AMD9460.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_9460
+-"%AMD9462.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_9462
+-"%AMD9480.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_9480
+-"%AMD9488.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_9488
+-"%AMD9490.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_9490
+-"%AMD9491.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_9491
+-"%AMD9495.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_9495
+-"%AMD9498.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_9498
+-"%AMD949C.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_949C
+-"%AMD949E.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_949E
+-"%AMD949F.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_949F
+-"%AMD94A0.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_94A0
+-"%AMD94A1.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_94A1
+-"%AMD94A3.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_94A3
+-"%AMD94B3.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_94B3
+-"%AMD94B4.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_94B4
+-"%AMD94B5.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_94B5
+-"%AMD94C1.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_94C1
+-"%AMD94C3.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_94C3
+-"%AMD94C4.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_94C4
+-"%AMD94C6.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_94C6
+-"%AMD94C7.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_94C7
+-"%AMD94C8.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_94C8
+-"%AMD94C9.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_94C9
+-"%AMD94CB.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_94CB
+-"%AMD94CC.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_94CC
+-"%AMD9501.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_9501
+-"%AMD9504.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_9504
+-"%AMD9505.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_9505
+-"%AMD9506.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_9506
+-"%AMD9507.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_9507
+-"%AMD9508.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_9508
+-"%AMD9509.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_9509
+-"%AMD950F.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_950F
+-"%AMD9511.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_9511
+-"%AMD9513.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_9513
+-"%AMD9515.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_9515
+-"%AMD9519.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_9519
+-"%AMD9540.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_9540
+-"%AMD954F.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_954F
+-"%AMD9552.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_9552
+-"%AMD9553.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_9553
+-"%AMD9555.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_9555
+-"%AMD9557.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_9557
+-"%AMD955F.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_955F
+-"%AMD9581.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_9581
+-"%AMD9583.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_9583
+-"%AMD9586.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_9586
+-"%AMD9587.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_9587
+-"%AMD9588.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_9588
+-"%AMD9589.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_9589
+-"%AMD958A.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_958A
+-"%AMD958B.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_958B
+-"%AMD958C.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_958C
+-"%AMD958D.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_958D
+-"%AMD9591.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_9591
+-"%AMD9593.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_9593
+-"%AMD9596.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_9596
+-"%AMD9598.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_9598
+-"%AMD95C0.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_95C0
+-"%AMD95C2.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_95C2
+-"%AMD95C4.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_95C4
+-"%AMD95C5.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_95C5
+-"%AMD95C6.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_95C6
+-"%AMD95C9.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_95C9
+-"%AMD95CC.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_95CC
+-"%AMD95CD.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_95CD
+-"%AMD95CE.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_95CE
+-"%AMD95CF.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_95CF
+-"%AMD9610.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_9610
+-"%AMD9611.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_9611
+-"%AMD9612.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_9612
+-"%AMD9613.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_9613
+-"%AMD9614.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_9614
+-"%AMD9615.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_9615
+-"%AMD9616.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_9616
+-"%AMD9710.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_9710
+-"%AMD9712.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_9712
+-"%AMD9713.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_9713
+-"%AMD9714.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_9714
+-"%AMD9715.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_9715
+-"%AMD6700.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_6700
+-"%AMD6701.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_6701
+-"%AMD6702.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_6702
+-"%AMD6703.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_6703
+-"%AMD6704.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_6704
+-"%AMD6705.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_6705
+-"%AMD6706.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_6706
+-"%AMD6707.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_6707
+-"%AMD6708.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_6708
+-"%AMD6709.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_6709
+-"%AMD6718.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_6718
+-"%AMD6719.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_6719
+-"%AMD671C.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_671C
+-"%AMD671D.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_671D
+-"%AMD671F.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_671F
+-"%AMD6720.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_6720
+-"%AMD6721.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_6721
+-"%AMD6722.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_6722
+-"%AMD6723.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_6723
+-"%AMD6724.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_6724
+-"%AMD6725.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_6725
+-"%AMD6726.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_6726
+-"%AMD6727.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_6727
+-"%AMD6728.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_6728
+-"%AMD6729.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_6729
+-"%AMD6738.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_6738
+-"%AMD6739.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_6739
+-"%AMD673E.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_673E
+-"%AMD6740.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_6740
+-"%AMD6741.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_6741
+-"%AMD6742.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_6742
+-"%AMD6743.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_6743
+-"%AMD6744.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_6744
+-"%AMD6746.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_6746
+-"%AMD6747.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_6747
+-"%AMD6748.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_6748
+-"%AMD6749.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_6749
+-"%AMD674A.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_674A
+-"%AMD6750.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_6750
+-"%AMD6751.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_6751
+-"%AMD6758.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_6758
+-"%AMD6759.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_6759
+-"%AMD675B.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_675B
+-"%AMD675D.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_675D
+-"%AMD675F.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_675F
+-"%AMD6760.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_6760
+-"%AMD6761.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_6761
+-"%AMD6762.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_6762
+-"%AMD6763.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_6763
+-"%AMD6764.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_6764
+-"%AMD6765.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_6765
+-"%AMD6766.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_6766
+-"%AMD6767.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_6767
+-"%AMD6768.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_6768
+-"%AMD6770.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_6770
+-"%AMD6771.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_6771
+-"%AMD6772.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_6772
+-"%AMD6778.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_6778
+-"%AMD6779.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_6779
+-"%AMD677B.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_677B
+-"%AMD6840.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_6840
+-"%AMD6841.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_6841
+-"%AMD6842.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_6842
+-"%AMD6843.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_6843
+-"%AMD6849.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_6849
+-"%AMD684C.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_684C
+-"%AMD6850.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_6850
+-"%AMD6858.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_6858
+-"%AMD6859.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_6859
+-"%AMD6880.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_6880
+-"%AMD6888.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_6888
+-"%AMD6889.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_6889
+-"%AMD688A.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_688A
+-"%AMD688C.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_688C
+-"%AMD688D.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_688D
+-"%AMD6898.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_6898
+-"%AMD6899.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_6899
+-"%AMD689B.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_689B
+-"%AMD689C.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_689C
+-"%AMD689D.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_689D
+-"%AMD689E.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_689E
+-"%AMD68A0.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_68A0
+-"%AMD68A1.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_68A1
+-"%AMD68A8.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_68A8
+-"%AMD68A9.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_68A9
+-"%AMD68B0.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_68B0
+-"%AMD68B8.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_68B8
+-"%AMD68B9.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_68B9
+-"%AMD68BA.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_68BA
+-"%AMD68BE.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_68BE
+-"%AMD68BF.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_68BF
+-"%AMD68C0.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_68C0
+-"%AMD68C1.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_68C1
+-"%AMD68C7.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_68C7
+-"%AMD68C8.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_68C8
+-"%AMD68C9.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_68C9
+-"%AMD68D8.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_68D8
+-"%AMD68D9.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_68D9
+-"%AMD68DA.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_68DA
+-"%AMD68DE.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_68DE
+-"%AMD68E0.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_68E0
+-"%AMD68E1.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_68E1
+-"%AMD68E4.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_68E4
+-"%AMD68E5.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_68E5
+-"%AMD68E8.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_68E8
+-"%AMD68E9.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_68E9
+-"%AMD68F1.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_68F1
+-"%AMD68F2.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_68F2
+-"%AMD68F8.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_68F8
+-"%AMD68F9.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_68F9
+-"%AMD68FA.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_68FA
+-"%AMD68FE.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_68FE
+-"%AMD964E.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_964E
+-"%AMD964F.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_964F
+-"%AMD9900.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_9900
+-"%AMD9901.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_9901
+-"%AMD9903.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_9903
+-"%AMD9904.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_9904
+-"%AMD9905.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_9905
+-"%AMD9906.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_9906
+-"%AMD9907.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_9907
+-"%AMD9908.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_9908
+-"%AMD9909.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_9909
+-"%AMD990A.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_990A
+-"%AMD990B.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_990B
+-"%AMD990C.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_990C
+-"%AMD990D.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_990D
+-"%AMD990E.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_990E
+-"%AMD990F.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_990F
+-"%AMD9910.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_9910
+-"%AMD9913.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_9913
+-"%AMD9917.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_9917
+-"%AMD9918.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_9918
+-"%AMD9919.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_9919
+-"%AMD9990.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_9990
+-"%AMD9991.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_9991
+-"%AMD9992.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_9992
+-"%AMD9993.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_9993
+-"%AMD9994.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_9994
+-"%AMD9995.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_9995
+-"%AMD9996.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_9996
+-"%AMD9997.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_9997
+-"%AMD9998.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_9998
+-"%AMD9999.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_9999
+-"%AMD999A.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_999A
+-"%AMD999B.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_999B
+-"%AMD999C.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_999C
+-"%AMD999D.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_999D
+-"%AMD99A0.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_99A0
+-"%AMD99A2.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_99A2
+-"%AMD99A4.1%" = ati2mtag_Legacy, PCI\VEN_1002&DEV_99A4
+-
+-;
+-; General installation section
+-;
+-
+ [ati2mtag_DragonRange]
+ FeatureScore=CF
+ CopyFiles=DS.Graphics
+ CopyFiles=DS.Graphics2
+ CopyFiles=DS.System32
+ CopyFiles=DS.SysWow64
+-CopyFiles = R300.AMDKMPFD
+ AddReg = ati2mtag_SoftwareDeviceSettings
+ AddReg = ati2mtag_NAVIA_SoftwareDeviceSettings
+ AddReg = ati2mtag_Raphael_SoftwareDeviceSettings
+@@ -494,12 +95,7 @@ DelReg = ati2mtag_RemoveDeviceSettings
+ AddReg = MFTENCRegister
+ AddReg = MFTMJPEGRegister
+ AddReg = MFTHEVCRegister
+-CopyINF = .\amdfendr\amdfendr.inf
+-CopyINF = .\UWPPair\UWPPair.INF
+ AddPowerSetting = PowerSlider
+-CopyINF=amduw23e.inf
+-CopyINF = .\AMDOCL\amdocl.inf
+-CopyINF = .\AMDWIN\amdwin-u0413053.inf
+ 
+ [ati2mtag_Legacy]
+ FeatureScore=CF
+@@ -565,7 +161,6 @@ ativvaxy_vi.dat
+ ativvaxy_vi_nd.dat
+ amdhdl32.dll
+ amdhdl64.dll
+-atiesrxx.exe
+ atigktxx.dll
+ atiglpxx.dll
+ atig6pxx.dll
+@@ -591,7 +186,6 @@ H9_EASU_sx1_90_sy1_90.bin
+ H9_EASU_sx2_00_sy2_00.bin
+ amdn1b64.dll
+ amdn1b32.dll
+-regamdcomp.exe
+ 
+ [DS.System32]
+ atisamu64.dll,,,0x00004000
+@@ -599,17 +193,12 @@ ativvsva.dat,,,0x00004000
+ ativvsvl.dat,,,0x00004000
+ atimpc64.dll,,,0x00004000
+ atimuixx.dll,,,0x00004000
+-EEURestart.exe,,,0x00004000
+ atiadlxx.dll,,,0x00004040
+ amdadlx64.dll,,,0x00004040
+ amdave64.dll,,,0x00004000
+ amdpcom64.dll,,,0x00004000
+ amfrt64.dll,,,0x00004040
+ AMDKernelEvents.man,AMDKernelEvents.mc,,0x00004000
+-vulkan-1.dll,vulkan64.dll,,0x00004020
+-vulkan-1-999-0-0-0.dll,vulkan64.dll,,0x00004020
+-vulkaninfo.exe,vulkaninfo64.exe,,0x00004020
+-vulkaninfo-1-999-0-0-0.exe,vulkaninfo64.exe,,0x00004020
+ GameManager64.dll,,,0x00004000
+ amdmiracast.dll,,,0x00004000
+ amdlvr64.dll,,,0x00004000
+@@ -621,15 +210,12 @@ samu_krnl_isv_ci.sbin,,,0x00004000
+ kapp_si.sbin,,,0x00004000
+ detoured.dll,detoured64.dll,,0x00004000
+ amdgfxinfo64.dll,,,0x00004000
+-atieah64.exe,,,0x00004000
+-atieclxx.exe,,,0x00004000
+ atiapfxx.blb,,,0x00004000
+ atig6txx.dll,,,0x00004000
+ atidxx64.dll,atidxxstub64.dll,,0x00004000
+ ati2erec.dll,,,0x00004000
+ atidemgy.dll,,,0x00004000
+ amdxc64.so,,,0x00004000
+-amd-smi.exe,,,0x00004000
+ amdsasrv64.dll,,,0x00004000
+ amdsacli64.dll,,,0x00004000
+ 
+@@ -644,17 +230,12 @@ amdadlx32.dll,,,0x00004040
+ amdave32.dll,,,0x00004000
+ amdpcom32.dll,,,0x00004000
+ amfrt32.dll,,,0x00004040
+-vulkan-1.dll,vulkan32.dll,,0x00004020
+-vulkan-1-999-0-0-0.dll,vulkan32.dll,,0x00004020
+-vulkaninfo.exe,vulkaninfo32.exe,,0x00004020
+-vulkaninfo-1-999-0-0-0.exe,vulkaninfo32.exe,,0x00004020
+ GameManager32.dll,,,0x00004000
+ amdlvr32.dll,,,0x00004000
+ amdxc32.dll,amdxcstub32.dll,,0x00004000
+ amf-mft-mjpeg-decoder32.dll,,,0x00004000
+ detoured.dll,detoured32.dll,,0x00004000
+ amdgfxinfo32.dll,,,0x00004000
+-atieah32.exe,,,0x00004000
+ atiapfxx.blb,,,0x00004000
+ atigktxx.dll,,,0x00004000
+ atidxx32.dll,atidxxstub32.dll,,0x00004000
+@@ -788,7 +369,6 @@ HKR,"MediaFoundation\Transforms\Categories\f79eac7d-e545-4387-bdee-d647d7bde42a\
+ 
+ [ati2mtag_DragonRange.Services]
+ AddService = amduw23g, 0x00000002, ati2mtag_KMD_DS, R300_EventLog_Inst
+-AddService = AMD External Events Utility, 0x00000800, Ati2evxx_Generic_Service_Inst, Ati2evxx_EventLog_Inst, APPLICATION, ATIeRecord
+ 
+ [ati2mtag_Legacy.Services]
+ AddService = ,0x00000002 ; no value for the service name
+@@ -866,9 +446,6 @@ HKR,,InstalledDisplayDrivers,%REG_MULTI_SZ%,amdxc64,amdxc32,amdxn64,amdxx64,amdx
+ [ati2mtag_DragonRange.Software]
+ 
+ [ati2mtag_DragonRange.Components]
+-AddComponent = AMDUWP,,AMDUWPComponent
+-AddComponent = AMDOCL,,AMDOCLComponent
+-AddComponent = AMDWIN,,AMDWINComponent
+ 
+ [AMDUWPComponent]
+ ComponentIDs=VID1002&PID0001
+@@ -1335,8 +912,6 @@ HKR,,OpenGLFlagsWow,%REG_DWORD%,3
+ HKR,,OpenGLVersionWow,%REG_DWORD%,1
+ HKR,,OpenGLDriverNameWow,%REG_MULTI_SZ%,atioglxx.dll
+ HKR,,AutoColorDepthReduction_NA,%REG_DWORD%,1
+-HKLM,"SYSTEM\CurrentControlSet\Services\Atierecord",eRecordEnable,%REG_DWORD%,1
+-HKLM,"SYSTEM\CurrentControlSet\Services\Atierecord",eRecordEnablePopups,%REG_DWORD%,1
+ HKR,,DALRULE_ALLOWMONITORRANGELIMITMODESCRT,%REG_DWORD%,0
+ HKR,,PP_ULPSDelayIntervalInMilliSeconds,%REG_DWORD%,30000
+ HKR,,DALOPTION_MinResBCD,%REG_BINARY%,08,00,06,00,00,00,00,60
+@@ -1815,7 +1390,6 @@ MaximumNumberOfDevices=4
+ 
+ [SourceDisksFiles]
+ amdkmdag.sys=1
+-amd-smi.exe=1
+ amd-vulkan32.json=1
+ amd-vulkan64.json=1
+ amdadlx32.dll=1
+@@ -1842,9 +1416,6 @@ amdicdxx.dat=1
+ amdihk32.dll=1
+ amdihk64.dll=1
+ amdkernelevents.mc=1
+-amdkmpfd.ctz=1
+-amdkmpfd.itz=1
+-amdkmpfd.stz=1
+ amdlvr32.dll=1
+ amdlvr64.dll=1
+ amdmiracast.dll=1
+@@ -1884,10 +1455,6 @@ atiapfxx.blb=1
+ atidemgy.dll=1
+ atidxxstub32.dll=1
+ atidxxstub64.dll=1
+-atieah32.exe=1
+-atieah64.exe=1
+-atieclxx.exe=1
+-atiesrxx.exe=1
+ atig6pxx.dll=1
+ atig6txx.dll=1
+ atigktxx.dll=1
+@@ -1924,7 +1491,6 @@ ativvsva.dat=1
+ ativvsvl.dat=1
+ detoured32.dll=1
+ detoured64.dll=1
+-eeurestart.exe=1
+ featuresync.dll=1
+ gamemanager32.dll=1
+ gamemanager64.dll=1
+@@ -1941,13 +1507,8 @@ h9_easu_sx2_00_sy2_00.bin=1
+ kapp_ci.sbin=1
+ kapp_si.sbin=1
+ libamdenc64.so=1
+-regamdcomp.exe=1
+ samu_krnl_ci.sbin=1
+ samu_krnl_isv_ci.sbin=1
+-vulkan32.dll=1
+-vulkan64.dll=1
+-vulkaninfo32.exe=1
+-vulkaninfo64.exe=1
+ 
+ [Strings]
+ ;
+@@ -2394,16 +1955,6 @@ Default = %GUID_BEST_PERFORMANCE%, %POWERSLIDER_DC%, 3
+ [DS.Graphics2]
+ amdkmdag.sys
+ 
+-[ATI.Mfg.NTamd64.10.0.1]
+-
+-[ATI.Mfg.NTamd64.6.0.1]
+-
+-[ATI.Mfg.NTamd64.6.1.1]
+-
+-[ATI.Mfg.NTamd64.6.2.1]
+-
+-[ATI.Mfg.NTamd64.6.3.1]
+-
+ [AMDOCLComponent]
+ ComponentIDs = AMDOCL-24.10
+ 

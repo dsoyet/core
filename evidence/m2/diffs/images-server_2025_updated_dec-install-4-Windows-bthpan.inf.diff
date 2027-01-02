@@ -1,0 +1,8 @@
+--- original/images-server_2025_updated_dec-install-4-Windows-bthpan.inf
++++ lab/images-server_2025_updated_dec-install-4-Windows-bthpan.inf
+@@ -29,1 +29,1 @@
+-%MfgName%        = Msft,NTamd64...1
++%MfgName%        = Msft,NTamd64
+@@ -31,1 +31,1 @@
+-[Msft.NTamd64...1]
++[Msft.NTamd64]

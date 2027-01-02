@@ -1,0 +1,252 @@
+diff --git a/uup-converter-wimlib/assemble.py b/uup-converter-wimlib/assemble.py
+new file mode 100644
+index 0000000..2f6a4e8
+--- /dev/null
++++ b/uup-converter-wimlib/assemble.py
+@@ -0,0 +1,40 @@
++import json
++import subprocess
++import sys
++from pathlib import Path
++
++wim = Path("bin/wimlib-imagex.exe").resolve()
++
++
++def hashes(*args):
++    with subprocess.Popen([wim, *args], stdout=subprocess.PIPE) as proc:
++        result = {line.split()[-1].decode() for line in proc.stdout
++                  if line.lstrip().startswith(b"Hash ")}
++        if proc.wait() or not result:
++            raise RuntimeError(args)
++        return result
++
++
++metadata, folder, output = map(Path, sys.argv[1:])
++profile = json.loads(Path("components.json").read_text())
++if metadata.name.lower() != profile["edition"]:
++    raise ValueError(metadata)
++required = hashes("dir", metadata, "3", "--detailed")
++required.discard("0x" + "0" * 40)
++required -= hashes("info", metadata, "--blobs")
++refs = []
++report = {}
++for root in (folder, Path("temp")):
++    for source in sorted(root.glob("*.esd")):
++        if source.resolve() == metadata.resolve():
++            continue
++        supplied = required & hashes("info", source, "--blobs")
++        report[str(source)] = len(supplied)
++        if supplied:
++            refs.append("--ref=" + str(source))
++            required -= supplied
++Path("references.json").write_text(json.dumps(report, indent=2))
++if required:
++    raise ValueError((len(required), sorted(required)[:5]))
++subprocess.run([wim, "export", metadata, "3", output, "--compress=LZX", *refs],
++               check=True)
+diff --git a/uup-converter-wimlib/components.json b/uup-converter-wimlib/components.json
+new file mode 100644
+index 0000000..9b2a213
+--- /dev/null
++++ b/uup-converter-wimlib/components.json
+@@ -0,0 +1,30 @@
++{
++  "edition": "professional_en-us.esd",
++  "profile": "desktop",
++  "profiles": {
++    "desktop": ["desktop-shell", "login", "remote", "virtualization"],
++    "tablet": ["desktop-shell", "login", "remote", "virtualization", "ink"]
++  },
++  "requires": {
++    "desktop-shell": ["base", "graphics", "accessibility", "network", "compatibility", "sync"],
++    "login": ["base", "security"],
++    "remote": ["network"],
++    "virtualization": ["base"],
++    "ink": ["accessibility"]
++  },
++  "capabilities": {
++    "base": ["Language.Basic~~~en-US~*", "Windows.Kernel.LA57~*"],
++    "security": ["Microsoft.Windows.Sense.Client~*"],
++    "graphics": ["DirectX.Configuration.Database~*"],
++    "accessibility": ["Language.OCR~*", "Language.Speech~*", "Language.TextToSpeech~*"],
++    "network": ["Microsoft.Windows.Wifi.Client.*", "Microsoft.Windows.Ethernet.Client.*"],
++    "compatibility": ["Browser.InternetExplorer~*", "VBSCRIPT~*", "WMIC~*", "Microsoft.Windows.PowerShell.ISE~*", "Print.Management.Console~*"],
++    "desktop-shell": ["Microsoft.Windows.Notepad.System~*"],
++    "login": ["Hello.Face.*"],
++    "remote": ["OpenSSH.Client~*"],
++    "ink": ["Language.Handwriting~*", "MathRecognizer~*"],
++    "legacy": ["App.StepsRecorder~*", "Media.WindowsMediaPlayer~*"],
++    "backgrounds": ["Microsoft.Wallpapers.Extended~*"],
++    "sync": ["OneCoreUAP.OneSync~*"]
++  }
++}
+diff --git a/uup-converter-wimlib/convert-UUP.cmd b/uup-converter-wimlib/convert-UUP.cmd
+index 262a6e6..dafe683 100644
+--- a/uup-converter-wimlib/convert-UUP.cmd
++++ b/uup-converter-wimlib/convert-UUP.cmd
+@@ -266,7 +266,7 @@ echo The window will be closed when finished
+ 
+ :Begin
+ title UUP -^> ISO %uivr%
+-set "_dLog=%SystemRoot%\Logs\DISM"
++set "_dLog=%_work%\DismLogs"
+ call :checkadk
+ set W10UI=0
+ if %winbuild% geq 10240 (
+@@ -706,7 +706,7 @@ if %_OPA% equ 1 call :appx_sort
+ )
+ call :uups_ref
+ call :dk_color1 %Blue% "=== Creating Setup Media Layout . . ." 4
+-if exist ISOFOLDER\ rmdir /s /q ISOFOLDER\
++rem Keep media layout
+ mkdir ISOFOLDER
+ wimlib-imagex.exe apply "!MetadataESD!" 1 ISOFOLDER\ --no-acls --no-attributes %_Null%
+ set ERRTEMP=%ERRORLEVEL%
+@@ -792,9 +792,9 @@ if %SkipISO% neq 0 (
+ )
+ call :dk_color1 %Blue% "=== Creating ISO . . ." 4
+ if /i not %arch%==arm64 (
+-cdimage.exe -bootdata:2#p0,e,b"ISOFOLDER\boot\etfsboot.com"#pEF,e,b"ISOFOLDER\efi\Microsoft\boot\efisys.bin" -o -m -u2 -udfver102 -t%isotime% -l%DVDLABEL% ISOFOLDER %DVDISO%.ISO %_Supp%
++cdimage.exe -bootdata:2#p0,e,b"ISOFOLDER\boot\etfsboot.com"#pEF,e,b"ISOFOLDER\efi\Microsoft\boot\efisys.bin" -o -m -u2 -udfver102 -t12/09/2026,00:00:00 -lCORE_W11_X64 ISOFOLDER minimal.iso %_Supp%
+ ) else (
+-cdimage.exe -bootdata:1#pEF,e,b"ISOFOLDER\efi\Microsoft\boot\efisys.bin" -o -m -u2 -udfver102 -t%isotime% -l%DVDLABEL% ISOFOLDER %DVDISO%.ISO %_Supp%
++cdimage.exe -bootdata:1#pEF,e,b"ISOFOLDER\efi\Microsoft\boot\efisys.bin" -o -m -u2 -udfver102 -t12/09/2026,00:00:00 -lCORE_W11_X64 ISOFOLDER minimal.iso %_Supp%
+ )
+ set ERRTEMP=%ERRORLEVEL%
+ if %ERRTEMP% neq 0 goto :E_ISO
+@@ -975,11 +975,11 @@ if exist %cnvrt%*.swm del /f /q %cnvrt%.wim
+ goto :%_rtrn%
+ 
+ :InstallWim
+-call :DismHostON
++rem Leave host mitigations intact
+ call :dk_color1 %Blue% "=== Creating %WIMFILE% . . ." 4 5
+ if exist "temp\*.ESD" (set _rrr=--ref="temp\*.esd") else (set "_rrr=")
+ if %WIMFILE%==install.wim set _rrr=%_rrr% --compress=LZX
+-wimlib-imagex.exe export "!MetadataESD!" 3 %_file% --ref="!_UUP!\*.esd" %_rrr% %_Supp%
++uv run --no-project python assemble.py "!MetadataESD!" "!_UUP!" "%_file%" %_Supp%
+ set ERRTEMP=%ERRORLEVEL%
+ if %ERRTEMP% neq 0 goto :E_Export
+ if !_Srvr! equ 1 (
+@@ -1023,10 +1023,10 @@ if %_reMSU% equ 1 if %_build% lss 25336 (
+ if exist "!_UUP!\*Windows1*-KB*.wim" (call :uups_msu) else (if %SkipLCUmsu% equ 0 call :uups_msu)
+ )
+ if exist "!_cabdir!\" rmdir /s /q "!_cabdir!\"
+-del /f /q %_dLog%\* %_Nul3%
++rem Preserve existing logs
+ if not exist "%_dLog%\" mkdir "%_dLog%" %_Nul3%
+ if not exist "%SystemRoot%\temp\" mkdir "%SystemRoot%\temp" %_Nul3%
+-del /f /q %SystemRoot%\temp\*.mum %_Nul3%
++rem Preserve unrelated manifests
+ set mounted=0
+ set _runDRV=0
+ if %AddUpdates% neq 1 if %W10UI% neq 0 if %_runIPA% equ 1 (
+@@ -3931,6 +3931,14 @@ goto :eof
+ call :wds_add
+ set _noApps=1
+ set _noSave=1
++if %WimRE% equ 0 (
++  powershell.exe -NoProfile -File select.ps1 "%_mount%" before >>components.log 2>&1
++  if errorlevel 1 (
++    %_dism1% /Unmount-Wim /MountDir:"%_mount%" /Discard
++    exit 1
++  )
++  set _noSave=0
++)
+ if %WimRE% equ 0 if %_wimEdge% equ 1 if %SkipEdge% equ 0 (
+ set _noSave=0
+ call :dk_color1 %Gray% "=== Adding Microsoft Edge . . ." 4
+@@ -4035,6 +4043,14 @@ if defined DrvSrcOS %_dism2%:"!_cabdir!" %dismtarget% /LogPath:"%_dLog%\DrvOS.lo
+ 
+ :doCommit
+ if %_noSave% equ 1 goto :noCommit
++if %WimRE% equ 0 (
++  powershell.exe -NoProfile -File select.ps1 "%_mount%" after >>components.log 2>&1
++  if errorlevel 1 (
++    %_dism1% /Unmount-Wim /MountDir:"%_mount%" /Discard
++    exit 1
++  )
++  set _noSave=0
++)
+ call :wds_rem
+ %_dism2%:"!_cabdir!" /Commit-Wim /MountDir:"%_mount%"
+ if !errorlevel! neq 0 (
+@@ -4908,8 +4924,8 @@ call :dk_color1 %Red% "Errors were reported during ISO creation." 4 5
+ goto :QUIT
+ 
+ :QUIT
+-call :DismHostOFF
+-if exist ISOFOLDER\ rmdir /s /q ISOFOLDER\
++rem No mitigation changes
++rem Keep media layout
+ if exist bin\temp\ rmdir /s /q bin\temp\
+ if exist temp\ rmdir /s /q temp\
+ if exist bin\expand.exe if not exist bin\dpx.dll del /f /q bin\expand.exe
+diff --git a/uup-converter-wimlib/select.ps1 b/uup-converter-wimlib/select.ps1
+new file mode 100644
+index 0000000..54c12f2
+--- /dev/null
++++ b/uup-converter-wimlib/select.ps1
+@@ -0,0 +1,62 @@
++param([string]$Mount, [string]$Phase)
++$ErrorActionPreference='Stop'
++if (!(Test-Path "$Mount\Windows\System32\config\SOFTWARE")) { throw 'Expected offline Windows' }
++$config=Get-Content "$PSScriptRoot\components.json" -Raw | ConvertFrom-Json
++$selected=@($config.profiles.($config.profile))
++if (!$selected[0]) { throw 'Unknown profile' }
++for ($i=0; $i -lt $selected.Count; $i++) {
++    foreach ($dep in $config.requires.($selected[$i])) {
++        if ($dep -notin $selected) { $selected += $dep }
++    }
++}
++$caps=Get-WindowsCapability -Path $Mount | Where-Object State -eq Installed
++$caps.Name | Set-Content "$PSScriptRoot\$Phase.txt"
++$keep=@()
++$remove=@()
++foreach ($group in $config.capabilities.psobject.Properties) {
++    foreach ($pattern in $group.Value) {
++        $matchesFound=@($caps.Name -like $pattern)
++        if ($group.Name -in $selected) {
++            # The 26200 enablement/update set retires WMIC on this edition.
++            if ($Phase -eq 'after' -and $pattern -eq 'WMIC~*') { $keep+=$matchesFound; continue }
++            if (!$matchesFound.Count) { throw "Missing dependency $pattern" }
++            $keep+=$matchesFound
++        } else {
++            $remove+=$matchesFound
++        }
++    }
++}
++foreach ($name in $caps.Name) {
++    if (($name -in $keep) -eq ($name -in $remove)) { throw "Ambiguous or unknown capability $name" }
++}
++if ($Phase -eq 'after') {
++    if ($remove.Count) { throw "Unexpected capabilities $remove" }
++    return
++}
++foreach ($name in $remove) {
++    Write-Output "Removing $name"
++    Remove-WindowsCapability -Path $Mount -Name $name
++}
++$hive='HKU\CoreM7Default'
++reg.exe load $hive "$Mount\Users\Default\NTUSER.DAT"
++if ($LASTEXITCODE) { throw 'Cannot load offline profile' }
++try {
++    $run="$hive\Software\Microsoft\Windows\CurrentVersion\Run"
++    reg.exe query $run /v OneDriveSetup
++    if (!$LASTEXITCODE) {
++        reg.exe delete $run /v OneDriveSetup /f
++        if ($LASTEXITCODE) { throw 'Cannot remove OneDrive enrollment' }
++    }
++} finally {
++    reg.exe unload $hive
++    if ($LASTEXITCODE) { throw 'Cannot unload offline profile' }
++}
++
++Get-AppxProvisionedPackage -Path $Mount | Select-Object -ExpandProperty DisplayName
++Get-WindowsPackage -Path $Mount | Where-Object PackageName -Match 'Defender|OneDrive|Recall' | Format-Table PackageName,PackageState -Wrap
++$features=Get-WindowsOptionalFeature -Path $Mount
++$features | Where-Object FeatureName -Match 'Defender|OneDrive|Recall' | Format-Table FeatureName,State
++if ($features.FeatureName -contains 'Recall') {
++    Disable-WindowsOptionalFeature -Path $Mount -FeatureName Recall -Remove -NoRestart
++    Get-WindowsOptionalFeature -Path $Mount -FeatureName Recall | Format-List FeatureName,State
++}

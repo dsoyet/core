@@ -1,0 +1,10 @@
+{
+  "id": "6ca8c4f0-8237-44fb-bbf3-e932989ebd1f",
+  "build": "26200.10251",
+  "arch": "amd64",
+  "lang": "en-us",
+  "edition": "professional",
+  "converter": "v128m",
+  "sha256": "1597f39d614529843dcadf630ed6dd4543c955ea703b6b0d1fdbe65aa078a5f1",
+  "manifest": "9d264fd2f8bc54dcc781faa8e902767c83355f04abdade2d9b7d426d17ea2d32"
+}

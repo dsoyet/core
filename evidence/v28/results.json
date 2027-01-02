@@ -1,0 +1,174 @@
+{
+  "date": "2026-12-29",
+  "guest": "validation-rtx",
+  "os": "Validation OS 10.0.26100.10068",
+  "core": "bf33de75c2d132e5d61724d67d9cd5328140cbef",
+  "host": "rar8x",
+  "bestnix": "6a3ca803c1afd1e33dcbb8216f905730b745dfc5",
+  "environment": "Deployed bestnix vm and PCI lease helpers, temporary systemd DynamicUser, Q35/KVM, OVMF, 8 vCPU, 16384 MiB, virtual VGA, loopback VNC and SSH",
+  "image": {
+    "source": "../v26/image.json",
+    "sourceId": "5b768ee7cee8446181ae62c8a13b19f8",
+    "export": "Standalone QCOW2 via qemu-img convert. Source layers verified against manifest, qemu-img compare identical.",
+    "base": "/var/lib/qemu/images/core-v26-5b768ee7.qcow2",
+    "baseSha256": "4e36509beb8f9f95504952d33ae73ff8235d184ba655c37134230e3a3e7d513d",
+    "seed": "/var/lib/qemu/images/core-v26-seed-dad2b9c3.qcow2",
+    "seedSha256": "dad2b9c328c3df9ad16baf6ef47db9aa498a1642d53ee049df56f91d527f7116",
+    "mode": "0440 root:root after release",
+    "privateState": "/var/lib/qemu/validation-rtx/{system.qcow2,data.qcow2,OVMF_VARS.fd}"
+  },
+  "driver": {
+    "pci": "0000:01:00.0 10de:28e0 SUBSYS_3C5117AA",
+    "before": "Microsoft Basic Display Adapter, Code 10, no matching DXGI hardware adapter",
+    "catalog": "https://www.catalog.update.microsoft.com/ScopedViewInline.aspx?updateid=ff65b09f-72cd-4bb3-8341-25f13121e2c9",
+    "cabSha256": "29ac91fe42f8235026a889538160e4741e222bccd7e290050d53e1ce41d9b588",
+    "install": "pnputil.exe /add-driver nvlt.inf /install",
+    "version": "32.0.15.6626",
+    "signer": "Microsoft Windows Hardware Compatibility Publisher",
+    "afterGuestReboot": {
+      "testSigning": false,
+      "problemCode": 0,
+      "model": "WDDM",
+      "displayActive": false
+    },
+    "audio": "0000:01:00.1 10de:22be passed through, Code 28. No HDA bus driver observed. Audio not tested."
+  },
+  "offscreen": {
+    "command": "C:\\Core\\v28\\probe.exe 10de:28e0 1 --json",
+    "probeSha256": "56749b5b8bb50edabe647c17ee8c8f7168f02278f8012dfc1d64f7ff02d4cd8c",
+    "luid": "0000000000003fd6",
+    "passed": [
+      "D3D11",
+      "VulkanBuffer",
+      "CUDA",
+      "VulkanRaster",
+      "D3D12"
+    ]
+  },
+  "chromium": {
+    "version": "Chrome/162.0.8246.0",
+    "session": "Core Shell Super+B, restricted Administrator token, medium integrity",
+    "default": {
+      "renderer": "ANGLE (Microsoft, Microsoft Basic Render Driver (0x0000008C) Direct3D11 vs_5_0 ps_5_0, D3D11-10.0.26100.10068)",
+      "webgpu": "disabled_off",
+      "error": "Error: No WebGPU adapter, compatibility request unavailable"
+    },
+    "change": "Close Chromium, set HKCU\\Software\\Microsoft\\DirectX\\UserGpuPreferences value C:\\Core\\apps\\chromium\\chrome.exe (REG_SZ) to GpuPreference=2; and relaunch.",
+    "command": "\"C:\\Core\\apps\\chromium\\chrome.exe\" --user-data-dir=\"U:\\Chromium\" --disable-features=SkiaGraphite --no-first-run --no-default-browser-check --remote-debugging-address=127.0.0.1 --remote-debugging-port=9222 --flag-switches-begin --flag-switches-end --file-url-path-alias=\"/gen=C:\\Core\\apps\\chromium\\gen\"",
+    "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Laptop GPU (0x000028E0) Direct3D11 vs_5_0 ps_5_0, D3D11-32.0.15.6626)",
+    "activeLuid": 16342,
+    "dawn": "D3D12 backend - NVIDIA GeForce RTX 4060 Laptop GPU, Available",
+    "sandboxed": true,
+    "gpuPid": 5040,
+    "microsoftSignedOnly": true,
+    "signatureFlags": 5,
+    "modules": [
+      "nvldumdx.dll",
+      "nvgpucomp64.dll",
+      "nvwgf2umx.dll",
+      "d3d12.dll",
+      "D3D12Core.dll"
+    ],
+    "activity": "nvidia-smi lists GPU PID 5040 as C+G. Device-wide utilization sampled at 7%, includes DWM and Shell.",
+    "fixture": "tests/browser-test.html",
+    "fixtureSha256": "81b5554d3120cf397ea9100fa6a7dd23bb913a7a6f48848228aa77f1fee0b85b",
+    "webgpu": {
+      "adapter": {
+        "vendor": "nvidia",
+        "architecture": "lovelace",
+        "device": "",
+        "description": "",
+        "isFallbackAdapter": false
+      },
+      "maxTextureDimension2D": 8192,
+      "compute": [
+        1,
+        0,
+        0,
+        1,
+        0,
+        0,
+        1,
+        1
+      ],
+      "frames": 30,
+      "firstTwoSamplesRGBA": [
+        {
+          "i": 1,
+          "center": [
+            0,
+            0,
+            255,
+            255
+          ],
+          "corner": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "second": [
+            255,
+            0,
+            0,
+            255
+          ],
+          "secondCorner": [
+            0,
+            0,
+            0,
+            255
+          ]
+        },
+        {
+          "i": 0,
+          "center": [
+            255,
+            0,
+            0,
+            255
+          ],
+          "corner": [
+            0,
+            0,
+            0,
+            255
+          ],
+          "second": [
+            0,
+            0,
+            255,
+            255
+          ],
+          "secondCorner": [
+            0,
+            0,
+            0,
+            255
+          ]
+        }
+      ],
+      "release": "destroyed"
+    },
+    "window": {
+      "source": "QMP screendump of virtual VGA, 1280x800",
+      "samplePoints": "(320,440) and (960,440) in ARGB",
+      "samples": [
+        "frame1.png 1280 800 ffff0000 ff0000ff",
+        "frame2.png 1280 800 ff0000ff ffff0000",
+        "frame3.png 1280 800 ff0000ff ffff0000",
+        "frame4.png 1280 800 ffff0000 ff0000ff",
+        "frame5.png 1280 800 ffff0000 ff0000ff",
+        "frame6.png 1280 800 ff0000ff ffff0000"
+      ],
+      "physicalOutputVerified": false
+    }
+  },
+  "end": {
+    "bootIdUnchanged": "dd06d714-30e2-4ea3-b4b3-7aaafe3b61eb",
+    "winRtx": "clean shutdown, inactive",
+    "winAmd": "QMP suspended before and after",
+    "validationRtx": "clean shutdown, runtime unit removed, both overlays checked, base hashes unchanged",
+    "vfio": "group 16 released, root:root 0600, both functions on vfio-pci, no IOMMU group conflicts"
+  }
+}

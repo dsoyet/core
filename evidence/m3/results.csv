@@ -1,0 +1,5 @@
+"HostIP","Driver","Inf","Version","PackageTrusted","SysSignature","StartedAfterRestart"
+"192.168.1.2","bthpan","oem23.inf","10.0.26100.33822","False","Valid","True"
+"192.168.1.2","e2fn","oem24.inf","2.1.5.12","False","Valid","True"
+"192.168.1.3","hidi2c","oem13.inf","10.0.26100.7309","False","Valid","True"
+"192.168.1.3","bthpan","oem14.inf","10.0.26100.33822","False","Valid","True"

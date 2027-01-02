@@ -1,0 +1,108 @@
+Device Install (DiShowUpdateDevice) - PCI\VEN_1002&DEV_164E&SUBSYS_3C5117AA&REV_D8\4&16012499&0&0041]
+>>>  Section start 2027/01/02 12:50:05.365
+      cmd: "C:\Windows\system32\mmc.exe" C:\Windows\system32\devmgmt.msc
+     dvi: {DIF_UPDATEDRIVER_UI} 12:50:05.365
+     dvi:      Default installer: Enter 12:50:05.369
+     dvi:      Default installer: Exit
+     dvi: {DIF_UPDATEDRIVER_UI - exit(0xe000020e)} 12:50:05.369
+     ndv: {Update Driver Software Wizard - PCI\VEN_1002&DEV_164E&SUBSYS_3C5117AA&REV_D8\4&16012499&0&0041}
+!    ndv:      Searching Windows Update has been disabled for the Update Wizard.
+!    ndv:      Policy has been set to prevent searching Windows Update for drivers.
+     ndv:      Search options: 0x00000011
+     ndv:      Searching currently installed INF
+     dvi:      {Build Driver List} 12:50:07.040
+     dvi:           Searching for hardware ID(s):
+     dvi:                pci\ven_1002&dev_164e&subsys_3c5117aa&rev_d8
+     dvi:                pci\ven_1002&dev_164e&subsys_3c5117aa
+     dvi:                pci\ven_1002&dev_164e&cc_030000
+     dvi:                pci\ven_1002&dev_164e&cc_0300
+     dvi:           Searching for compatible ID(s):
+     dvi:                pci\ven_1002&dev_164e&rev_d8
+     dvi:                pci\ven_1002&dev_164e
+     dvi:                pci\ven_1002&cc_030000
+     dvi:                pci\ven_1002&cc_0300
+     dvi:                pci\ven_1002
+     dvi:                pci\cc_030000&dt_1
+     dvi:                pci\cc_030000
+     dvi:                pci\cc_0300&dt_1
+     dvi:                pci\cc_0300
+     dvi:           Created Driver Node:
+     dvi:                HardwareID   - PCI\CC_0300
+     dvi:                InfName      - C:\Windows\System32\DriverStore\FileRepository\display.inf_amd64_34a28de3c87d810f\display.inf
+     dvi:                DevDesc      - Microsoft Basic Display Adapter
+     dvi:                Section      - MSBDA
+     dvi:                Rank         - 0x00fb2008
+     dvi:                Signer Score - INBOX
+     dvi:                DrvDate      - 06/21/2006
+     dvi:                Version      - 10.0.26100.1
+     dvi:      {Build Driver List - exit(0x00000000)} 12:50:07.049
+     ndv:      Recursively searching directory 'G:\Windows\System32\DriverStore\FileRepository'
+     dvi:      {Build Driver List} 12:50:07.049
+     dvi:           Searching for hardware ID(s):
+     dvi:                pci\ven_1002&dev_164e&subsys_3c5117aa&rev_d8
+     dvi:                pci\ven_1002&dev_164e&subsys_3c5117aa
+     dvi:                pci\ven_1002&dev_164e&cc_030000
+     dvi:                pci\ven_1002&dev_164e&cc_0300
+     dvi:           Searching for compatible ID(s):
+     dvi:                pci\ven_1002&dev_164e&rev_d8
+     dvi:                pci\ven_1002&dev_164e
+     dvi:                pci\ven_1002&cc_030000
+     dvi:                pci\ven_1002&cc_0300
+     dvi:                pci\ven_1002
+     dvi:                pci\cc_030000&dt_1
+     dvi:                pci\cc_030000
+     dvi:                pci\cc_0300&dt_1
+     dvi:                pci\cc_0300
+     sig:           {_VERIFY_FILE_SIGNATURE} 12:50:07.075
+     sig:                Key      = amduw23e.inf
+     sig:                FilePath = g:\windows\system32\driverstore\filerepository\amduw23e.inf_amd64_ce98ba9f70970cfc\amduw23e.inf
+     sig:                Catalog  = g:\windows\system32\driverstore\filerepository\amduw23e.inf_amd64_ce98ba9f70970cfc\amduw23e.cat
+     sig:                Success: File is signed in catalog.
+     sig:           {_VERIFY_FILE_SIGNATURE exit(0x00000000)} 12:50:07.085
+     dvi:           Created Extension Driver Node:
+     dvi:                ExtensionID  - {07A2A561-D001-4503-B239-EF2FE0379EFB}
+     dvi:                HardwareID   - PCI\VEN_1002&DEV_164E&SUBSYS_3C5117AA&REV_D8
+     dvi:                InfName      - g:\windows\system32\driverstore\filerepository\amduw23e.inf_amd64_ce98ba9f70970cfc\amduw23e.inf
+     dvi:                DevDesc      - AMD Radeon(TM) 610M
+     dvi:                Section      - ati2mtag_DragonRange
+     dvi:                Rank         - 0x00ff0000
+     dvi:                Signer Score - WHQL
+     dvi:                DrvDate      - 02/18/2025
+     dvi:                Version      - 32.0.11016.14003
+     sig:           {_VERIFY_FILE_SIGNATURE} 12:50:07.153
+     sig:                Key      = display.inf
+     sig:                FilePath = g:\windows\system32\driverstore\filerepository\display.inf_amd64_35d5534e5de21a4b\display.inf
+!    sig:                No installed catalogs matching catalog name '' were found that validated the file.
+!    sig:                Error 1168: Element not found.
+     sig:           {_VERIFY_FILE_SIGNATURE exit(0x00000490)} 12:50:07.182
+     dvi:           Created Driver Node:
+     dvi:                HardwareID   - PCI\CC_0300
+     dvi:                InfName      - g:\windows\system32\driverstore\filerepository\display.inf_amd64_35d5534e5de21a4b\display.inf
+     dvi:                DevDesc      - Microsoft Basic Display Adapter
+     dvi:                Section      - MSBDA
+     dvi:                Rank         - 0x80fb2008
+     dvi:                Signer Score - Not digitally signed
+     dvi:                DrvDate      - 06/21/2006
+     dvi:                Version      - 10.0.19041.3636
+     dvi:      {Build Driver List - exit(0x00000000)} 12:50:09.386
+     dvi:      {DIF_SELECTBESTCOMPATDRV} 12:50:09.386
+     dvi:           Default installer: Enter 12:50:09.388
+     dvi:                {Select Best Driver}
+     dvi:                     Class GUID of device changed to: {4d36e968-e325-11ce-bfc1-08002be10318}.
+     dvi:                     Selected Driver:
+     dvi:                          Description - Microsoft Basic Display Adapter
+     dvi:                          InfFile     - c:\windows\system32\driverstore\filerepository\display.inf_amd64_34a28de3c87d810f\display.inf
+     dvi:                          Section     - MSBDA
+     dvi:                     Selected Extension Driver:
+     dvi:                          Description - AMD Radeon(TM) 610M
+     dvi:                          InfFile     - g:\windows\system32\driverstore\filerepository\amduw23e.inf_amd64_ce98ba9f70970cfc\amduw23e.inf
+     dvi:                          Section     - ati2mtag_DragonRange
+     dvi:                {Select Best Driver - exit(0x00000000)}
+     dvi:           Default installer: Exit
+     dvi:      {DIF_SELECTBESTCOMPATDRV - exit(0x00000000)} 12:50:09.388
+     ndv: {Update Driver Software Wizard exit(00000000)}
+<<<  Section end 2027/01/02 12:50:11.215
+<<<  [Exit status: SUCCESS]
+
+
+

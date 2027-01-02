@@ -1,6 +1,51 @@
 version: '3'
 
 tasks:
+  drivers:radeon:compile:
+    cmds:
+      - pwsh -NoProfile -File scripts/m4-compile.ps1 {{.CLI_ARGS}}
+  drivers:radeon:lab:
+    cmds:
+      - pwsh -NoProfile -File scripts/m4.ps1 {{.CLI_ARGS}}
+  drivers:radeon:verify:
+    cmds:
+      - pwsh -NoProfile -File scripts/m4-verify.ps1 {{.CLI_ARGS}}
+  drivers:lab:clean:
+    cmds:
+      - pwsh -NoProfile -File scripts/m3-clean.ps1 {{.CLI_ARGS}}
+  drivers:lab:verify:
+    cmds:
+      - pwsh -NoProfile -File scripts/m3-verify.ps1
+  drivers:lab:build:
+    cmds:
+      - pwsh -NoProfile -File scripts/m3-build.ps1 {{.CLI_ARGS}}
+  drivers:lab:deploy:
+    cmds:
+      - pwsh -NoProfile -File scripts/m3-deploy.ps1 {{.CLI_ARGS}}
+  drivers:lab:test:
+    cmds:
+      - pwsh -NoProfile -File scripts/m3-test.ps1 {{.CLI_ARGS}}
+  drivers:extract:
+    cmds:
+      - pwsh -NoProfile -File scripts/m2-extract.ps1 {{.CLI_ARGS}}
+  drivers:check:
+    cmds:
+      - pwsh -NoProfile -File scripts/m2-check.ps1 {{.CLI_ARGS}}
+  drivers:collect:
+    cmds:
+      - pwsh -NoProfile -File scripts/m2-collect.ps1 {{.CLI_ARGS}}
+  drivers:accept:
+    cmds:
+      - pwsh -NoProfile -File scripts/m2-accept.ps1 {{.CLI_ARGS}}
+  drivers:install:
+    cmds:
+      - pwsh -NoProfile -File scripts/m2-install.ps1 {{.CLI_ARGS}}
+  m5:verify:
+    cmds:
+      - pwsh -NoProfile -File scripts/m5-verify.ps1 {{.CLI_ARGS}}
+  m5:fetch:
+    cmds:
+      - uv run --no-project python scripts/m5.py
   v212:resize:
     cmds:
       - uv run --no-project python tests/v212-resize.py {{.CLI_ARGS}}
@@ -151,3 +196,18 @@ tasks:
   l1:test-browser: pwsh -NoProfile -File scripts/ltsc.ps1 browser
   l1:test-zed: pwsh -NoProfile -File scripts/ltsc.ps1 zed
   l1:dxgi: pwsh -NoProfile -File tests/ltsc-dxgi.ps1
+  m6:build:
+    cmds:
+      - pwsh -NoProfile -File scripts/m6.ps1
+      - task: m6:finish
+  m6:install: pwsh -NoProfile -File scripts/m6-install.ps1
+  m6:finish:
+    cmds:
+      - pwsh -NoProfile -Command '$p=Start-Process powershell.exe -Verb RunAs -WindowStyle Hidden -ArgumentList ("-NoProfile -File "+(Resolve-Path scripts/m6-finish.ps1).Path) -PassThru -Wait; exit $p.ExitCode'
+  m7:build: pwsh -NoProfile -File scripts/m7.ps1 {{.CLI_ARGS}}
+  m7:install: pwsh -NoProfile -File scripts/m7-install.ps1 m7
+  m7:control: pwsh -NoProfile -File scripts/m7-install.ps1 m6
+  m7:compare: pwsh -NoProfile -File scripts/m7-compare.ps1
+  m7:server:
+    cmds:
+      - pwsh -NoProfile -Command '$p=Start-Process powershell.exe -Verb RunAs -WindowStyle Hidden -ArgumentList ("-NoProfile -File "+(Resolve-Path scripts/m7-server.ps1).Path) -PassThru -Wait; exit $p.ExitCode'
