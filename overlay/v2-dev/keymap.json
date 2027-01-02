@@ -1,0 +1,8 @@
+[
+  {
+    "context": "Workspace",
+    "bindings": {
+      "ctrl-alt-c": ["agent::NewExternalAgentThread", {"agent": "Codex ACP"}]
+    }
+  }
+]

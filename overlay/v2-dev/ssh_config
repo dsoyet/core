@@ -1,0 +1,4 @@
+Host *
+    UserKnownHostsFile U:/SSH/known_hosts
+    IdentityFile U:/SSH/id_ed25519
+    ForwardAgent no

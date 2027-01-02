@@ -1,0 +1,14 @@
+{
+  "auto_update": false,
+  "enable_language_server": false,
+  "telemetry": {"metrics": false, "diagnostics": false},
+  "terminal": {"shell": {"program": "C:\\Core\\nu.exe"}},
+  "agent_servers": {
+    "Codex ACP": {
+      "type": "custom",
+      "command": "C:\\Core\\apps\\acp\\codex-acp.exe",
+      "args": [],
+      "env": {"CODEX_HOME": "U:\\Codex"}
+    }
+  }
+}

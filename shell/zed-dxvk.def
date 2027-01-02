@@ -1,0 +1,4 @@
+LIBRARY d3d11
+EXPORTS
+  CreateDirect3D11DeviceFromDXGIDevice @16
+  D3D11CreateDevice=dxvk_d3d11.D3D11CreateDevice @22
