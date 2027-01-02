@@ -1,0 +1,21 @@
+{
+  "version": "162.0.8246.0",
+  "revision": 1783273,
+  "source": "https://storage.googleapis.com/chromium-browser-snapshots/Win_x64/1783273",
+  "sha256": "3DC528F4D46CFD1D04B0106B72263EB7919EA948A68F97B572C6B1C7C6DE5D6F",
+  "revisions": {
+    "chromium_revision": "1783273",
+    "got_angle_revision": "2dce3ad75ffe7a6d989f9f14b92fdf083e11febd",
+    "got_dawn_revision": "1c7391e21307ebc4c5404448b28b7fbe143e2548",
+    "got_revision": "2d1cc99a86685ba61c84bf7922d234a7744cf625",
+    "got_revision_cp": "refs/heads/main@{#1783273}",
+    "got_swiftshader_revision": "8c473a111d30c193683b93600b6f571940800d08",
+    "got_v8_revision": "d5e3882fa8caba681f81814246ad6e9c5dc55c82",
+    "got_v8_revision_cp": "refs/heads/16.2.90@{#1}",
+    "got_webrtc_revision": "b32a0b4db71aea8e6772191292383b01b087d3b2",
+    "got_webrtc_revision_cp": "refs/heads/main@{#49748}",
+    "v8_revision": "1",
+    "v8_revision_git": "d5e3882fa8caba681f81814246ad6e9c5dc55c82"
+  }
+}
+
