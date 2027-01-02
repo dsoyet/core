@@ -1,6 +1,13 @@
 version: '3'
 
 tasks:
+  v211:clip-win:
+    env:
+      CARGO_TARGET_DIR: dist/clip-win
+      RUSTFLAGS: -C target-feature=+crt-static
+    cmds:
+      - cargo test --locked --manifest-path guest/clip-win/Cargo.toml
+      - cargo build --locked --release --manifest-path guest/clip-win/Cargo.toml
   v210:probe:
     cmds:
       - mkdir -p dist/v210
